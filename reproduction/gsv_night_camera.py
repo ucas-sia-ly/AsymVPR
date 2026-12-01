@@ -42,14 +42,10 @@ def identity(config):
     threshold = config.get('gsv_edge_threshold')
     if mode == 'adjusted' and (type(threshold) not in (int, float) or not 0 < threshold < 1):
         raise ValueError('Adjusted GSV camera requires a frozen training edge threshold')
-    omitted = config.get('gsv_camera_omit', [])
-    names = tuple(RANGES) + ('saturation',) if mode == 'legacy' else OP_NAMES
-    if (not isinstance(omitted, list) or any(name not in names for name in omitted)
-            or len(set(omitted)) != len(omitted) or (mode == 'legacy' and len(omitted) > 1)):
-        raise ValueError('Invalid operations to omit from the GSV camera policy')
+    if config.get('gsv_camera_omit'):
+        raise ValueError('Operation-removal searches have been retired')
     return dict(mode=mode, edge_threshold=threshold, implementation_sha256=sha256(__file__),
                 legacy_profile_sha256=sha256(LEGACY), operations=list(OP_NAMES) if mode == 'adjusted' else list(RANGES) + ['saturation'],
-                omitted_operations=omitted,
                 order='at model resolution before normalize' if mode == 'adjusted' else 'original RGB before resize',
                 teacher_target='clean_night', student_branch='night_only')
 
@@ -80,11 +76,9 @@ class GSVCamera:
         self.resize_steps = transform.transforms[:-1]
         self.normalize = transform.transforms[-1]
         self.threshold = config.get('gsv_edge_threshold')
-        self.omitted = frozenset(config.get('gsv_camera_omit', []))
         self.legacy = None
         if config['gsv_camera'] == 'legacy':
-            from reproduction.legacy_camera_ablation import LegacyCameraAblation
-            self.legacy = LegacyCameraAblation.from_json(LEGACY)
+            self.legacy = CameraAugmentation.from_json(LEGACY)
         self.ops = {name: [CameraAugmentation(dict(version=1, status='exploratory',
             conditions=['night'], operations={name: limits})) for limits in ranges]
             for name, ranges in RANGES.items()} if self.legacy is None else {}
@@ -119,7 +113,7 @@ class GSVCamera:
         key = camera_seed(self.seed, self.epoch, row['night_sha256'], row['source_index'])
         flags = np.zeros(2 + len(OP_NAMES), dtype=np.uint8)
         if self.legacy is not None:
-            result = self.legacy.apply(image, seed=key, condition='night', omit=next(iter(self.omitted), None))
+            result = self.legacy.apply(image, seed=key, condition='night')
             flags[0] = result is not image
             return self.transform(result), flags
 
@@ -177,26 +171,11 @@ class GSVCamera:
                 del choices[family]
             result = resized
             selected.sort(key=PROCESSING_ORDER.index)
-            states = {}
             for operation in selected:
-                if self.omitted:
-                    states[operation] = rng.bit_generator.state
                 result = self.operation(result, operation, moderate, rng)
             rgb = np.array(result, dtype=np.float32)/255
             if not acceptable(rgb, result, selected):
                 continue
-            if self.omitted.intersection(selected):
-                selected = [name for name in selected if name not in self.omitted]
-                if not selected:
-                    return self.normalize(clean), flags
-                result = resized
-                for operation in selected:
-                    rng.bit_generator.state = states[operation]
-                    result = self.operation(result, operation, moderate, rng)
-                rgb = np.array(result, dtype=np.float32)/255
-                if not acceptable(rgb, result, selected):
-                    flags[1] = 1
-                    return self.normalize(clean), flags
             flags[0] = 1
             for operation in selected:
                 flags[2+OP_NAMES.index(operation)] = 1

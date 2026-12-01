@@ -1,0 +1,625 @@
+{
+  "plan": {
+    "config": {
+      "gsv_root": "/home/admin123/github/WORKSPACE/dataset/gsv-cities",
+      "msls_root": "/home/admin123/github/datasets/msls_val",
+      "svox_root": "/home/admin123/github/datasets/svox",
+      "svox_dev_manifest": "/home/admin123/github/WORKSPACE/outputs/qwen_curriculum/state/weather_validation/svox_train_weather.json",
+      "base_cache": "artifacts/gallery_cache",
+      "input_dir": "runs/boq_b2_gsv_night_final/inputs",
+      "night_release_root": "/home/admin123/github/datasets/GSV_cities_night",
+      "dino_source": "/home/admin123/.cache/torch/hub/facebookresearch_dinov2_main",
+      "image_size": 322,
+      "descriptor_dim": 12288,
+      "proj_channels": 384,
+      "num_queries": 64,
+      "num_layers": 2,
+      "seed": 2026,
+      "root": "runs/boq_dinob_gsv_ratio_sweep",
+      "base_config": "configs/boq_b2_gsv_night_final.json",
+      "backbone_weights": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+      "ratios": [
+        "8:1",
+        "real",
+        "4:1",
+        "2:1",
+        "1:1"
+      ],
+      "epochs": 3,
+      "batch_size": 90,
+      "train_image_size": 224,
+      "eval_batch_size": 128,
+      "num_workers": 8,
+      "cpu_threads": 4,
+      "lr_backbone": 1e-05,
+      "lr_aggregator": 0.0001,
+      "weight_decay": 0.0001,
+      "log_every": 20,
+      "save_every": 300
+    },
+    "steps_per_trial": 3924,
+    "steps_per_epoch": 1308,
+    "train_places": 58885,
+    "trials": [
+      {
+        "ratio": "8:1",
+        "tag": "8to1",
+        "real_per_batch": 80,
+        "generated_per_batch": 10,
+        "output": "runs/boq_dinob_gsv_ratio_sweep/8to1"
+      },
+      {
+        "ratio": "real",
+        "tag": "real",
+        "real_per_batch": 90,
+        "generated_per_batch": 0,
+        "output": "runs/boq_dinob_gsv_ratio_sweep/real"
+      },
+      {
+        "ratio": "4:1",
+        "tag": "4to1",
+        "real_per_batch": 72,
+        "generated_per_batch": 18,
+        "output": "runs/boq_dinob_gsv_ratio_sweep/4to1"
+      },
+      {
+        "ratio": "2:1",
+        "tag": "2to1",
+        "real_per_batch": 60,
+        "generated_per_batch": 30,
+        "output": "runs/boq_dinob_gsv_ratio_sweep/2to1"
+      },
+      {
+        "ratio": "1:1",
+        "tag": "1to1",
+        "real_per_batch": 45,
+        "generated_per_batch": 45,
+        "output": "runs/boq_dinob_gsv_ratio_sweep/1to1"
+      }
+    ],
+    "source_sha256": {
+      "configs/boq_dinob_gsv_ratio_sweep.json": "2aea4b7edcb4d7c9d11139edd1a697ec7dedb1062a6f26632f238e4215a260ba",
+      "configs/boq_b2_gsv_night_final.json": "75cdbdc3f1f6260ebc44ea0b7b2513f7bd23ad580ad35bb1d93622514059ce02",
+      "reproduction/train_dino_gsv_mixed.py": "0e3cc16c0f97bab2a3d828c1937b6b1d0f19c5bfdda0df713b4cee6426f011eb"
+    }
+  },
+  "source": "runs/boq_dinob_gsv_ratio_sweep",
+  "reason": "Early non-official 90-image/3-epoch teacher recipe; superseded by the official teacher protocol. The run contains no unique raw images or shared training snapshot.",
+  "trials": {
+    "real": {
+      "experiment.json": {
+        "config": {
+          "gsv_root": "/home/admin123/github/WORKSPACE/dataset/gsv-cities",
+          "msls_root": "/home/admin123/github/datasets/msls_val",
+          "svox_root": "/home/admin123/github/datasets/svox",
+          "svox_dev_manifest": "/home/admin123/github/WORKSPACE/outputs/qwen_curriculum/state/weather_validation/svox_train_weather.json",
+          "base_cache": "artifacts/gallery_cache",
+          "input_dir": "runs/boq_b2_gsv_night_final/inputs",
+          "night_release_root": "/home/admin123/github/datasets/GSV_cities_night",
+          "dino_source": "/home/admin123/.cache/torch/hub/facebookresearch_dinov2_main",
+          "image_size": 322,
+          "descriptor_dim": 12288,
+          "proj_channels": 384,
+          "num_queries": 64,
+          "num_layers": 2,
+          "seed": 2026,
+          "root": "runs/boq_dinob_gsv_ratio_sweep",
+          "base_config": "configs/boq_b2_gsv_night_final.json",
+          "backbone_weights": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+          "ratios": [
+            "8:1",
+            "real",
+            "4:1",
+            "2:1",
+            "1:1"
+          ],
+          "epochs": 3,
+          "batch_size": 90,
+          "train_image_size": 224,
+          "eval_batch_size": 128,
+          "num_workers": 8,
+          "cpu_threads": 4,
+          "lr_backbone": 1e-05,
+          "lr_aggregator": 0.0001,
+          "weight_decay": 0.0001,
+          "log_every": 20,
+          "save_every": 300,
+          "ratio": "real",
+          "output_dir": "runs/boq_dinob_gsv_ratio_sweep/real"
+        },
+        "steps_per_epoch": 1308,
+        "places": 58885,
+        "generated_per_batch": 0,
+        "backbone_sha256": "0b8b82f85de91b424aded121c7e1dcc2b7bc6d0adeea651bf73a13307fad8c73",
+        "snapshot_sha256": "1a0a04983a186dfe21e376f49e47ff12a12057e903fb0fd90426b9ed2b623de2",
+        "source_sha256": {
+          "/home/admin123/github/AsymVPR/reproduction/train_dino_gsv_mixed.py": "0e3cc16c0f97bab2a3d828c1937b6b1d0f19c5bfdda0df713b4cee6426f011eb",
+          "src/backbones.py": "c9c2924e462a207e35098caf627fd8cc9bdab6b701fe8a234a9993a540df05e4",
+          "src/boq.py": "289343f5f7d41c47b6a3b604af61479b384f0edd223f85d3bef6ea3929c75c1c"
+        }
+      },
+      "completed.json": {
+        "steps": 3924,
+        "identity": {
+          "config": {
+            "gsv_root": "/home/admin123/github/WORKSPACE/dataset/gsv-cities",
+            "msls_root": "/home/admin123/github/datasets/msls_val",
+            "svox_root": "/home/admin123/github/datasets/svox",
+            "svox_dev_manifest": "/home/admin123/github/WORKSPACE/outputs/qwen_curriculum/state/weather_validation/svox_train_weather.json",
+            "base_cache": "artifacts/gallery_cache",
+            "input_dir": "runs/boq_b2_gsv_night_final/inputs",
+            "night_release_root": "/home/admin123/github/datasets/GSV_cities_night",
+            "dino_source": "/home/admin123/.cache/torch/hub/facebookresearch_dinov2_main",
+            "image_size": 322,
+            "descriptor_dim": 12288,
+            "proj_channels": 384,
+            "num_queries": 64,
+            "num_layers": 2,
+            "seed": 2026,
+            "root": "runs/boq_dinob_gsv_ratio_sweep",
+            "base_config": "configs/boq_b2_gsv_night_final.json",
+            "backbone_weights": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+            "ratios": [
+              "8:1",
+              "real",
+              "4:1",
+              "2:1",
+              "1:1"
+            ],
+            "epochs": 3,
+            "batch_size": 90,
+            "train_image_size": 224,
+            "eval_batch_size": 128,
+            "num_workers": 8,
+            "cpu_threads": 4,
+            "lr_backbone": 1e-05,
+            "lr_aggregator": 0.0001,
+            "weight_decay": 0.0001,
+            "log_every": 20,
+            "save_every": 300,
+            "ratio": "real",
+            "output_dir": "runs/boq_dinob_gsv_ratio_sweep/real"
+          },
+          "steps_per_epoch": 1308,
+          "places": 58885,
+          "generated_per_batch": 0,
+          "backbone_sha256": "0b8b82f85de91b424aded121c7e1dcc2b7bc6d0adeea651bf73a13307fad8c73",
+          "snapshot_sha256": "1a0a04983a186dfe21e376f49e47ff12a12057e903fb0fd90426b9ed2b623de2",
+          "source_sha256": {
+            "/home/admin123/github/AsymVPR/reproduction/train_dino_gsv_mixed.py": "0e3cc16c0f97bab2a3d828c1937b6b1d0f19c5bfdda0df713b4cee6426f011eb",
+            "src/backbones.py": "c9c2924e462a207e35098caf627fd8cc9bdab6b701fe8a234a9993a540df05e4",
+            "src/boq.py": "289343f5f7d41c47b6a3b604af61479b384f0edd223f85d3bef6ea3929c75c1c"
+          }
+        }
+      }
+    },
+    "4to1": {
+      "experiment.json": {
+        "config": {
+          "gsv_root": "/home/admin123/github/WORKSPACE/dataset/gsv-cities",
+          "msls_root": "/home/admin123/github/datasets/msls_val",
+          "svox_root": "/home/admin123/github/datasets/svox",
+          "svox_dev_manifest": "/home/admin123/github/WORKSPACE/outputs/qwen_curriculum/state/weather_validation/svox_train_weather.json",
+          "base_cache": "artifacts/gallery_cache",
+          "input_dir": "runs/boq_b2_gsv_night_final/inputs",
+          "night_release_root": "/home/admin123/github/datasets/GSV_cities_night",
+          "dino_source": "/home/admin123/.cache/torch/hub/facebookresearch_dinov2_main",
+          "image_size": 322,
+          "descriptor_dim": 12288,
+          "proj_channels": 384,
+          "num_queries": 64,
+          "num_layers": 2,
+          "seed": 2026,
+          "root": "runs/boq_dinob_gsv_ratio_sweep",
+          "base_config": "configs/boq_b2_gsv_night_final.json",
+          "backbone_weights": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+          "ratios": [
+            "8:1",
+            "real",
+            "4:1",
+            "2:1",
+            "1:1"
+          ],
+          "epochs": 3,
+          "batch_size": 90,
+          "train_image_size": 224,
+          "eval_batch_size": 128,
+          "num_workers": 8,
+          "cpu_threads": 4,
+          "lr_backbone": 1e-05,
+          "lr_aggregator": 0.0001,
+          "weight_decay": 0.0001,
+          "log_every": 20,
+          "save_every": 300,
+          "ratio": "4:1",
+          "output_dir": "runs/boq_dinob_gsv_ratio_sweep/4to1"
+        },
+        "steps_per_epoch": 1308,
+        "places": 58885,
+        "generated_per_batch": 18,
+        "backbone_sha256": "0b8b82f85de91b424aded121c7e1dcc2b7bc6d0adeea651bf73a13307fad8c73",
+        "snapshot_sha256": "1a0a04983a186dfe21e376f49e47ff12a12057e903fb0fd90426b9ed2b623de2",
+        "source_sha256": {
+          "/home/admin123/github/AsymVPR/reproduction/train_dino_gsv_mixed.py": "0e3cc16c0f97bab2a3d828c1937b6b1d0f19c5bfdda0df713b4cee6426f011eb",
+          "src/backbones.py": "c9c2924e462a207e35098caf627fd8cc9bdab6b701fe8a234a9993a540df05e4",
+          "src/boq.py": "289343f5f7d41c47b6a3b604af61479b384f0edd223f85d3bef6ea3929c75c1c"
+        }
+      },
+      "completed.json": {
+        "steps": 3924,
+        "identity": {
+          "config": {
+            "gsv_root": "/home/admin123/github/WORKSPACE/dataset/gsv-cities",
+            "msls_root": "/home/admin123/github/datasets/msls_val",
+            "svox_root": "/home/admin123/github/datasets/svox",
+            "svox_dev_manifest": "/home/admin123/github/WORKSPACE/outputs/qwen_curriculum/state/weather_validation/svox_train_weather.json",
+            "base_cache": "artifacts/gallery_cache",
+            "input_dir": "runs/boq_b2_gsv_night_final/inputs",
+            "night_release_root": "/home/admin123/github/datasets/GSV_cities_night",
+            "dino_source": "/home/admin123/.cache/torch/hub/facebookresearch_dinov2_main",
+            "image_size": 322,
+            "descriptor_dim": 12288,
+            "proj_channels": 384,
+            "num_queries": 64,
+            "num_layers": 2,
+            "seed": 2026,
+            "root": "runs/boq_dinob_gsv_ratio_sweep",
+            "base_config": "configs/boq_b2_gsv_night_final.json",
+            "backbone_weights": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+            "ratios": [
+              "8:1",
+              "real",
+              "4:1",
+              "2:1",
+              "1:1"
+            ],
+            "epochs": 3,
+            "batch_size": 90,
+            "train_image_size": 224,
+            "eval_batch_size": 128,
+            "num_workers": 8,
+            "cpu_threads": 4,
+            "lr_backbone": 1e-05,
+            "lr_aggregator": 0.0001,
+            "weight_decay": 0.0001,
+            "log_every": 20,
+            "save_every": 300,
+            "ratio": "4:1",
+            "output_dir": "runs/boq_dinob_gsv_ratio_sweep/4to1"
+          },
+          "steps_per_epoch": 1308,
+          "places": 58885,
+          "generated_per_batch": 18,
+          "backbone_sha256": "0b8b82f85de91b424aded121c7e1dcc2b7bc6d0adeea651bf73a13307fad8c73",
+          "snapshot_sha256": "1a0a04983a186dfe21e376f49e47ff12a12057e903fb0fd90426b9ed2b623de2",
+          "source_sha256": {
+            "/home/admin123/github/AsymVPR/reproduction/train_dino_gsv_mixed.py": "0e3cc16c0f97bab2a3d828c1937b6b1d0f19c5bfdda0df713b4cee6426f011eb",
+            "src/backbones.py": "c9c2924e462a207e35098caf627fd8cc9bdab6b701fe8a234a9993a540df05e4",
+            "src/boq.py": "289343f5f7d41c47b6a3b604af61479b384f0edd223f85d3bef6ea3929c75c1c"
+          }
+        }
+      }
+    },
+    "2to1": {
+      "experiment.json": {
+        "config": {
+          "gsv_root": "/home/admin123/github/WORKSPACE/dataset/gsv-cities",
+          "msls_root": "/home/admin123/github/datasets/msls_val",
+          "svox_root": "/home/admin123/github/datasets/svox",
+          "svox_dev_manifest": "/home/admin123/github/WORKSPACE/outputs/qwen_curriculum/state/weather_validation/svox_train_weather.json",
+          "base_cache": "artifacts/gallery_cache",
+          "input_dir": "runs/boq_b2_gsv_night_final/inputs",
+          "night_release_root": "/home/admin123/github/datasets/GSV_cities_night",
+          "dino_source": "/home/admin123/.cache/torch/hub/facebookresearch_dinov2_main",
+          "image_size": 322,
+          "descriptor_dim": 12288,
+          "proj_channels": 384,
+          "num_queries": 64,
+          "num_layers": 2,
+          "seed": 2026,
+          "root": "runs/boq_dinob_gsv_ratio_sweep",
+          "base_config": "configs/boq_b2_gsv_night_final.json",
+          "backbone_weights": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+          "ratios": [
+            "8:1",
+            "real",
+            "4:1",
+            "2:1",
+            "1:1"
+          ],
+          "epochs": 3,
+          "batch_size": 90,
+          "train_image_size": 224,
+          "eval_batch_size": 128,
+          "num_workers": 8,
+          "cpu_threads": 4,
+          "lr_backbone": 1e-05,
+          "lr_aggregator": 0.0001,
+          "weight_decay": 0.0001,
+          "log_every": 20,
+          "save_every": 300,
+          "ratio": "2:1",
+          "output_dir": "runs/boq_dinob_gsv_ratio_sweep/2to1"
+        },
+        "steps_per_epoch": 1308,
+        "places": 58885,
+        "generated_per_batch": 30,
+        "backbone_sha256": "0b8b82f85de91b424aded121c7e1dcc2b7bc6d0adeea651bf73a13307fad8c73",
+        "snapshot_sha256": "1a0a04983a186dfe21e376f49e47ff12a12057e903fb0fd90426b9ed2b623de2",
+        "source_sha256": {
+          "/home/admin123/github/AsymVPR/reproduction/train_dino_gsv_mixed.py": "0e3cc16c0f97bab2a3d828c1937b6b1d0f19c5bfdda0df713b4cee6426f011eb",
+          "src/backbones.py": "c9c2924e462a207e35098caf627fd8cc9bdab6b701fe8a234a9993a540df05e4",
+          "src/boq.py": "289343f5f7d41c47b6a3b604af61479b384f0edd223f85d3bef6ea3929c75c1c"
+        }
+      },
+      "completed.json": {
+        "steps": 3924,
+        "identity": {
+          "config": {
+            "gsv_root": "/home/admin123/github/WORKSPACE/dataset/gsv-cities",
+            "msls_root": "/home/admin123/github/datasets/msls_val",
+            "svox_root": "/home/admin123/github/datasets/svox",
+            "svox_dev_manifest": "/home/admin123/github/WORKSPACE/outputs/qwen_curriculum/state/weather_validation/svox_train_weather.json",
+            "base_cache": "artifacts/gallery_cache",
+            "input_dir": "runs/boq_b2_gsv_night_final/inputs",
+            "night_release_root": "/home/admin123/github/datasets/GSV_cities_night",
+            "dino_source": "/home/admin123/.cache/torch/hub/facebookresearch_dinov2_main",
+            "image_size": 322,
+            "descriptor_dim": 12288,
+            "proj_channels": 384,
+            "num_queries": 64,
+            "num_layers": 2,
+            "seed": 2026,
+            "root": "runs/boq_dinob_gsv_ratio_sweep",
+            "base_config": "configs/boq_b2_gsv_night_final.json",
+            "backbone_weights": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+            "ratios": [
+              "8:1",
+              "real",
+              "4:1",
+              "2:1",
+              "1:1"
+            ],
+            "epochs": 3,
+            "batch_size": 90,
+            "train_image_size": 224,
+            "eval_batch_size": 128,
+            "num_workers": 8,
+            "cpu_threads": 4,
+            "lr_backbone": 1e-05,
+            "lr_aggregator": 0.0001,
+            "weight_decay": 0.0001,
+            "log_every": 20,
+            "save_every": 300,
+            "ratio": "2:1",
+            "output_dir": "runs/boq_dinob_gsv_ratio_sweep/2to1"
+          },
+          "steps_per_epoch": 1308,
+          "places": 58885,
+          "generated_per_batch": 30,
+          "backbone_sha256": "0b8b82f85de91b424aded121c7e1dcc2b7bc6d0adeea651bf73a13307fad8c73",
+          "snapshot_sha256": "1a0a04983a186dfe21e376f49e47ff12a12057e903fb0fd90426b9ed2b623de2",
+          "source_sha256": {
+            "/home/admin123/github/AsymVPR/reproduction/train_dino_gsv_mixed.py": "0e3cc16c0f97bab2a3d828c1937b6b1d0f19c5bfdda0df713b4cee6426f011eb",
+            "src/backbones.py": "c9c2924e462a207e35098caf627fd8cc9bdab6b701fe8a234a9993a540df05e4",
+            "src/boq.py": "289343f5f7d41c47b6a3b604af61479b384f0edd223f85d3bef6ea3929c75c1c"
+          }
+        }
+      }
+    },
+    "8to1": {
+      "experiment.json": {
+        "config": {
+          "gsv_root": "/home/admin123/github/WORKSPACE/dataset/gsv-cities",
+          "msls_root": "/home/admin123/github/datasets/msls_val",
+          "svox_root": "/home/admin123/github/datasets/svox",
+          "svox_dev_manifest": "/home/admin123/github/WORKSPACE/outputs/qwen_curriculum/state/weather_validation/svox_train_weather.json",
+          "base_cache": "artifacts/gallery_cache",
+          "input_dir": "runs/boq_b2_gsv_night_final/inputs",
+          "night_release_root": "/home/admin123/github/datasets/GSV_cities_night",
+          "dino_source": "/home/admin123/.cache/torch/hub/facebookresearch_dinov2_main",
+          "image_size": 322,
+          "descriptor_dim": 12288,
+          "proj_channels": 384,
+          "num_queries": 64,
+          "num_layers": 2,
+          "seed": 2026,
+          "root": "runs/boq_dinob_gsv_ratio_sweep",
+          "base_config": "configs/boq_b2_gsv_night_final.json",
+          "backbone_weights": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+          "ratios": [
+            "8:1",
+            "real",
+            "4:1",
+            "2:1",
+            "1:1"
+          ],
+          "epochs": 3,
+          "batch_size": 90,
+          "train_image_size": 224,
+          "eval_batch_size": 128,
+          "num_workers": 8,
+          "cpu_threads": 4,
+          "lr_backbone": 1e-05,
+          "lr_aggregator": 0.0001,
+          "weight_decay": 0.0001,
+          "log_every": 20,
+          "save_every": 300,
+          "ratio": "8:1",
+          "output_dir": "runs/boq_dinob_gsv_ratio_sweep/8to1"
+        },
+        "steps_per_epoch": 1308,
+        "places": 58885,
+        "generated_per_batch": 10,
+        "backbone_sha256": "0b8b82f85de91b424aded121c7e1dcc2b7bc6d0adeea651bf73a13307fad8c73",
+        "snapshot_sha256": "1a0a04983a186dfe21e376f49e47ff12a12057e903fb0fd90426b9ed2b623de2",
+        "source_sha256": {
+          "/home/admin123/github/AsymVPR/reproduction/train_dino_gsv_mixed.py": "0e3cc16c0f97bab2a3d828c1937b6b1d0f19c5bfdda0df713b4cee6426f011eb",
+          "src/backbones.py": "c9c2924e462a207e35098caf627fd8cc9bdab6b701fe8a234a9993a540df05e4",
+          "src/boq.py": "289343f5f7d41c47b6a3b604af61479b384f0edd223f85d3bef6ea3929c75c1c"
+        }
+      },
+      "completed.json": {
+        "steps": 3924,
+        "identity": {
+          "config": {
+            "gsv_root": "/home/admin123/github/WORKSPACE/dataset/gsv-cities",
+            "msls_root": "/home/admin123/github/datasets/msls_val",
+            "svox_root": "/home/admin123/github/datasets/svox",
+            "svox_dev_manifest": "/home/admin123/github/WORKSPACE/outputs/qwen_curriculum/state/weather_validation/svox_train_weather.json",
+            "base_cache": "artifacts/gallery_cache",
+            "input_dir": "runs/boq_b2_gsv_night_final/inputs",
+            "night_release_root": "/home/admin123/github/datasets/GSV_cities_night",
+            "dino_source": "/home/admin123/.cache/torch/hub/facebookresearch_dinov2_main",
+            "image_size": 322,
+            "descriptor_dim": 12288,
+            "proj_channels": 384,
+            "num_queries": 64,
+            "num_layers": 2,
+            "seed": 2026,
+            "root": "runs/boq_dinob_gsv_ratio_sweep",
+            "base_config": "configs/boq_b2_gsv_night_final.json",
+            "backbone_weights": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+            "ratios": [
+              "8:1",
+              "real",
+              "4:1",
+              "2:1",
+              "1:1"
+            ],
+            "epochs": 3,
+            "batch_size": 90,
+            "train_image_size": 224,
+            "eval_batch_size": 128,
+            "num_workers": 8,
+            "cpu_threads": 4,
+            "lr_backbone": 1e-05,
+            "lr_aggregator": 0.0001,
+            "weight_decay": 0.0001,
+            "log_every": 20,
+            "save_every": 300,
+            "ratio": "8:1",
+            "output_dir": "runs/boq_dinob_gsv_ratio_sweep/8to1"
+          },
+          "steps_per_epoch": 1308,
+          "places": 58885,
+          "generated_per_batch": 10,
+          "backbone_sha256": "0b8b82f85de91b424aded121c7e1dcc2b7bc6d0adeea651bf73a13307fad8c73",
+          "snapshot_sha256": "1a0a04983a186dfe21e376f49e47ff12a12057e903fb0fd90426b9ed2b623de2",
+          "source_sha256": {
+            "/home/admin123/github/AsymVPR/reproduction/train_dino_gsv_mixed.py": "0e3cc16c0f97bab2a3d828c1937b6b1d0f19c5bfdda0df713b4cee6426f011eb",
+            "src/backbones.py": "c9c2924e462a207e35098caf627fd8cc9bdab6b701fe8a234a9993a540df05e4",
+            "src/boq.py": "289343f5f7d41c47b6a3b604af61479b384f0edd223f85d3bef6ea3929c75c1c"
+          }
+        }
+      }
+    },
+    "1to1": {
+      "experiment.json": {
+        "config": {
+          "gsv_root": "/home/admin123/github/WORKSPACE/dataset/gsv-cities",
+          "msls_root": "/home/admin123/github/datasets/msls_val",
+          "svox_root": "/home/admin123/github/datasets/svox",
+          "svox_dev_manifest": "/home/admin123/github/WORKSPACE/outputs/qwen_curriculum/state/weather_validation/svox_train_weather.json",
+          "base_cache": "artifacts/gallery_cache",
+          "input_dir": "runs/boq_b2_gsv_night_final/inputs",
+          "night_release_root": "/home/admin123/github/datasets/GSV_cities_night",
+          "dino_source": "/home/admin123/.cache/torch/hub/facebookresearch_dinov2_main",
+          "image_size": 322,
+          "descriptor_dim": 12288,
+          "proj_channels": 384,
+          "num_queries": 64,
+          "num_layers": 2,
+          "seed": 2026,
+          "root": "runs/boq_dinob_gsv_ratio_sweep",
+          "base_config": "configs/boq_b2_gsv_night_final.json",
+          "backbone_weights": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+          "ratios": [
+            "8:1",
+            "real",
+            "4:1",
+            "2:1",
+            "1:1"
+          ],
+          "epochs": 3,
+          "batch_size": 90,
+          "train_image_size": 224,
+          "eval_batch_size": 128,
+          "num_workers": 8,
+          "cpu_threads": 4,
+          "lr_backbone": 1e-05,
+          "lr_aggregator": 0.0001,
+          "weight_decay": 0.0001,
+          "log_every": 20,
+          "save_every": 300,
+          "ratio": "1:1",
+          "output_dir": "runs/boq_dinob_gsv_ratio_sweep/1to1"
+        },
+        "steps_per_epoch": 1308,
+        "places": 58885,
+        "generated_per_batch": 45,
+        "backbone_sha256": "0b8b82f85de91b424aded121c7e1dcc2b7bc6d0adeea651bf73a13307fad8c73",
+        "snapshot_sha256": "1a0a04983a186dfe21e376f49e47ff12a12057e903fb0fd90426b9ed2b623de2",
+        "source_sha256": {
+          "/home/admin123/github/AsymVPR/reproduction/train_dino_gsv_mixed.py": "0e3cc16c0f97bab2a3d828c1937b6b1d0f19c5bfdda0df713b4cee6426f011eb",
+          "src/backbones.py": "c9c2924e462a207e35098caf627fd8cc9bdab6b701fe8a234a9993a540df05e4",
+          "src/boq.py": "289343f5f7d41c47b6a3b604af61479b384f0edd223f85d3bef6ea3929c75c1c"
+        }
+      },
+      "completed.json": {
+        "steps": 3924,
+        "identity": {
+          "config": {
+            "gsv_root": "/home/admin123/github/WORKSPACE/dataset/gsv-cities",
+            "msls_root": "/home/admin123/github/datasets/msls_val",
+            "svox_root": "/home/admin123/github/datasets/svox",
+            "svox_dev_manifest": "/home/admin123/github/WORKSPACE/outputs/qwen_curriculum/state/weather_validation/svox_train_weather.json",
+            "base_cache": "artifacts/gallery_cache",
+            "input_dir": "runs/boq_b2_gsv_night_final/inputs",
+            "night_release_root": "/home/admin123/github/datasets/GSV_cities_night",
+            "dino_source": "/home/admin123/.cache/torch/hub/facebookresearch_dinov2_main",
+            "image_size": 322,
+            "descriptor_dim": 12288,
+            "proj_channels": 384,
+            "num_queries": 64,
+            "num_layers": 2,
+            "seed": 2026,
+            "root": "runs/boq_dinob_gsv_ratio_sweep",
+            "base_config": "configs/boq_b2_gsv_night_final.json",
+            "backbone_weights": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+            "ratios": [
+              "8:1",
+              "real",
+              "4:1",
+              "2:1",
+              "1:1"
+            ],
+            "epochs": 3,
+            "batch_size": 90,
+            "train_image_size": 224,
+            "eval_batch_size": 128,
+            "num_workers": 8,
+            "cpu_threads": 4,
+            "lr_backbone": 1e-05,
+            "lr_aggregator": 0.0001,
+            "weight_decay": 0.0001,
+            "log_every": 20,
+            "save_every": 300,
+            "ratio": "1:1",
+            "output_dir": "runs/boq_dinob_gsv_ratio_sweep/1to1"
+          },
+          "steps_per_epoch": 1308,
+          "places": 58885,
+          "generated_per_batch": 45,
+          "backbone_sha256": "0b8b82f85de91b424aded121c7e1dcc2b7bc6d0adeea651bf73a13307fad8c73",
+          "snapshot_sha256": "1a0a04983a186dfe21e376f49e47ff12a12057e903fb0fd90426b9ed2b623de2",
+          "source_sha256": {
+            "/home/admin123/github/AsymVPR/reproduction/train_dino_gsv_mixed.py": "0e3cc16c0f97bab2a3d828c1937b6b1d0f19c5bfdda0df713b4cee6426f011eb",
+            "src/backbones.py": "c9c2924e462a207e35098caf627fd8cc9bdab6b701fe8a234a9993a540df05e4",
+            "src/boq.py": "289343f5f7d41c47b6a3b604af61479b384f0edd223f85d3bef6ea3929c75c1c"
+          }
+        }
+      }
+    }
+  }
+}

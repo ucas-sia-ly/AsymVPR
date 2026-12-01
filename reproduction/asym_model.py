@@ -6,6 +6,22 @@ from torch.nn import functional as F
 from src.boq import BoQ
 
 
+def load_teacher_weights(path):
+    """Read published raw weights or our teacher trainer's inference export."""
+    state = torch.load(path, map_location='cpu', weights_only=True)
+    return state.get('model', state)
+
+
+def aggregation_config(config):
+    """Use one descriptor space for the teacher, student and cached statistics."""
+    channels, dimension = config['proj_channels'], config['descriptor_dim']
+    if (type(channels) is not int or type(dimension) is not int
+            or channels <= 0 or dimension <= 0 or dimension % channels):
+        raise ValueError('descriptor_dim must be a positive multiple of proj_channels')
+    return dict(proj_channels=channels, num_queries=config['num_queries'],
+                num_layers=config['num_layers'], row_dim=dimension // channels)
+
+
 class EfficientViTBoQ(nn.Module):
     def __init__(self, config, pretrained=True):
         super().__init__()
@@ -14,12 +30,8 @@ class EfficientViTBoQ(nn.Module):
             config['student_name'], pretrained=pretrained,
             features_only=True, out_indices=(3,),
         )
-        self.aggregator = BoQ(
-            in_channels=self.backbone.feature_info.channels()[-1],
-            proj_channels=config['proj_channels'], num_queries=config['num_queries'],
-            num_layers=config['num_layers'],
-            row_dim=config['descriptor_dim'] // config['proj_channels'],
-        )
+        self.aggregator = BoQ(in_channels=self.backbone.feature_info.channels()[-1],
+                              **aggregation_config(config))
 
     def forward(self, images):
         return self.aggregator(self.backbone(images)[-1], return_attention=self.training)[0]
@@ -32,11 +44,9 @@ class GalleryBoQ(nn.Module):
         # Construct without a second network download; load the complete VPR state below.
         dino = torch.hub.load(config['dino_source'], 'dinov2_vitb14',
                               source='local', pretrained=False)
-        self.backbone = DinoV2(dino=dino)
-        self.aggregator = BoQ(in_channels=768, proj_channels=384,
-                              num_queries=64, num_layers=2, row_dim=32)
-        self.load_state_dict(torch.load(config['teacher_weights'],
-                                        map_location='cpu', weights_only=True), strict=True)
+        self.backbone = DinoV2(dino=dino, unfreeze_n_blocks=0)
+        self.aggregator = BoQ(in_channels=dino.embed_dim, **aggregation_config(config))
+        self.load_state_dict(load_teacher_weights(config['teacher_weights']), strict=True)
         self.requires_grad_(False)
         self.eval()
 

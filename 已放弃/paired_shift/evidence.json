@@ -1,0 +1,1212 @@
+{
+  "runs/paired/final_evaluation/config.json": {
+    "sha256": "cdd4005b81aeaf1d709323216500304b59bf934ea3d7198a0a72df14a2130d66",
+    "value": {
+      "gsv_root": "/home/admin123/github/WORKSPACE/dataset/gsv-cities",
+      "msls_root": "/home/admin123/github/datasets/msls_val",
+      "cache_dir": "/home/admin123/github/AsymVPR/runs/boq_b2/cache",
+      "output_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/paired/train",
+      "teacher_weights": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_12288.pth",
+      "dino_source": "/home/admin123/.cache/torch/hub/facebookresearch_dinov2_main",
+      "student_name": "efficientvit_b2.r224_in1k",
+      "image_size": 322,
+      "descriptor_dim": 12288,
+      "proj_channels": 384,
+      "num_queries": 64,
+      "num_layers": 2,
+      "batch_size": 64,
+      "extract_batch_size": 128,
+      "epochs": 10,
+      "lr": 0.0005,
+      "min_lr": 0.0001,
+      "weight_decay": 0.01,
+      "temperature": 0.05,
+      "gamma": 15.0,
+      "num_workers": 4,
+      "seed": 2026,
+      "log_every": 20,
+      "save_every": 200,
+      "bank_chunk_size": 4096,
+      "precision": "float32",
+      "experiment": "boq_b2_paired_shift_v1_paired",
+      "init_checkpoint": "/home/admin123/github/AsymVPR/checkpoints/boq_b2_best.pt",
+      "base_cache": "/home/admin123/github/AsymVPR/artifacts/gallery_cache",
+      "night_roots": [
+        "/home/admin123/github/WORKSPACE/outputs/night_place_fast_v1",
+        "/home/admin123/github/WORKSPACE/outputs/night_cluster_v1"
+      ],
+      "input_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_night_v1/inputs",
+      "night_teacher_cache": "/home/admin123/github/AsymVPR/runs/boq_b2_night_v1/cache/night_teacher.npy",
+      "eval_cache_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_night_v1/cache/eval",
+      "msls_gallery_cache": "/home/admin123/github/AsymVPR/results/evaluation_cache/msls/gallery.npy",
+      "svox_dev_manifest": "/home/admin123/github/WORKSPACE/outputs/qwen_curriculum/state/weather_validation/svox_train_weather.json",
+      "svox_root": "/home/admin123/github/datasets/svox",
+      "val_fraction": 0.05,
+      "snapshot_workers": 4,
+      "night_batch_size": 32,
+      "replay_batch_size": 32,
+      "prefetch_factor": 1,
+      "cpu_threads": 6,
+      "lr_backbone": 1e-05,
+      "lr_aggregator": 5e-05,
+      "min_lr_ratio": 0.2,
+      "gate_cos_min": 0.2,
+      "gate_cos_span": 0.5,
+      "max_night_weight": 0.5,
+      "max_msls_drop_pp": 1.0,
+      "paired_shift_bank_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/cache/paired_shift",
+      "query_domain": "mixed",
+      "selection_policy": "svox_night_r1_with_msls_guard",
+      "night_target": "teacher_daynight_mix",
+      "total_optimizer_steps": 9080,
+      "train_num_workers": 4,
+      "paired_shift": {
+        "mode": "paired_low_rank",
+        "lambda": 0.001,
+        "scale": 1.0,
+        "random_seed": 90210
+      },
+      "paired_shift_calibration": {
+        "path": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/calibration/train_probe.json",
+        "sha256": "b1192ecafa89fbe3c70673a203c65ab91d79d24a6fea56b41a90ecda5a40526f"
+      }
+    }
+  },
+  "runs/paired/train/lineage.json": {
+    "sha256": "6276b7db512bbf974219a9443e0becc8ddf3ed8fea0ad9f8abfbd858eb9e5070",
+    "value": {
+      "init_sha256": "d051f6cec174614a7fed1391624420308f31cac6aa59782530f582a01eacb54a",
+      "base_provenance": {
+        "manifest": "07b1eaead2ac4631ea6a51a79575f1fa36da2891b127721748cba2bf13383c7e",
+        "teacher_sha256": "d72ee0ce899e2790be6cf6d1d57f75dfad0c76475bd2198e6dc0c3f0221b3583",
+        "image_size": 322,
+        "descriptor_dim": 12288,
+        "transform": "ToTensor/Resize-bicubic-antialias/ImageNet-normalize",
+        "precision": "float32"
+      },
+      "snapshot": {
+        "schema_version": 1,
+        "input_config": {
+          "schema_version": 1,
+          "night_roots": [
+            "/home/admin123/github/WORKSPACE/outputs/night_cluster_v1",
+            "/home/admin123/github/WORKSPACE/outputs/night_place_fast_v1"
+          ],
+          "base_cache": "/home/admin123/github/Bag-of-Queries/logs/asym_boq_b2/cache",
+          "split_seed": 2026,
+          "validation_fraction": 0.05,
+          "pending_review_policy": "user_authorized; preserve upstream review fields"
+        },
+        "input_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_night_v1/inputs",
+        "records_path": "/home/admin123/github/AsymVPR/runs/boq_b2_night_v1/inputs/records.jsonl",
+        "total": 30579,
+        "train": 29050,
+        "val": 1529,
+        "counts": {
+          "included": 30579,
+          "train": 29050,
+          "val": 1529,
+          "excluded": 0,
+          "receipt_rows": 30579
+        },
+        "places": {
+          "total": 30579,
+          "train": 29050,
+          "val": 1529
+        },
+        "excluded_reasons": {},
+        "review_status_counts": {
+          "pending_verification": 30579
+        },
+        "base_cache_identity": {
+          "manifest.json": "c357af4a233ea9077a89c83807998922ff7cd2f3cfd24d82f4f887b917480d9e",
+          "paths.npy": "f6e8ea1eb815325484d5ec033041fd54e832e4b20a957db48738897c593daafc",
+          "labels.npy": "f71ed6006dcfa4d9e4d6b5cda400e062be2959bff6ae87cfa89562bb2f305a57",
+          "place_keys.json": "17c50720ccf72370d229ea5590da01bc9f672f0a62a96f7d27f44a4e6a4f6076",
+          "provenance.json": "d61a8675532d6e30490d1f8849d482ca971189fa33f0d944a229f273447e7742",
+          "train_features.npy": {
+            "path": "/home/admin123/github/Bag-of-Queries/logs/asym_boq_b2/cache/train_features.npy",
+            "size": 26026279040,
+            "mtime_ns": 1793621159042241674,
+            "shape": [
+              529506,
+              12288
+            ],
+            "dtype": "float32"
+          }
+        },
+        "immutable_upstream_sha256": {
+          "/home/admin123/github/WORKSPACE/outputs/night_cluster_v1/cluster.json": "6eecd825ba403963d8fb478d0475ccf5c998c3e857b9d1ba0cf1eb1afb6d7907",
+          "/home/admin123/github/WORKSPACE/outputs/night_place_fast_v1/state/cohort_config.json": "7af8a8ee2ae68847efb966ba8ad41552056c298f9dccdaa6d7782443fb394031",
+          "/home/admin123/github/WORKSPACE/outputs/night_place_fast_v1/state/sources.jsonl": "a04c491677102be88686b9c06b3597e4552f91757f63e3a9d3835bc632f6bf1d",
+          "/home/admin123/github/WORKSPACE/outputs/night_place_fast_v1/state/night_prompts.jsonl": "cd9d7cbc7e80e33bc008b06e21c76e06d1eda4525270055ff54e40db8bb1f5c4",
+          "/home/admin123/github/WORKSPACE/outputs/night_place_fast_v1/state/prompts_complete.json": "8d55c845052771aa42797de0e3a900e8355696d5451789a29467abfbabf1fa75"
+        },
+        "output_sha256": {
+          "records.jsonl": "5bad1c9e167aba58c0ab177f494902785cb30f1a999c13743e327cfcf63f31cb",
+          "excluded.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "input_config.json": "b174a38636775abe3dd4e80e266cc0115e90caafad80fdf4db75ed9dd2c7cdd0",
+          "metadata/index.json": "f8c5d3bb92d4c6ffd6838d9a5a0290b3c36727d68bbe215936ff48f364a8a699"
+        },
+        "metadata_files": 730,
+        "metadata_bytes": 418111000,
+        "manifest_sha256": "5bad1c9e167aba58c0ab177f494902785cb30f1a999c13743e327cfcf63f31cb",
+        "created_unix": 1793900535.9220018,
+        "audit_seconds": 48.15908726898488,
+        "audit_workers": 4,
+        "validation_scope": "Held out synthetic appearances by place for this finetuning only; the pretrained checkpoint has already seen the corresponding GSV daytime places.",
+        "pending_review_policy": "user_authorized; preserve upstream review fields"
+      },
+      "night_teacher_identity": {
+        "schema": 1,
+        "role": "night_teacher",
+        "model_sha256": "d72ee0ce899e2790be6cf6d1d57f75dfad0c76475bd2198e6dc0c3f0221b3583",
+        "image_size": 322,
+        "descriptor_dim": 12288,
+        "transform": "ToTensor/Resize-bicubic-antialias/ImageNet-normalize",
+        "precision": "float32",
+        "tf32": false,
+        "paths": {
+          "count": 30579,
+          "ordered_paths_sha256": "aef8c7d333a55a7247016457be617a5b08775815e16915f552e8c8fd0d25edfa",
+          "input_file_stats_sha256": "38d3f4e35fbde1fe3da09a453d70441586c2e2655dc86831970d3b4d6fea4c60"
+        }
+      },
+      "svox_dev_manifest_sha256": "e0277b43947ede70a8fe8062c5e0a4077c98417d185b2bb4574d2412ae6051ad",
+      "training_source_sha256": {
+        "reproduction/night_train.py": "e7a5a3e3ed3c7c00bd87cbed52fddefc9f5e015e961b8bb1237e3f1ae65ba61b",
+        "reproduction/night_data.py": "d9bcd2e8c2f1f5fdbcc56cfea56c9b27d1578399e70d5966127ede6b1d6b8310",
+        "reproduction/night_eval.py": "3a5396590e238b3886326ea538aa1b86e0cf5fac64addabb44bc9da5fa4c2af0",
+        "reproduction/night_objective.py": "6442f87d668b02928ae42644dad4c612afa443355fe57758d657b0d791743059",
+        "reproduction/asym_model.py": "fd69c73414c4d9256d4dd1a4af6ece34c2742a41414b737fb4b6adaacc2408e4",
+        "reproduction/data.py": "25b24207822c746db693a68813cd1716d8efe9a9b5714aef19cb7b0e0729680b",
+        "reproduction/evaluate.py": "80dee4dbf2f177d2422a9bfccb870cd5390967f3462f052dbd44e1a135fae18e",
+        "reproduction/benchmarks.py": "8a8664eb03e39092f9c0e5ce8fb705f82b3e04adc48c611fb92b76118559f5fc",
+        "reproduction/path_resolver.py": "908a10c9287ebabd7bb36d3897ba03bcbf17da027c5c22ff08b10602876c7aa4",
+        "reproduction/run.py": "9b295ad6ed53492e3accd828106d4247217475a1db1839f1cd9f83e6167df5b3",
+        "reproduction/monitoring.py": "0007b78b02f1b2210d07ca5afd6120bba15df662e27ac3b62f3a38192f27481a",
+        "src/boq.py": "289343f5f7d41c47b6a3b604af61479b384f0edd223f85d3bef6ea3929c75c1c",
+        "src/backbones.py": "c9c2924e462a207e35098caf627fd8cc9bdab6b701fe8a234a9993a540df05e4",
+        "reproduction/paired_shift_training.py": "77205cf1508fc776bf00030aed4c0ba76e8be94c65d6c16667b502781c1751fd",
+        "reproduction/paired_shift_bank.py": "b87e67bbd8254b8f4699632d0e9ec1bec9f8c16e7459ea0b70ff7f2cfa8bb464",
+        "reproduction/paired_shift_math.py": "74a4888459d274589939a97578d611ee40fd9a5707271621eab33cdfef559c25",
+        "reproduction/paired_shift_probe.py": "f8be12dd60ab88f6553ea5c72925ffdea316fc95e8444ca6dd200a8398c07226",
+        "reproduction/paired_shift_experiment.py": "3b508563872404f3f322baf08b84f2ca28980a00809983735fd7e92fee541ec1",
+        "reproduction/paired_shift_launch.sh": "8b883c9ee8f4fc84aa99f2cfc199876cb66ba96f8e57b2735ad48e30c03b894f",
+        "reproduction/night_finalize.py": "7619c22e75ac2591c2f9847c4b9fe1dfe7b6dac763c04ab2679d4e81c5315e50"
+      },
+      "paired_shift_bank": {
+        "schema": 1,
+        "complete": true,
+        "path": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/cache/paired_shift",
+        "rows": 29050,
+        "total": 29050,
+        "provenance_sha256": "9ea53d3c11c3d8db5eb1231c9ec0b1c0c03b28e05abd69bcc85d73ba9e49d7d0",
+        "summary_sha256": "98bb7acfbf85f02932a860748a1f752adeba803bca27f5bdceb068faae036b96",
+        "progress_sha256": "67523c2df681e36cba8d2408c89dd75dbe74563cc14573e3a77cc8810a75df89",
+        "source_identity": {
+          "frozen_records_sha256": "5bad1c9e167aba58c0ab177f494902785cb30f1a999c13743e327cfcf63f31cb",
+          "selected_train_rows_sha256": "796ed9231398e53e4a3cb203169143f7f0c070a90749bb1f13f884a1fb7c915a",
+          "selected_row_indices_sha256": "295ffca7bd0596307a5a61bfd9f3ff9fb564c0ae55ca2e86dc484b5b6687db17",
+          "source_day_selected_content_sha256": "9fa976b8ae1181a1a25a22c3146f74b8101a699ddffa65e81e889628e95e6d8c",
+          "clean_night_selected_content_sha256": "f97f010b7567aa3568368562eb2a8c883ee799db3b6856daa5a25bdba5ad3576",
+          "clean_night_feature_sha256": "5c5fb153571dad19b138735c5c3ce9b215da5343aef999367a6c949fbfa2a9a5",
+          "teacher_sha256": "d72ee0ce899e2790be6cf6d1d57f75dfad0c76475bd2198e6dc0c3f0221b3583"
+        },
+        "files_sha256": {
+          "deltas.npy": "fe3e2928fa609d579042fde11d772e876cf16c3de3c285347e41b1b7b6d9d973",
+          "place_to_row.npy": "23228edc5bc41aec2f2a7c87b57a22650d868a113dcf2b246d5089e3f2c4853b",
+          "row_indices.npy": "498180f0fb98f4e6c2a7d7a6db9a016648b50aba4991eca3faf71c0121b7c9ab",
+          "pair_stats.npy": "9f200ac03da1e482ab53beaa50e0bb8cfe3df4800e77264bb61d6ab49fb0b08a"
+        }
+      },
+      "paired_shift_calibration": {
+        "path": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/calibration/train_probe.json",
+        "sha256": "b1192ecafa89fbe3c70673a203c65ab91d79d24a6fea56b41a90ecda5a40526f"
+      }
+    }
+  },
+  "runs/paired/train/completed.json": {
+    "sha256": "58609d9e5b12bfa2f2d6ac508d76487fc5c1d37cb7da6717b5a4b3a087eda472",
+    "value": {
+      "status": "completed",
+      "epochs": 10,
+      "steps": 9080,
+      "best": {
+        "score": 89.39157566302653,
+        "epoch": 7,
+        "step": 6356,
+        "adapted": true,
+        "msls_delta_pp": -0.4054054054054035
+      },
+      "config": {
+        "gsv_root": "/home/admin123/github/WORKSPACE/dataset/gsv-cities",
+        "msls_root": "/home/admin123/github/datasets/msls_val",
+        "cache_dir": "/home/admin123/github/AsymVPR/runs/boq_b2/cache",
+        "output_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/paired/train",
+        "teacher_weights": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_12288.pth",
+        "dino_source": "/home/admin123/.cache/torch/hub/facebookresearch_dinov2_main",
+        "student_name": "efficientvit_b2.r224_in1k",
+        "image_size": 322,
+        "descriptor_dim": 12288,
+        "proj_channels": 384,
+        "num_queries": 64,
+        "num_layers": 2,
+        "batch_size": 64,
+        "extract_batch_size": 128,
+        "epochs": 10,
+        "lr": 0.0005,
+        "min_lr": 0.0001,
+        "weight_decay": 0.01,
+        "temperature": 0.05,
+        "gamma": 15.0,
+        "num_workers": 4,
+        "seed": 2026,
+        "log_every": 20,
+        "save_every": 200,
+        "bank_chunk_size": 4096,
+        "precision": "float32",
+        "experiment": "boq_b2_paired_shift_v1_paired",
+        "init_checkpoint": "/home/admin123/github/AsymVPR/checkpoints/boq_b2_best.pt",
+        "base_cache": "/home/admin123/github/AsymVPR/artifacts/gallery_cache",
+        "night_roots": [
+          "/home/admin123/github/WORKSPACE/outputs/night_place_fast_v1",
+          "/home/admin123/github/WORKSPACE/outputs/night_cluster_v1"
+        ],
+        "input_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_night_v1/inputs",
+        "night_teacher_cache": "/home/admin123/github/AsymVPR/runs/boq_b2_night_v1/cache/night_teacher.npy",
+        "eval_cache_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_night_v1/cache/eval",
+        "msls_gallery_cache": "/home/admin123/github/AsymVPR/results/evaluation_cache/msls/gallery.npy",
+        "svox_dev_manifest": "/home/admin123/github/WORKSPACE/outputs/qwen_curriculum/state/weather_validation/svox_train_weather.json",
+        "svox_root": "/home/admin123/github/datasets/svox",
+        "val_fraction": 0.05,
+        "snapshot_workers": 4,
+        "night_batch_size": 32,
+        "replay_batch_size": 32,
+        "prefetch_factor": 1,
+        "cpu_threads": 6,
+        "lr_backbone": 1e-05,
+        "lr_aggregator": 5e-05,
+        "min_lr_ratio": 0.2,
+        "gate_cos_min": 0.2,
+        "gate_cos_span": 0.5,
+        "max_night_weight": 0.5,
+        "max_msls_drop_pp": 1.0,
+        "paired_shift_bank_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/cache/paired_shift",
+        "query_domain": "mixed",
+        "selection_policy": "svox_night_r1_with_msls_guard",
+        "night_target": "teacher_daynight_mix",
+        "total_optimizer_steps": 9080,
+        "train_num_workers": 4,
+        "paired_shift": {
+          "mode": "paired_low_rank",
+          "lambda": 0.001,
+          "scale": 1.0,
+          "random_seed": 90210
+        },
+        "paired_shift_calibration": {
+          "path": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/calibration/train_probe.json",
+          "sha256": "b1192ecafa89fbe3c70673a203c65ab91d79d24a6fea56b41a90ecda5a40526f"
+        }
+      },
+      "lineage": {
+        "init_sha256": "d051f6cec174614a7fed1391624420308f31cac6aa59782530f582a01eacb54a",
+        "base_provenance": {
+          "manifest": "07b1eaead2ac4631ea6a51a79575f1fa36da2891b127721748cba2bf13383c7e",
+          "teacher_sha256": "d72ee0ce899e2790be6cf6d1d57f75dfad0c76475bd2198e6dc0c3f0221b3583",
+          "image_size": 322,
+          "descriptor_dim": 12288,
+          "transform": "ToTensor/Resize-bicubic-antialias/ImageNet-normalize",
+          "precision": "float32"
+        },
+        "snapshot": {
+          "schema_version": 1,
+          "input_config": {
+            "schema_version": 1,
+            "night_roots": [
+              "/home/admin123/github/WORKSPACE/outputs/night_cluster_v1",
+              "/home/admin123/github/WORKSPACE/outputs/night_place_fast_v1"
+            ],
+            "base_cache": "/home/admin123/github/Bag-of-Queries/logs/asym_boq_b2/cache",
+            "split_seed": 2026,
+            "validation_fraction": 0.05,
+            "pending_review_policy": "user_authorized; preserve upstream review fields"
+          },
+          "input_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_night_v1/inputs",
+          "records_path": "/home/admin123/github/AsymVPR/runs/boq_b2_night_v1/inputs/records.jsonl",
+          "total": 30579,
+          "train": 29050,
+          "val": 1529,
+          "counts": {
+            "included": 30579,
+            "train": 29050,
+            "val": 1529,
+            "excluded": 0,
+            "receipt_rows": 30579
+          },
+          "places": {
+            "total": 30579,
+            "train": 29050,
+            "val": 1529
+          },
+          "excluded_reasons": {},
+          "review_status_counts": {
+            "pending_verification": 30579
+          },
+          "base_cache_identity": {
+            "manifest.json": "c357af4a233ea9077a89c83807998922ff7cd2f3cfd24d82f4f887b917480d9e",
+            "paths.npy": "f6e8ea1eb815325484d5ec033041fd54e832e4b20a957db48738897c593daafc",
+            "labels.npy": "f71ed6006dcfa4d9e4d6b5cda400e062be2959bff6ae87cfa89562bb2f305a57",
+            "place_keys.json": "17c50720ccf72370d229ea5590da01bc9f672f0a62a96f7d27f44a4e6a4f6076",
+            "provenance.json": "d61a8675532d6e30490d1f8849d482ca971189fa33f0d944a229f273447e7742",
+            "train_features.npy": {
+              "path": "/home/admin123/github/Bag-of-Queries/logs/asym_boq_b2/cache/train_features.npy",
+              "size": 26026279040,
+              "mtime_ns": 1793621159042241674,
+              "shape": [
+                529506,
+                12288
+              ],
+              "dtype": "float32"
+            }
+          },
+          "immutable_upstream_sha256": {
+            "/home/admin123/github/WORKSPACE/outputs/night_cluster_v1/cluster.json": "6eecd825ba403963d8fb478d0475ccf5c998c3e857b9d1ba0cf1eb1afb6d7907",
+            "/home/admin123/github/WORKSPACE/outputs/night_place_fast_v1/state/cohort_config.json": "7af8a8ee2ae68847efb966ba8ad41552056c298f9dccdaa6d7782443fb394031",
+            "/home/admin123/github/WORKSPACE/outputs/night_place_fast_v1/state/sources.jsonl": "a04c491677102be88686b9c06b3597e4552f91757f63e3a9d3835bc632f6bf1d",
+            "/home/admin123/github/WORKSPACE/outputs/night_place_fast_v1/state/night_prompts.jsonl": "cd9d7cbc7e80e33bc008b06e21c76e06d1eda4525270055ff54e40db8bb1f5c4",
+            "/home/admin123/github/WORKSPACE/outputs/night_place_fast_v1/state/prompts_complete.json": "8d55c845052771aa42797de0e3a900e8355696d5451789a29467abfbabf1fa75"
+          },
+          "output_sha256": {
+            "records.jsonl": "5bad1c9e167aba58c0ab177f494902785cb30f1a999c13743e327cfcf63f31cb",
+            "excluded.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "input_config.json": "b174a38636775abe3dd4e80e266cc0115e90caafad80fdf4db75ed9dd2c7cdd0",
+            "metadata/index.json": "f8c5d3bb92d4c6ffd6838d9a5a0290b3c36727d68bbe215936ff48f364a8a699"
+          },
+          "metadata_files": 730,
+          "metadata_bytes": 418111000,
+          "manifest_sha256": "5bad1c9e167aba58c0ab177f494902785cb30f1a999c13743e327cfcf63f31cb",
+          "created_unix": 1793900535.9220018,
+          "audit_seconds": 48.15908726898488,
+          "audit_workers": 4,
+          "validation_scope": "Held out synthetic appearances by place for this finetuning only; the pretrained checkpoint has already seen the corresponding GSV daytime places.",
+          "pending_review_policy": "user_authorized; preserve upstream review fields"
+        },
+        "night_teacher_identity": {
+          "schema": 1,
+          "role": "night_teacher",
+          "model_sha256": "d72ee0ce899e2790be6cf6d1d57f75dfad0c76475bd2198e6dc0c3f0221b3583",
+          "image_size": 322,
+          "descriptor_dim": 12288,
+          "transform": "ToTensor/Resize-bicubic-antialias/ImageNet-normalize",
+          "precision": "float32",
+          "tf32": false,
+          "paths": {
+            "count": 30579,
+            "ordered_paths_sha256": "aef8c7d333a55a7247016457be617a5b08775815e16915f552e8c8fd0d25edfa",
+            "input_file_stats_sha256": "38d3f4e35fbde1fe3da09a453d70441586c2e2655dc86831970d3b4d6fea4c60"
+          }
+        },
+        "svox_dev_manifest_sha256": "e0277b43947ede70a8fe8062c5e0a4077c98417d185b2bb4574d2412ae6051ad",
+        "training_source_sha256": {
+          "reproduction/night_train.py": "e7a5a3e3ed3c7c00bd87cbed52fddefc9f5e015e961b8bb1237e3f1ae65ba61b",
+          "reproduction/night_data.py": "d9bcd2e8c2f1f5fdbcc56cfea56c9b27d1578399e70d5966127ede6b1d6b8310",
+          "reproduction/night_eval.py": "3a5396590e238b3886326ea538aa1b86e0cf5fac64addabb44bc9da5fa4c2af0",
+          "reproduction/night_objective.py": "6442f87d668b02928ae42644dad4c612afa443355fe57758d657b0d791743059",
+          "reproduction/asym_model.py": "fd69c73414c4d9256d4dd1a4af6ece34c2742a41414b737fb4b6adaacc2408e4",
+          "reproduction/data.py": "25b24207822c746db693a68813cd1716d8efe9a9b5714aef19cb7b0e0729680b",
+          "reproduction/evaluate.py": "80dee4dbf2f177d2422a9bfccb870cd5390967f3462f052dbd44e1a135fae18e",
+          "reproduction/benchmarks.py": "8a8664eb03e39092f9c0e5ce8fb705f82b3e04adc48c611fb92b76118559f5fc",
+          "reproduction/path_resolver.py": "908a10c9287ebabd7bb36d3897ba03bcbf17da027c5c22ff08b10602876c7aa4",
+          "reproduction/run.py": "9b295ad6ed53492e3accd828106d4247217475a1db1839f1cd9f83e6167df5b3",
+          "reproduction/monitoring.py": "0007b78b02f1b2210d07ca5afd6120bba15df662e27ac3b62f3a38192f27481a",
+          "src/boq.py": "289343f5f7d41c47b6a3b604af61479b384f0edd223f85d3bef6ea3929c75c1c",
+          "src/backbones.py": "c9c2924e462a207e35098caf627fd8cc9bdab6b701fe8a234a9993a540df05e4",
+          "reproduction/paired_shift_training.py": "77205cf1508fc776bf00030aed4c0ba76e8be94c65d6c16667b502781c1751fd",
+          "reproduction/paired_shift_bank.py": "b87e67bbd8254b8f4699632d0e9ec1bec9f8c16e7459ea0b70ff7f2cfa8bb464",
+          "reproduction/paired_shift_math.py": "74a4888459d274589939a97578d611ee40fd9a5707271621eab33cdfef559c25",
+          "reproduction/paired_shift_probe.py": "f8be12dd60ab88f6553ea5c72925ffdea316fc95e8444ca6dd200a8398c07226",
+          "reproduction/paired_shift_experiment.py": "3b508563872404f3f322baf08b84f2ca28980a00809983735fd7e92fee541ec1",
+          "reproduction/paired_shift_launch.sh": "8b883c9ee8f4fc84aa99f2cfc199876cb66ba96f8e57b2735ad48e30c03b894f",
+          "reproduction/night_finalize.py": "7619c22e75ac2591c2f9847c4b9fe1dfe7b6dac763c04ab2679d4e81c5315e50"
+        },
+        "paired_shift_bank": {
+          "schema": 1,
+          "complete": true,
+          "path": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/cache/paired_shift",
+          "rows": 29050,
+          "total": 29050,
+          "provenance_sha256": "9ea53d3c11c3d8db5eb1231c9ec0b1c0c03b28e05abd69bcc85d73ba9e49d7d0",
+          "summary_sha256": "98bb7acfbf85f02932a860748a1f752adeba803bca27f5bdceb068faae036b96",
+          "progress_sha256": "67523c2df681e36cba8d2408c89dd75dbe74563cc14573e3a77cc8810a75df89",
+          "source_identity": {
+            "frozen_records_sha256": "5bad1c9e167aba58c0ab177f494902785cb30f1a999c13743e327cfcf63f31cb",
+            "selected_train_rows_sha256": "796ed9231398e53e4a3cb203169143f7f0c070a90749bb1f13f884a1fb7c915a",
+            "selected_row_indices_sha256": "295ffca7bd0596307a5a61bfd9f3ff9fb564c0ae55ca2e86dc484b5b6687db17",
+            "source_day_selected_content_sha256": "9fa976b8ae1181a1a25a22c3146f74b8101a699ddffa65e81e889628e95e6d8c",
+            "clean_night_selected_content_sha256": "f97f010b7567aa3568368562eb2a8c883ee799db3b6856daa5a25bdba5ad3576",
+            "clean_night_feature_sha256": "5c5fb153571dad19b138735c5c3ce9b215da5343aef999367a6c949fbfa2a9a5",
+            "teacher_sha256": "d72ee0ce899e2790be6cf6d1d57f75dfad0c76475bd2198e6dc0c3f0221b3583"
+          },
+          "files_sha256": {
+            "deltas.npy": "fe3e2928fa609d579042fde11d772e876cf16c3de3c285347e41b1b7b6d9d973",
+            "place_to_row.npy": "23228edc5bc41aec2f2a7c87b57a22650d868a113dcf2b246d5089e3f2c4853b",
+            "row_indices.npy": "498180f0fb98f4e6c2a7d7a6db9a016648b50aba4991eca3faf71c0121b7c9ab",
+            "pair_stats.npy": "9f200ac03da1e482ab53beaa50e0bb8cfe3df4800e77264bb61d6ab49fb0b08a"
+          }
+        },
+        "paired_shift_calibration": {
+          "path": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/calibration/train_probe.json",
+          "sha256": "b1192ecafa89fbe3c70673a203c65ab91d79d24a6fea56b41a90ecda5a40526f"
+        }
+      }
+    }
+  },
+  "runs/paired/train/config.json": {
+    "sha256": "cdd4005b81aeaf1d709323216500304b59bf934ea3d7198a0a72df14a2130d66",
+    "value": {
+      "gsv_root": "/home/admin123/github/WORKSPACE/dataset/gsv-cities",
+      "msls_root": "/home/admin123/github/datasets/msls_val",
+      "cache_dir": "/home/admin123/github/AsymVPR/runs/boq_b2/cache",
+      "output_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/paired/train",
+      "teacher_weights": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_12288.pth",
+      "dino_source": "/home/admin123/.cache/torch/hub/facebookresearch_dinov2_main",
+      "student_name": "efficientvit_b2.r224_in1k",
+      "image_size": 322,
+      "descriptor_dim": 12288,
+      "proj_channels": 384,
+      "num_queries": 64,
+      "num_layers": 2,
+      "batch_size": 64,
+      "extract_batch_size": 128,
+      "epochs": 10,
+      "lr": 0.0005,
+      "min_lr": 0.0001,
+      "weight_decay": 0.01,
+      "temperature": 0.05,
+      "gamma": 15.0,
+      "num_workers": 4,
+      "seed": 2026,
+      "log_every": 20,
+      "save_every": 200,
+      "bank_chunk_size": 4096,
+      "precision": "float32",
+      "experiment": "boq_b2_paired_shift_v1_paired",
+      "init_checkpoint": "/home/admin123/github/AsymVPR/checkpoints/boq_b2_best.pt",
+      "base_cache": "/home/admin123/github/AsymVPR/artifacts/gallery_cache",
+      "night_roots": [
+        "/home/admin123/github/WORKSPACE/outputs/night_place_fast_v1",
+        "/home/admin123/github/WORKSPACE/outputs/night_cluster_v1"
+      ],
+      "input_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_night_v1/inputs",
+      "night_teacher_cache": "/home/admin123/github/AsymVPR/runs/boq_b2_night_v1/cache/night_teacher.npy",
+      "eval_cache_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_night_v1/cache/eval",
+      "msls_gallery_cache": "/home/admin123/github/AsymVPR/results/evaluation_cache/msls/gallery.npy",
+      "svox_dev_manifest": "/home/admin123/github/WORKSPACE/outputs/qwen_curriculum/state/weather_validation/svox_train_weather.json",
+      "svox_root": "/home/admin123/github/datasets/svox",
+      "val_fraction": 0.05,
+      "snapshot_workers": 4,
+      "night_batch_size": 32,
+      "replay_batch_size": 32,
+      "prefetch_factor": 1,
+      "cpu_threads": 6,
+      "lr_backbone": 1e-05,
+      "lr_aggregator": 5e-05,
+      "min_lr_ratio": 0.2,
+      "gate_cos_min": 0.2,
+      "gate_cos_span": 0.5,
+      "max_night_weight": 0.5,
+      "max_msls_drop_pp": 1.0,
+      "paired_shift_bank_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/cache/paired_shift",
+      "query_domain": "mixed",
+      "selection_policy": "svox_night_r1_with_msls_guard",
+      "night_target": "teacher_daynight_mix",
+      "total_optimizer_steps": 9080,
+      "train_num_workers": 4,
+      "paired_shift": {
+        "mode": "paired_low_rank",
+        "lambda": 0.001,
+        "scale": 1.0,
+        "random_seed": 90210
+      },
+      "paired_shift_calibration": {
+        "path": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/calibration/train_probe.json",
+        "sha256": "b1192ecafa89fbe3c70673a203c65ab91d79d24a6fea56b41a90ecda5a40526f"
+      }
+    }
+  },
+  "runs/comparison/suite_completed.json": {
+    "sha256": "3e60dbb6e5f11cbf4cea5bd4061d56900f7d48f0675cf5067c985a07abb26283",
+    "value": {
+      "status": "completed",
+      "plan": {
+        "schema": 1,
+        "name": "AsymVPR paired-shift first round",
+        "output_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/comparison",
+        "arms": [
+          {
+            "name": "baseline",
+            "config": "/home/admin123/.codex/worktrees/d0b7/AsymVPR/configs/boq_b2_paired_shift_baseline_v1.json"
+          },
+          {
+            "name": "paired",
+            "config": "/home/admin123/.codex/worktrees/d0b7/AsymVPR/configs/boq_b2_paired_shift_paired_v1.json"
+          }
+        ],
+        "run_final_tests": true,
+        "calibration": {
+          "path": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/calibration/train_probe.json",
+          "sha256": "b1192ecafa89fbe3c70673a203c65ab91d79d24a6fea56b41a90ecda5a40526f"
+        },
+        "warmup_steps": 40
+      },
+      "selections": [
+        {
+          "name": "baseline",
+          "config_sha256": "9d138d28690897e1da3f24947753ec05e4eb6ee1fa1961ddbaf4eeb27e9e4880",
+          "checkpoint": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/baseline/train/best.pt",
+          "checkpoint_sha256": "6f73845ca5d87b44c622a40b6838f8a907eb1b9f3fdf4b044718f799c4f7aec4",
+          "selected": {
+            "score": 89.54758190327613,
+            "epoch": 7,
+            "step": 6356,
+            "adapted": true,
+            "msls_delta_pp": -0.4054054054054035
+          },
+          "completed_sha256": "b45e121da7f8885688dcca4320d6c026376f6ba99495794321e3020a4894b0b4"
+        },
+        {
+          "name": "paired",
+          "config_sha256": "e443f5c7a185fbd47e5255d8e8c73d33f41f12aea4615eed8436bd6d866e8dfd",
+          "checkpoint": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/paired/train/best.pt",
+          "checkpoint_sha256": "d0c42d145accc8548b51855e0552e318f56acd280e8440cb94478b89577b3704",
+          "selected": {
+            "score": 89.39157566302653,
+            "epoch": 7,
+            "step": 6356,
+            "adapted": true,
+            "msls_delta_pp": -0.4054054054054035
+          },
+          "completed_sha256": "58609d9e5b12bfa2f2d6ac508d76487fc5c1d37cb7da6717b5a4b3a087eda472"
+        }
+      ],
+      "tasks": {
+        "warmup_baseline": {
+          "id": "ed4e5f636ff8",
+          "name": "AsymVPR paired-shift first round / bounded40 / baseline",
+          "status": "completed",
+          "exit_code": 0,
+          "directory": "/home/admin123/一些设置/终端/train-terminal/.terminal/runs/ed4e5f636ff8"
+        },
+        "warmup_paired": {
+          "id": "bcc43845f98e",
+          "name": "AsymVPR paired-shift first round / bounded40 / paired",
+          "status": "completed",
+          "exit_code": 0,
+          "directory": "/home/admin123/一些设置/终端/train-terminal/.terminal/runs/bcc43845f98e"
+        },
+        "train_baseline": {
+          "id": "75d0a24eab71",
+          "name": "AsymVPR paired-shift first round / baseline",
+          "status": "completed",
+          "exit_code": 0,
+          "directory": "/home/admin123/一些设置/终端/train-terminal/.terminal/runs/75d0a24eab71"
+        },
+        "train_paired": {
+          "id": "7c9eb63702bb",
+          "name": "AsymVPR paired-shift first round / paired",
+          "status": "completed",
+          "exit_code": 0,
+          "directory": "/home/admin123/一些设置/终端/train-terminal/.terminal/runs/7c9eb63702bb"
+        },
+        "test_baseline": {
+          "id": "964ddb932343",
+          "name": "AsymVPR paired-shift first round / fixed tests / baseline",
+          "status": "completed",
+          "exit_code": 0,
+          "directory": "/home/admin123/一些设置/终端/train-terminal/.terminal/runs/964ddb932343"
+        },
+        "test_paired": {
+          "id": "836f96061b22",
+          "name": "AsymVPR paired-shift first round / fixed tests / paired",
+          "status": "completed",
+          "exit_code": 0,
+          "directory": "/home/admin123/一些设置/终端/train-terminal/.terminal/runs/836f96061b22"
+        }
+      }
+    }
+  },
+  "runs/comparison/selection_frozen.json": {
+    "sha256": "d96031ff9eb3f691ac50865a006cd71f227b3c78776bf74044ab1fd7b4d82d37",
+    "value": {
+      "schema": 1,
+      "policy": "SVOX night dev R@1, MSLS drop <= 1pp; no final-test selection",
+      "arms": [
+        {
+          "name": "baseline",
+          "config_sha256": "9d138d28690897e1da3f24947753ec05e4eb6ee1fa1961ddbaf4eeb27e9e4880",
+          "checkpoint": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/baseline/train/best.pt",
+          "checkpoint_sha256": "6f73845ca5d87b44c622a40b6838f8a907eb1b9f3fdf4b044718f799c4f7aec4",
+          "selected": {
+            "score": 89.54758190327613,
+            "epoch": 7,
+            "step": 6356,
+            "adapted": true,
+            "msls_delta_pp": -0.4054054054054035
+          },
+          "completed_sha256": "b45e121da7f8885688dcca4320d6c026376f6ba99495794321e3020a4894b0b4"
+        },
+        {
+          "name": "paired",
+          "config_sha256": "e443f5c7a185fbd47e5255d8e8c73d33f41f12aea4615eed8436bd6d866e8dfd",
+          "checkpoint": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/paired/train/best.pt",
+          "checkpoint_sha256": "d0c42d145accc8548b51855e0552e318f56acd280e8440cb94478b89577b3704",
+          "selected": {
+            "score": 89.39157566302653,
+            "epoch": 7,
+            "step": 6356,
+            "adapted": true,
+            "msls_delta_pp": -0.4054054054054035
+          },
+          "completed_sha256": "58609d9e5b12bfa2f2d6ac508d76487fc5c1d37cb7da6717b5a4b3a087eda472"
+        }
+      ]
+    }
+  },
+  "runs/baseline/final_evaluation/config.json": {
+    "sha256": "0abba77cc531d5a6875c40205c66235def897cf08c53d7112a88449a84824279",
+    "value": {
+      "gsv_root": "/home/admin123/github/WORKSPACE/dataset/gsv-cities",
+      "msls_root": "/home/admin123/github/datasets/msls_val",
+      "cache_dir": "/home/admin123/github/AsymVPR/runs/boq_b2/cache",
+      "output_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/baseline/train",
+      "teacher_weights": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_12288.pth",
+      "dino_source": "/home/admin123/.cache/torch/hub/facebookresearch_dinov2_main",
+      "student_name": "efficientvit_b2.r224_in1k",
+      "image_size": 322,
+      "descriptor_dim": 12288,
+      "proj_channels": 384,
+      "num_queries": 64,
+      "num_layers": 2,
+      "batch_size": 64,
+      "extract_batch_size": 128,
+      "epochs": 10,
+      "lr": 0.0005,
+      "min_lr": 0.0001,
+      "weight_decay": 0.01,
+      "temperature": 0.05,
+      "gamma": 15.0,
+      "num_workers": 4,
+      "seed": 2026,
+      "log_every": 20,
+      "save_every": 200,
+      "bank_chunk_size": 4096,
+      "precision": "float32",
+      "experiment": "boq_b2_paired_shift_v1_baseline",
+      "init_checkpoint": "/home/admin123/github/AsymVPR/checkpoints/boq_b2_best.pt",
+      "base_cache": "/home/admin123/github/AsymVPR/artifacts/gallery_cache",
+      "night_roots": [
+        "/home/admin123/github/WORKSPACE/outputs/night_place_fast_v1",
+        "/home/admin123/github/WORKSPACE/outputs/night_cluster_v1"
+      ],
+      "input_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_night_v1/inputs",
+      "night_teacher_cache": "/home/admin123/github/AsymVPR/runs/boq_b2_night_v1/cache/night_teacher.npy",
+      "eval_cache_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_night_v1/cache/eval",
+      "msls_gallery_cache": "/home/admin123/github/AsymVPR/results/evaluation_cache/msls/gallery.npy",
+      "svox_dev_manifest": "/home/admin123/github/WORKSPACE/outputs/qwen_curriculum/state/weather_validation/svox_train_weather.json",
+      "svox_root": "/home/admin123/github/datasets/svox",
+      "val_fraction": 0.05,
+      "snapshot_workers": 4,
+      "night_batch_size": 32,
+      "replay_batch_size": 32,
+      "prefetch_factor": 1,
+      "cpu_threads": 6,
+      "lr_backbone": 1e-05,
+      "lr_aggregator": 5e-05,
+      "min_lr_ratio": 0.2,
+      "gate_cos_min": 0.2,
+      "gate_cos_span": 0.5,
+      "max_night_weight": 0.5,
+      "max_msls_drop_pp": 1.0,
+      "paired_shift_bank_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/cache/paired_shift",
+      "query_domain": "mixed",
+      "selection_policy": "svox_night_r1_with_msls_guard",
+      "night_target": "teacher_daynight_mix",
+      "total_optimizer_steps": 9080,
+      "train_num_workers": 4,
+      "paired_shift": {
+        "mode": "paired_low_rank",
+        "lambda": 0.0,
+        "scale": 1.0,
+        "random_seed": 90210
+      },
+      "paired_shift_calibration": {
+        "path": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/calibration/train_probe.json",
+        "sha256": "b1192ecafa89fbe3c70673a203c65ab91d79d24a6fea56b41a90ecda5a40526f"
+      }
+    }
+  },
+  "runs/baseline/train/lineage.json": {
+    "sha256": "6276b7db512bbf974219a9443e0becc8ddf3ed8fea0ad9f8abfbd858eb9e5070",
+    "value": {
+      "init_sha256": "d051f6cec174614a7fed1391624420308f31cac6aa59782530f582a01eacb54a",
+      "base_provenance": {
+        "manifest": "07b1eaead2ac4631ea6a51a79575f1fa36da2891b127721748cba2bf13383c7e",
+        "teacher_sha256": "d72ee0ce899e2790be6cf6d1d57f75dfad0c76475bd2198e6dc0c3f0221b3583",
+        "image_size": 322,
+        "descriptor_dim": 12288,
+        "transform": "ToTensor/Resize-bicubic-antialias/ImageNet-normalize",
+        "precision": "float32"
+      },
+      "snapshot": {
+        "schema_version": 1,
+        "input_config": {
+          "schema_version": 1,
+          "night_roots": [
+            "/home/admin123/github/WORKSPACE/outputs/night_cluster_v1",
+            "/home/admin123/github/WORKSPACE/outputs/night_place_fast_v1"
+          ],
+          "base_cache": "/home/admin123/github/Bag-of-Queries/logs/asym_boq_b2/cache",
+          "split_seed": 2026,
+          "validation_fraction": 0.05,
+          "pending_review_policy": "user_authorized; preserve upstream review fields"
+        },
+        "input_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_night_v1/inputs",
+        "records_path": "/home/admin123/github/AsymVPR/runs/boq_b2_night_v1/inputs/records.jsonl",
+        "total": 30579,
+        "train": 29050,
+        "val": 1529,
+        "counts": {
+          "included": 30579,
+          "train": 29050,
+          "val": 1529,
+          "excluded": 0,
+          "receipt_rows": 30579
+        },
+        "places": {
+          "total": 30579,
+          "train": 29050,
+          "val": 1529
+        },
+        "excluded_reasons": {},
+        "review_status_counts": {
+          "pending_verification": 30579
+        },
+        "base_cache_identity": {
+          "manifest.json": "c357af4a233ea9077a89c83807998922ff7cd2f3cfd24d82f4f887b917480d9e",
+          "paths.npy": "f6e8ea1eb815325484d5ec033041fd54e832e4b20a957db48738897c593daafc",
+          "labels.npy": "f71ed6006dcfa4d9e4d6b5cda400e062be2959bff6ae87cfa89562bb2f305a57",
+          "place_keys.json": "17c50720ccf72370d229ea5590da01bc9f672f0a62a96f7d27f44a4e6a4f6076",
+          "provenance.json": "d61a8675532d6e30490d1f8849d482ca971189fa33f0d944a229f273447e7742",
+          "train_features.npy": {
+            "path": "/home/admin123/github/Bag-of-Queries/logs/asym_boq_b2/cache/train_features.npy",
+            "size": 26026279040,
+            "mtime_ns": 1793621159042241674,
+            "shape": [
+              529506,
+              12288
+            ],
+            "dtype": "float32"
+          }
+        },
+        "immutable_upstream_sha256": {
+          "/home/admin123/github/WORKSPACE/outputs/night_cluster_v1/cluster.json": "6eecd825ba403963d8fb478d0475ccf5c998c3e857b9d1ba0cf1eb1afb6d7907",
+          "/home/admin123/github/WORKSPACE/outputs/night_place_fast_v1/state/cohort_config.json": "7af8a8ee2ae68847efb966ba8ad41552056c298f9dccdaa6d7782443fb394031",
+          "/home/admin123/github/WORKSPACE/outputs/night_place_fast_v1/state/sources.jsonl": "a04c491677102be88686b9c06b3597e4552f91757f63e3a9d3835bc632f6bf1d",
+          "/home/admin123/github/WORKSPACE/outputs/night_place_fast_v1/state/night_prompts.jsonl": "cd9d7cbc7e80e33bc008b06e21c76e06d1eda4525270055ff54e40db8bb1f5c4",
+          "/home/admin123/github/WORKSPACE/outputs/night_place_fast_v1/state/prompts_complete.json": "8d55c845052771aa42797de0e3a900e8355696d5451789a29467abfbabf1fa75"
+        },
+        "output_sha256": {
+          "records.jsonl": "5bad1c9e167aba58c0ab177f494902785cb30f1a999c13743e327cfcf63f31cb",
+          "excluded.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "input_config.json": "b174a38636775abe3dd4e80e266cc0115e90caafad80fdf4db75ed9dd2c7cdd0",
+          "metadata/index.json": "f8c5d3bb92d4c6ffd6838d9a5a0290b3c36727d68bbe215936ff48f364a8a699"
+        },
+        "metadata_files": 730,
+        "metadata_bytes": 418111000,
+        "manifest_sha256": "5bad1c9e167aba58c0ab177f494902785cb30f1a999c13743e327cfcf63f31cb",
+        "created_unix": 1793900535.9220018,
+        "audit_seconds": 48.15908726898488,
+        "audit_workers": 4,
+        "validation_scope": "Held out synthetic appearances by place for this finetuning only; the pretrained checkpoint has already seen the corresponding GSV daytime places.",
+        "pending_review_policy": "user_authorized; preserve upstream review fields"
+      },
+      "night_teacher_identity": {
+        "schema": 1,
+        "role": "night_teacher",
+        "model_sha256": "d72ee0ce899e2790be6cf6d1d57f75dfad0c76475bd2198e6dc0c3f0221b3583",
+        "image_size": 322,
+        "descriptor_dim": 12288,
+        "transform": "ToTensor/Resize-bicubic-antialias/ImageNet-normalize",
+        "precision": "float32",
+        "tf32": false,
+        "paths": {
+          "count": 30579,
+          "ordered_paths_sha256": "aef8c7d333a55a7247016457be617a5b08775815e16915f552e8c8fd0d25edfa",
+          "input_file_stats_sha256": "38d3f4e35fbde1fe3da09a453d70441586c2e2655dc86831970d3b4d6fea4c60"
+        }
+      },
+      "svox_dev_manifest_sha256": "e0277b43947ede70a8fe8062c5e0a4077c98417d185b2bb4574d2412ae6051ad",
+      "training_source_sha256": {
+        "reproduction/night_train.py": "e7a5a3e3ed3c7c00bd87cbed52fddefc9f5e015e961b8bb1237e3f1ae65ba61b",
+        "reproduction/night_data.py": "d9bcd2e8c2f1f5fdbcc56cfea56c9b27d1578399e70d5966127ede6b1d6b8310",
+        "reproduction/night_eval.py": "3a5396590e238b3886326ea538aa1b86e0cf5fac64addabb44bc9da5fa4c2af0",
+        "reproduction/night_objective.py": "6442f87d668b02928ae42644dad4c612afa443355fe57758d657b0d791743059",
+        "reproduction/asym_model.py": "fd69c73414c4d9256d4dd1a4af6ece34c2742a41414b737fb4b6adaacc2408e4",
+        "reproduction/data.py": "25b24207822c746db693a68813cd1716d8efe9a9b5714aef19cb7b0e0729680b",
+        "reproduction/evaluate.py": "80dee4dbf2f177d2422a9bfccb870cd5390967f3462f052dbd44e1a135fae18e",
+        "reproduction/benchmarks.py": "8a8664eb03e39092f9c0e5ce8fb705f82b3e04adc48c611fb92b76118559f5fc",
+        "reproduction/path_resolver.py": "908a10c9287ebabd7bb36d3897ba03bcbf17da027c5c22ff08b10602876c7aa4",
+        "reproduction/run.py": "9b295ad6ed53492e3accd828106d4247217475a1db1839f1cd9f83e6167df5b3",
+        "reproduction/monitoring.py": "0007b78b02f1b2210d07ca5afd6120bba15df662e27ac3b62f3a38192f27481a",
+        "src/boq.py": "289343f5f7d41c47b6a3b604af61479b384f0edd223f85d3bef6ea3929c75c1c",
+        "src/backbones.py": "c9c2924e462a207e35098caf627fd8cc9bdab6b701fe8a234a9993a540df05e4",
+        "reproduction/paired_shift_training.py": "77205cf1508fc776bf00030aed4c0ba76e8be94c65d6c16667b502781c1751fd",
+        "reproduction/paired_shift_bank.py": "b87e67bbd8254b8f4699632d0e9ec1bec9f8c16e7459ea0b70ff7f2cfa8bb464",
+        "reproduction/paired_shift_math.py": "74a4888459d274589939a97578d611ee40fd9a5707271621eab33cdfef559c25",
+        "reproduction/paired_shift_probe.py": "f8be12dd60ab88f6553ea5c72925ffdea316fc95e8444ca6dd200a8398c07226",
+        "reproduction/paired_shift_experiment.py": "3b508563872404f3f322baf08b84f2ca28980a00809983735fd7e92fee541ec1",
+        "reproduction/paired_shift_launch.sh": "8b883c9ee8f4fc84aa99f2cfc199876cb66ba96f8e57b2735ad48e30c03b894f",
+        "reproduction/night_finalize.py": "7619c22e75ac2591c2f9847c4b9fe1dfe7b6dac763c04ab2679d4e81c5315e50"
+      },
+      "paired_shift_bank": {
+        "schema": 1,
+        "complete": true,
+        "path": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/cache/paired_shift",
+        "rows": 29050,
+        "total": 29050,
+        "provenance_sha256": "9ea53d3c11c3d8db5eb1231c9ec0b1c0c03b28e05abd69bcc85d73ba9e49d7d0",
+        "summary_sha256": "98bb7acfbf85f02932a860748a1f752adeba803bca27f5bdceb068faae036b96",
+        "progress_sha256": "67523c2df681e36cba8d2408c89dd75dbe74563cc14573e3a77cc8810a75df89",
+        "source_identity": {
+          "frozen_records_sha256": "5bad1c9e167aba58c0ab177f494902785cb30f1a999c13743e327cfcf63f31cb",
+          "selected_train_rows_sha256": "796ed9231398e53e4a3cb203169143f7f0c070a90749bb1f13f884a1fb7c915a",
+          "selected_row_indices_sha256": "295ffca7bd0596307a5a61bfd9f3ff9fb564c0ae55ca2e86dc484b5b6687db17",
+          "source_day_selected_content_sha256": "9fa976b8ae1181a1a25a22c3146f74b8101a699ddffa65e81e889628e95e6d8c",
+          "clean_night_selected_content_sha256": "f97f010b7567aa3568368562eb2a8c883ee799db3b6856daa5a25bdba5ad3576",
+          "clean_night_feature_sha256": "5c5fb153571dad19b138735c5c3ce9b215da5343aef999367a6c949fbfa2a9a5",
+          "teacher_sha256": "d72ee0ce899e2790be6cf6d1d57f75dfad0c76475bd2198e6dc0c3f0221b3583"
+        },
+        "files_sha256": {
+          "deltas.npy": "fe3e2928fa609d579042fde11d772e876cf16c3de3c285347e41b1b7b6d9d973",
+          "place_to_row.npy": "23228edc5bc41aec2f2a7c87b57a22650d868a113dcf2b246d5089e3f2c4853b",
+          "row_indices.npy": "498180f0fb98f4e6c2a7d7a6db9a016648b50aba4991eca3faf71c0121b7c9ab",
+          "pair_stats.npy": "9f200ac03da1e482ab53beaa50e0bb8cfe3df4800e77264bb61d6ab49fb0b08a"
+        }
+      },
+      "paired_shift_calibration": {
+        "path": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/calibration/train_probe.json",
+        "sha256": "b1192ecafa89fbe3c70673a203c65ab91d79d24a6fea56b41a90ecda5a40526f"
+      }
+    }
+  },
+  "runs/baseline/train/completed.json": {
+    "sha256": "b45e121da7f8885688dcca4320d6c026376f6ba99495794321e3020a4894b0b4",
+    "value": {
+      "status": "completed",
+      "epochs": 10,
+      "steps": 9080,
+      "best": {
+        "score": 89.54758190327613,
+        "epoch": 7,
+        "step": 6356,
+        "adapted": true,
+        "msls_delta_pp": -0.4054054054054035
+      },
+      "config": {
+        "gsv_root": "/home/admin123/github/WORKSPACE/dataset/gsv-cities",
+        "msls_root": "/home/admin123/github/datasets/msls_val",
+        "cache_dir": "/home/admin123/github/AsymVPR/runs/boq_b2/cache",
+        "output_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/baseline/train",
+        "teacher_weights": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_12288.pth",
+        "dino_source": "/home/admin123/.cache/torch/hub/facebookresearch_dinov2_main",
+        "student_name": "efficientvit_b2.r224_in1k",
+        "image_size": 322,
+        "descriptor_dim": 12288,
+        "proj_channels": 384,
+        "num_queries": 64,
+        "num_layers": 2,
+        "batch_size": 64,
+        "extract_batch_size": 128,
+        "epochs": 10,
+        "lr": 0.0005,
+        "min_lr": 0.0001,
+        "weight_decay": 0.01,
+        "temperature": 0.05,
+        "gamma": 15.0,
+        "num_workers": 4,
+        "seed": 2026,
+        "log_every": 20,
+        "save_every": 200,
+        "bank_chunk_size": 4096,
+        "precision": "float32",
+        "experiment": "boq_b2_paired_shift_v1_baseline",
+        "init_checkpoint": "/home/admin123/github/AsymVPR/checkpoints/boq_b2_best.pt",
+        "base_cache": "/home/admin123/github/AsymVPR/artifacts/gallery_cache",
+        "night_roots": [
+          "/home/admin123/github/WORKSPACE/outputs/night_place_fast_v1",
+          "/home/admin123/github/WORKSPACE/outputs/night_cluster_v1"
+        ],
+        "input_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_night_v1/inputs",
+        "night_teacher_cache": "/home/admin123/github/AsymVPR/runs/boq_b2_night_v1/cache/night_teacher.npy",
+        "eval_cache_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_night_v1/cache/eval",
+        "msls_gallery_cache": "/home/admin123/github/AsymVPR/results/evaluation_cache/msls/gallery.npy",
+        "svox_dev_manifest": "/home/admin123/github/WORKSPACE/outputs/qwen_curriculum/state/weather_validation/svox_train_weather.json",
+        "svox_root": "/home/admin123/github/datasets/svox",
+        "val_fraction": 0.05,
+        "snapshot_workers": 4,
+        "night_batch_size": 32,
+        "replay_batch_size": 32,
+        "prefetch_factor": 1,
+        "cpu_threads": 6,
+        "lr_backbone": 1e-05,
+        "lr_aggregator": 5e-05,
+        "min_lr_ratio": 0.2,
+        "gate_cos_min": 0.2,
+        "gate_cos_span": 0.5,
+        "max_night_weight": 0.5,
+        "max_msls_drop_pp": 1.0,
+        "paired_shift_bank_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/cache/paired_shift",
+        "query_domain": "mixed",
+        "selection_policy": "svox_night_r1_with_msls_guard",
+        "night_target": "teacher_daynight_mix",
+        "total_optimizer_steps": 9080,
+        "train_num_workers": 4,
+        "paired_shift": {
+          "mode": "paired_low_rank",
+          "lambda": 0.0,
+          "scale": 1.0,
+          "random_seed": 90210
+        },
+        "paired_shift_calibration": {
+          "path": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/calibration/train_probe.json",
+          "sha256": "b1192ecafa89fbe3c70673a203c65ab91d79d24a6fea56b41a90ecda5a40526f"
+        }
+      },
+      "lineage": {
+        "init_sha256": "d051f6cec174614a7fed1391624420308f31cac6aa59782530f582a01eacb54a",
+        "base_provenance": {
+          "manifest": "07b1eaead2ac4631ea6a51a79575f1fa36da2891b127721748cba2bf13383c7e",
+          "teacher_sha256": "d72ee0ce899e2790be6cf6d1d57f75dfad0c76475bd2198e6dc0c3f0221b3583",
+          "image_size": 322,
+          "descriptor_dim": 12288,
+          "transform": "ToTensor/Resize-bicubic-antialias/ImageNet-normalize",
+          "precision": "float32"
+        },
+        "snapshot": {
+          "schema_version": 1,
+          "input_config": {
+            "schema_version": 1,
+            "night_roots": [
+              "/home/admin123/github/WORKSPACE/outputs/night_cluster_v1",
+              "/home/admin123/github/WORKSPACE/outputs/night_place_fast_v1"
+            ],
+            "base_cache": "/home/admin123/github/Bag-of-Queries/logs/asym_boq_b2/cache",
+            "split_seed": 2026,
+            "validation_fraction": 0.05,
+            "pending_review_policy": "user_authorized; preserve upstream review fields"
+          },
+          "input_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_night_v1/inputs",
+          "records_path": "/home/admin123/github/AsymVPR/runs/boq_b2_night_v1/inputs/records.jsonl",
+          "total": 30579,
+          "train": 29050,
+          "val": 1529,
+          "counts": {
+            "included": 30579,
+            "train": 29050,
+            "val": 1529,
+            "excluded": 0,
+            "receipt_rows": 30579
+          },
+          "places": {
+            "total": 30579,
+            "train": 29050,
+            "val": 1529
+          },
+          "excluded_reasons": {},
+          "review_status_counts": {
+            "pending_verification": 30579
+          },
+          "base_cache_identity": {
+            "manifest.json": "c357af4a233ea9077a89c83807998922ff7cd2f3cfd24d82f4f887b917480d9e",
+            "paths.npy": "f6e8ea1eb815325484d5ec033041fd54e832e4b20a957db48738897c593daafc",
+            "labels.npy": "f71ed6006dcfa4d9e4d6b5cda400e062be2959bff6ae87cfa89562bb2f305a57",
+            "place_keys.json": "17c50720ccf72370d229ea5590da01bc9f672f0a62a96f7d27f44a4e6a4f6076",
+            "provenance.json": "d61a8675532d6e30490d1f8849d482ca971189fa33f0d944a229f273447e7742",
+            "train_features.npy": {
+              "path": "/home/admin123/github/Bag-of-Queries/logs/asym_boq_b2/cache/train_features.npy",
+              "size": 26026279040,
+              "mtime_ns": 1793621159042241674,
+              "shape": [
+                529506,
+                12288
+              ],
+              "dtype": "float32"
+            }
+          },
+          "immutable_upstream_sha256": {
+            "/home/admin123/github/WORKSPACE/outputs/night_cluster_v1/cluster.json": "6eecd825ba403963d8fb478d0475ccf5c998c3e857b9d1ba0cf1eb1afb6d7907",
+            "/home/admin123/github/WORKSPACE/outputs/night_place_fast_v1/state/cohort_config.json": "7af8a8ee2ae68847efb966ba8ad41552056c298f9dccdaa6d7782443fb394031",
+            "/home/admin123/github/WORKSPACE/outputs/night_place_fast_v1/state/sources.jsonl": "a04c491677102be88686b9c06b3597e4552f91757f63e3a9d3835bc632f6bf1d",
+            "/home/admin123/github/WORKSPACE/outputs/night_place_fast_v1/state/night_prompts.jsonl": "cd9d7cbc7e80e33bc008b06e21c76e06d1eda4525270055ff54e40db8bb1f5c4",
+            "/home/admin123/github/WORKSPACE/outputs/night_place_fast_v1/state/prompts_complete.json": "8d55c845052771aa42797de0e3a900e8355696d5451789a29467abfbabf1fa75"
+          },
+          "output_sha256": {
+            "records.jsonl": "5bad1c9e167aba58c0ab177f494902785cb30f1a999c13743e327cfcf63f31cb",
+            "excluded.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "input_config.json": "b174a38636775abe3dd4e80e266cc0115e90caafad80fdf4db75ed9dd2c7cdd0",
+            "metadata/index.json": "f8c5d3bb92d4c6ffd6838d9a5a0290b3c36727d68bbe215936ff48f364a8a699"
+          },
+          "metadata_files": 730,
+          "metadata_bytes": 418111000,
+          "manifest_sha256": "5bad1c9e167aba58c0ab177f494902785cb30f1a999c13743e327cfcf63f31cb",
+          "created_unix": 1793900535.9220018,
+          "audit_seconds": 48.15908726898488,
+          "audit_workers": 4,
+          "validation_scope": "Held out synthetic appearances by place for this finetuning only; the pretrained checkpoint has already seen the corresponding GSV daytime places.",
+          "pending_review_policy": "user_authorized; preserve upstream review fields"
+        },
+        "night_teacher_identity": {
+          "schema": 1,
+          "role": "night_teacher",
+          "model_sha256": "d72ee0ce899e2790be6cf6d1d57f75dfad0c76475bd2198e6dc0c3f0221b3583",
+          "image_size": 322,
+          "descriptor_dim": 12288,
+          "transform": "ToTensor/Resize-bicubic-antialias/ImageNet-normalize",
+          "precision": "float32",
+          "tf32": false,
+          "paths": {
+            "count": 30579,
+            "ordered_paths_sha256": "aef8c7d333a55a7247016457be617a5b08775815e16915f552e8c8fd0d25edfa",
+            "input_file_stats_sha256": "38d3f4e35fbde1fe3da09a453d70441586c2e2655dc86831970d3b4d6fea4c60"
+          }
+        },
+        "svox_dev_manifest_sha256": "e0277b43947ede70a8fe8062c5e0a4077c98417d185b2bb4574d2412ae6051ad",
+        "training_source_sha256": {
+          "reproduction/night_train.py": "e7a5a3e3ed3c7c00bd87cbed52fddefc9f5e015e961b8bb1237e3f1ae65ba61b",
+          "reproduction/night_data.py": "d9bcd2e8c2f1f5fdbcc56cfea56c9b27d1578399e70d5966127ede6b1d6b8310",
+          "reproduction/night_eval.py": "3a5396590e238b3886326ea538aa1b86e0cf5fac64addabb44bc9da5fa4c2af0",
+          "reproduction/night_objective.py": "6442f87d668b02928ae42644dad4c612afa443355fe57758d657b0d791743059",
+          "reproduction/asym_model.py": "fd69c73414c4d9256d4dd1a4af6ece34c2742a41414b737fb4b6adaacc2408e4",
+          "reproduction/data.py": "25b24207822c746db693a68813cd1716d8efe9a9b5714aef19cb7b0e0729680b",
+          "reproduction/evaluate.py": "80dee4dbf2f177d2422a9bfccb870cd5390967f3462f052dbd44e1a135fae18e",
+          "reproduction/benchmarks.py": "8a8664eb03e39092f9c0e5ce8fb705f82b3e04adc48c611fb92b76118559f5fc",
+          "reproduction/path_resolver.py": "908a10c9287ebabd7bb36d3897ba03bcbf17da027c5c22ff08b10602876c7aa4",
+          "reproduction/run.py": "9b295ad6ed53492e3accd828106d4247217475a1db1839f1cd9f83e6167df5b3",
+          "reproduction/monitoring.py": "0007b78b02f1b2210d07ca5afd6120bba15df662e27ac3b62f3a38192f27481a",
+          "src/boq.py": "289343f5f7d41c47b6a3b604af61479b384f0edd223f85d3bef6ea3929c75c1c",
+          "src/backbones.py": "c9c2924e462a207e35098caf627fd8cc9bdab6b701fe8a234a9993a540df05e4",
+          "reproduction/paired_shift_training.py": "77205cf1508fc776bf00030aed4c0ba76e8be94c65d6c16667b502781c1751fd",
+          "reproduction/paired_shift_bank.py": "b87e67bbd8254b8f4699632d0e9ec1bec9f8c16e7459ea0b70ff7f2cfa8bb464",
+          "reproduction/paired_shift_math.py": "74a4888459d274589939a97578d611ee40fd9a5707271621eab33cdfef559c25",
+          "reproduction/paired_shift_probe.py": "f8be12dd60ab88f6553ea5c72925ffdea316fc95e8444ca6dd200a8398c07226",
+          "reproduction/paired_shift_experiment.py": "3b508563872404f3f322baf08b84f2ca28980a00809983735fd7e92fee541ec1",
+          "reproduction/paired_shift_launch.sh": "8b883c9ee8f4fc84aa99f2cfc199876cb66ba96f8e57b2735ad48e30c03b894f",
+          "reproduction/night_finalize.py": "7619c22e75ac2591c2f9847c4b9fe1dfe7b6dac763c04ab2679d4e81c5315e50"
+        },
+        "paired_shift_bank": {
+          "schema": 1,
+          "complete": true,
+          "path": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/cache/paired_shift",
+          "rows": 29050,
+          "total": 29050,
+          "provenance_sha256": "9ea53d3c11c3d8db5eb1231c9ec0b1c0c03b28e05abd69bcc85d73ba9e49d7d0",
+          "summary_sha256": "98bb7acfbf85f02932a860748a1f752adeba803bca27f5bdceb068faae036b96",
+          "progress_sha256": "67523c2df681e36cba8d2408c89dd75dbe74563cc14573e3a77cc8810a75df89",
+          "source_identity": {
+            "frozen_records_sha256": "5bad1c9e167aba58c0ab177f494902785cb30f1a999c13743e327cfcf63f31cb",
+            "selected_train_rows_sha256": "796ed9231398e53e4a3cb203169143f7f0c070a90749bb1f13f884a1fb7c915a",
+            "selected_row_indices_sha256": "295ffca7bd0596307a5a61bfd9f3ff9fb564c0ae55ca2e86dc484b5b6687db17",
+            "source_day_selected_content_sha256": "9fa976b8ae1181a1a25a22c3146f74b8101a699ddffa65e81e889628e95e6d8c",
+            "clean_night_selected_content_sha256": "f97f010b7567aa3568368562eb2a8c883ee799db3b6856daa5a25bdba5ad3576",
+            "clean_night_feature_sha256": "5c5fb153571dad19b138735c5c3ce9b215da5343aef999367a6c949fbfa2a9a5",
+            "teacher_sha256": "d72ee0ce899e2790be6cf6d1d57f75dfad0c76475bd2198e6dc0c3f0221b3583"
+          },
+          "files_sha256": {
+            "deltas.npy": "fe3e2928fa609d579042fde11d772e876cf16c3de3c285347e41b1b7b6d9d973",
+            "place_to_row.npy": "23228edc5bc41aec2f2a7c87b57a22650d868a113dcf2b246d5089e3f2c4853b",
+            "row_indices.npy": "498180f0fb98f4e6c2a7d7a6db9a016648b50aba4991eca3faf71c0121b7c9ab",
+            "pair_stats.npy": "9f200ac03da1e482ab53beaa50e0bb8cfe3df4800e77264bb61d6ab49fb0b08a"
+          }
+        },
+        "paired_shift_calibration": {
+          "path": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/calibration/train_probe.json",
+          "sha256": "b1192ecafa89fbe3c70673a203c65ab91d79d24a6fea56b41a90ecda5a40526f"
+        }
+      }
+    }
+  },
+  "runs/baseline/train/config.json": {
+    "sha256": "0abba77cc531d5a6875c40205c66235def897cf08c53d7112a88449a84824279",
+    "value": {
+      "gsv_root": "/home/admin123/github/WORKSPACE/dataset/gsv-cities",
+      "msls_root": "/home/admin123/github/datasets/msls_val",
+      "cache_dir": "/home/admin123/github/AsymVPR/runs/boq_b2/cache",
+      "output_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/baseline/train",
+      "teacher_weights": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_12288.pth",
+      "dino_source": "/home/admin123/.cache/torch/hub/facebookresearch_dinov2_main",
+      "student_name": "efficientvit_b2.r224_in1k",
+      "image_size": 322,
+      "descriptor_dim": 12288,
+      "proj_channels": 384,
+      "num_queries": 64,
+      "num_layers": 2,
+      "batch_size": 64,
+      "extract_batch_size": 128,
+      "epochs": 10,
+      "lr": 0.0005,
+      "min_lr": 0.0001,
+      "weight_decay": 0.01,
+      "temperature": 0.05,
+      "gamma": 15.0,
+      "num_workers": 4,
+      "seed": 2026,
+      "log_every": 20,
+      "save_every": 200,
+      "bank_chunk_size": 4096,
+      "precision": "float32",
+      "experiment": "boq_b2_paired_shift_v1_baseline",
+      "init_checkpoint": "/home/admin123/github/AsymVPR/checkpoints/boq_b2_best.pt",
+      "base_cache": "/home/admin123/github/AsymVPR/artifacts/gallery_cache",
+      "night_roots": [
+        "/home/admin123/github/WORKSPACE/outputs/night_place_fast_v1",
+        "/home/admin123/github/WORKSPACE/outputs/night_cluster_v1"
+      ],
+      "input_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_night_v1/inputs",
+      "night_teacher_cache": "/home/admin123/github/AsymVPR/runs/boq_b2_night_v1/cache/night_teacher.npy",
+      "eval_cache_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_night_v1/cache/eval",
+      "msls_gallery_cache": "/home/admin123/github/AsymVPR/results/evaluation_cache/msls/gallery.npy",
+      "svox_dev_manifest": "/home/admin123/github/WORKSPACE/outputs/qwen_curriculum/state/weather_validation/svox_train_weather.json",
+      "svox_root": "/home/admin123/github/datasets/svox",
+      "val_fraction": 0.05,
+      "snapshot_workers": 4,
+      "night_batch_size": 32,
+      "replay_batch_size": 32,
+      "prefetch_factor": 1,
+      "cpu_threads": 6,
+      "lr_backbone": 1e-05,
+      "lr_aggregator": 5e-05,
+      "min_lr_ratio": 0.2,
+      "gate_cos_min": 0.2,
+      "gate_cos_span": 0.5,
+      "max_night_weight": 0.5,
+      "max_msls_drop_pp": 1.0,
+      "paired_shift_bank_dir": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/cache/paired_shift",
+      "query_domain": "mixed",
+      "selection_policy": "svox_night_r1_with_msls_guard",
+      "night_target": "teacher_daynight_mix",
+      "total_optimizer_steps": 9080,
+      "train_num_workers": 4,
+      "paired_shift": {
+        "mode": "paired_low_rank",
+        "lambda": 0.0,
+        "scale": 1.0,
+        "random_seed": 90210
+      },
+      "paired_shift_calibration": {
+        "path": "/home/admin123/github/AsymVPR/runs/boq_b2_paired_shift_v1/calibration/train_probe.json",
+        "sha256": "b1192ecafa89fbe3c70673a203c65ab91d79d24a6fea56b41a90ecda5a40526f"
+      }
+    }
+  }
+}

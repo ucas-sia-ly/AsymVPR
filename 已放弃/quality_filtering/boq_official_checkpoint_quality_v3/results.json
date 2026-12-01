@@ -1,0 +1,187 @@
+[
+  {
+    "arm": "geometry",
+    "label": "仅几何审核",
+    "images": 56598,
+    "epochs_evaluated": 10,
+    "best": {
+      "epoch": 9,
+      "score_percent": 80.3449310447916,
+      "per_dataset": {
+        "Tokyo24_7": 95.23809523809523,
+        "SVOX": 97.81287970838396,
+        "RobotCar": 95.99120739666425,
+        "MSLS": 44.01294498381877,
+        "SF_XL": 68.6695278969957
+      },
+      "groups": {
+        "Tokyo24_7": [
+          "tokyo105_night"
+        ],
+        "SVOX": [
+          "svox_test_night"
+        ],
+        "RobotCar": [
+          "robotcar_seasons_public_night",
+          "robotcar_seasons_public_night_rain"
+        ],
+        "MSLS": [
+          "msls_test_night_day"
+        ],
+        "SF_XL": [
+          "sfxl_reduced_night"
+        ]
+      },
+      "independent_test_claim": false
+    },
+    "completed": true
+  },
+  {
+    "arm": "weather",
+    "label": "仅夜间语义审核",
+    "images": 56917,
+    "epochs_evaluated": 9,
+    "best": {
+      "epoch": 4,
+      "score_percent": 80.59133216698181,
+      "per_dataset": {
+        "Tokyo24_7": 95.23809523809523,
+        "SVOX": 97.93438639125152,
+        "RobotCar": 96.02180021754894,
+        "MSLS": 45.307443365695796,
+        "SF_XL": 68.45493562231759
+      },
+      "groups": {
+        "Tokyo24_7": [
+          "tokyo105_night"
+        ],
+        "SVOX": [
+          "svox_test_night"
+        ],
+        "RobotCar": [
+          "robotcar_seasons_public_night",
+          "robotcar_seasons_public_night_rain"
+        ],
+        "MSLS": [
+          "msls_test_night_day"
+        ],
+        "SF_XL": [
+          "sfxl_reduced_night"
+        ]
+      },
+      "independent_test_claim": false
+    },
+    "completed": true
+  },
+  {
+    "arm": "base",
+    "label": "几何＋夜间语义",
+    "images": 54727,
+    "epochs_evaluated": 10,
+    "best": {
+      "epoch": 4,
+      "score_percent": 80.68138835147559,
+      "per_dataset": {
+        "Tokyo24_7": 95.23809523809523,
+        "SVOX": 98.05589307411907,
+        "RobotCar": 96.24501450326323,
+        "MSLS": 44.983818770226534,
+        "SF_XL": 68.88412017167383
+      },
+      "groups": {
+        "Tokyo24_7": [
+          "tokyo105_night"
+        ],
+        "SVOX": [
+          "svox_test_night"
+        ],
+        "RobotCar": [
+          "robotcar_seasons_public_night",
+          "robotcar_seasons_public_night_rain"
+        ],
+        "MSLS": [
+          "msls_test_night_day"
+        ],
+        "SF_XL": [
+          "sfxl_reduced_night"
+        ]
+      },
+      "independent_test_claim": false
+    },
+    "completed": true
+  },
+  {
+    "arm": "drop_reject",
+    "label": "再加DINO，仅去Reject",
+    "images": 53702,
+    "epochs_evaluated": 10,
+    "best": {
+      "epoch": 4,
+      "score_percent": 80.54771923866537,
+      "per_dataset": {
+        "Tokyo24_7": 95.23809523809523,
+        "SVOX": 97.93438639125152,
+        "RobotCar": 96.02180021754894,
+        "MSLS": 44.66019417475729,
+        "SF_XL": 68.88412017167383
+      },
+      "groups": {
+        "Tokyo24_7": [
+          "tokyo105_night"
+        ],
+        "SVOX": [
+          "svox_test_night"
+        ],
+        "RobotCar": [
+          "robotcar_seasons_public_night",
+          "robotcar_seasons_public_night_rain"
+        ],
+        "MSLS": [
+          "msls_test_night_day"
+        ],
+        "SF_XL": [
+          "sfxl_reduced_night"
+        ]
+      },
+      "independent_test_claim": false
+    },
+    "completed": true
+  },
+  {
+    "arm": "pass_only",
+    "label": "再加DINO，去Reject与Unknown",
+    "images": 36399,
+    "epochs_evaluated": 10,
+    "best": {
+      "epoch": 7,
+      "score_percent": 80.44715032802495,
+      "per_dataset": {
+        "Tokyo24_7": 95.23809523809523,
+        "SVOX": 97.81287970838396,
+        "RobotCar": 95.96061457577954,
+        "MSLS": 44.983818770226534,
+        "SF_XL": 68.24034334763948
+      },
+      "groups": {
+        "Tokyo24_7": [
+          "tokyo105_night"
+        ],
+        "SVOX": [
+          "svox_test_night"
+        ],
+        "RobotCar": [
+          "robotcar_seasons_public_night",
+          "robotcar_seasons_public_night_rain"
+        ],
+        "MSLS": [
+          "msls_test_night_day"
+        ],
+        "SF_XL": [
+          "sfxl_reduced_night"
+        ]
+      },
+      "independent_test_claim": false
+    },
+    "completed": true
+  }
+]

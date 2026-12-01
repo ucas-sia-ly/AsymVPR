@@ -1,0 +1,134 @@
+{
+  "source_project": "/home/admin123/github/GSVNight",
+  "source_untouched": true,
+  "source_files": [
+    {
+      "path": ".gitignore",
+      "sha256": "651f3722df44d218f0df9cdacd03d7b07dd181d53ba1eaacbfcbeb8e10e9238b",
+      "bytes": 53
+    },
+    {
+      "path": "CHECKSUMS.sha256",
+      "sha256": "26f550a399a5021895322d26b87deefde43c767f408e9b3349d53c51650e5536",
+      "bytes": 1510
+    },
+    {
+      "path": "MIGRATION.json",
+      "sha256": "3762257b5016afcc30494f17563091eaa3967a9c256ec5b09339fd47c4f70324",
+      "bytes": 1289
+    },
+    {
+      "path": "README.md",
+      "sha256": "db8ad507f9ad259718e59cc6d23ef26bcb5deeff2d7f04d17373edc61db760d5",
+      "bytes": 8412
+    },
+    {
+      "path": "VALIDATION.json",
+      "sha256": "e22a44c6b8778a11320899b369ffdbd769d5f44a7da473177000e5146afeadbf",
+      "bytes": 780
+    },
+    {
+      "path": "backend/disk_weights.py",
+      "sha256": "f2b9786cee34563d7d73aa975e3054fe3d40c31f7d6732641c2202ce54b2d0ff",
+      "bytes": 9520
+    },
+    {
+      "path": "backend/env.example",
+      "sha256": "7694b5877c66d72ca4006d5984acf19fe9b65573c74dc47ada2cc5f37c7cf8bb",
+      "bytes": 750
+    },
+    {
+      "path": "backend/prepare_weights.py",
+      "sha256": "f7d6b8c0a23457aebc1c63859b538ab305dd6139f9463a2347caf3245a11e601",
+      "bytes": 1416
+    },
+    {
+      "path": "backend/requirements.txt",
+      "sha256": "c19708cc1363bc99ff6cef635502f061b650dca504e018a6b2500a1d91deb504",
+      "bytes": 148
+    },
+    {
+      "path": "backend/resident.py",
+      "sha256": "a03aa3bf6da0e29ddd308b28062e143ead130e9f96458fb0eb74720a48a4df8b",
+      "bytes": 5623
+    },
+    {
+      "path": "backend/server.py",
+      "sha256": "75591475f56f2773c7722b19bba86d8fdcb8ebc8c7b58f5e8689605913caa5b2",
+      "bytes": 11564
+    },
+    {
+      "path": "backend_identity.json",
+      "sha256": "d9280ffb4c3ba279d21e77032a7d4501a0814b097400bc64527e722c3b45e3cf",
+      "bytes": 572
+    },
+    {
+      "path": "freeze.py",
+      "sha256": "a72ddd20f6c0de0c0879ecc67b8c129af0d9d0dfafa34235aed51766ba6fb941",
+      "bytes": 4629
+    },
+    {
+      "path": "night.py",
+      "sha256": "0fb600799e302fabe74579b679119231c44b3b3e9d418f9d6405d654c5f320c9",
+      "bytes": 13124
+    },
+    {
+      "path": "recipes/example.json",
+      "sha256": "fd0a66d4dcc3c9714b4042c2aa776c011101a2718b17af13ec659b593c322a45",
+      "bytes": 2850
+    },
+    {
+      "path": "recipes/jobs.jsonl.gz",
+      "sha256": "a34615bf4d43bebd228237c7639f23ccb0bcde8276aa1a0041b232c3dbed1b8b",
+      "bytes": 32384035
+    },
+    {
+      "path": "recipes/receipt.json",
+      "sha256": "4420c7bbea0448b5336e740e30c5b93a1fedd1f46d58946a16608d10bf77fc55",
+      "bytes": 4347
+    },
+    {
+      "path": "requirements.txt",
+      "sha256": "7e4b96eb7b442fbcd3330819de82760335e3e6c8306e0ddc43bed0482ffe18ad",
+      "bytes": 32
+    },
+    {
+      "path": "test_night.py",
+      "sha256": "490586574be2fcd5d81586871f1c59df384a45ca84af5484a3014d504faaa494",
+      "bytes": 7594
+    }
+  ],
+  "third_party_code_copied": false,
+  "model_weights_copied": false,
+  "images_copied": false,
+  "recipe_count": 61984,
+  "changes": [
+    "Package-relative imports and module CLI",
+    "Default CPU inspection; backend requires --execute",
+    "CPU receipt status command",
+    "Bounded --limit recipe retention",
+    "Resident performance source path fixed to backend/resident.py",
+    "Portable backend model path example",
+    "Output outside code package; source/data roots may use environment variables"
+  ],
+  "planning": {
+    "source_project": "/home/admin123/github/WORKSPACE",
+    "source_files": [
+      {
+        "path": "AdaptVPR/experiments/qwen_curriculum/night_diversity_policy_v2.py",
+        "sha256": "0e86c54231eb03b9ca16e80c3ce1852b397f8188b8cf559fdc4a3d33aa48ddf2"
+      },
+      {
+        "path": "AdaptVPR/experiments/qwen_curriculum/night_style_catalog_v2.json",
+        "sha256": "5934b1b2a2cc46d079fb9cce423c0a46901bdcb327be32d5331823562542e290"
+      },
+      {
+        "path": "AdaptVPR/experiments/qwen_curriculum/night_revision_planner.py",
+        "sha256": "46cfd95b72b9381b8d020e37b416ac6479ab097d59ac2a31aeda744bccfb2929"
+      }
+    ],
+    "implementation": "Simplified CPU-only source evidence, style allocation, VLM request construction, composition validation and prompt rendering. No historical scheduler or quality filtering imported.",
+    "policy_scope": "Late typed-evidence planning policy; not retroactively applied to every historical frozen recipe.",
+    "historical_replay": "recipes/jobs.jsonl.gz retains actual per-image source, prompt and seed; planning does not overwrite frozen recipes."
+  }
+}

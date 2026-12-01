@@ -1,0 +1,16 @@
+{
+  "model_id": "Qwen/Qwen-Image-Edit-2511",
+  "model_revision": "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+  "lora_id": "lightx2v/Qwen-Image-Edit-2511-Lightning",
+  "lora_revision": "d74eba145674fd7e31b949324e148e21e7118abd",
+  "lora_filename": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+  "source_commit": "522609ecc121b49c20d201b3f00c3dc052821bce",
+  "source_modified": false,
+  "sampling": {
+    "infer_steps": 4,
+    "guidance_scale": 1.0,
+    "attn_mode": "torch_sdpa",
+    "resize_mode": "adaptive"
+  },
+  "canvas_policy": "source_aspect_v1"
+}

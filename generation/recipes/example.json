@@ -1,0 +1,50 @@
+{
+  "sample_id": "qnight_1ffdcc9047cb18210644d6de",
+  "city": "Chicago",
+  "place_id": 5496,
+  "style_id": "sparse_lamps",
+  "prompt": "Transform the overcast day into a quiet night scene with minimal ambient light. Only two faint, widely separated streetlight pools illuminate the paved road and sidewalk, casting soft, elongated shadows from the brick building’s edge and parked cars. The grassy shoulder and tree remain in deep shadow. No artificial fixtures are added — lighting comes from implied distant sources. The sidewalk, brick wall, and parked vehicles retain their original structure. Keep the sky indistinct, emphasizing surface illumination and shadow contrast. No people or vehicles are introduced. The scene feels still, isolated, and naturally lit by night’s subdued glow.\n\nKeep this exact viewpoint, permanent building and facade geometry, window and door layout, existing sign shapes and lettering, road topology and fixed landmarks. Produce a real-looking NIGHT photograph. Plausible changes to vehicles, pedestrians and pavement wetness are allowed, provided useful permanent place evidence remains visible. Do not invent shops, signs, architecture or fixed light fixtures to justify illumination.",
+  "seed": 1766685742,
+  "source_sha256": "bd3e64a6adfd2cf8d00289108a477e39ddab9d23fc76b7e8115651a2b4d30a4f",
+  "source_dimensions": [
+    640,
+    480
+  ],
+  "output_sha256": "660c2248dee07b23e8cf8b8f208674fa9f3d6eea8c622c105e41cb68e3497956",
+  "raw_output_sha256": "4f3fc5ff08c1f1c4b70d69c2153583fda10836f93a44e80fff0c2d465a35abba",
+  "metadata_sha256": "848b8bb7f9be7aa2ba4fa1568e9051c83b5beae53f9d33dd7fa7ce339626d57f",
+  "sampling": {
+    "canvas_policy": "source_aspect_v1",
+    "source_dimensions": [
+      640,
+      480
+    ],
+    "target_shape": [
+      1104,
+      1472
+    ],
+    "raw_dimensions": [
+      1472,
+      1104
+    ]
+  },
+  "dataset_stage": "original",
+  "generation_campaign": "retained_original",
+  "dataset_identity": "qnight_1ffdcc9047cb18210644d6de",
+  "source_relpath": "Images/Chicago/Chicago_0005496_2014_05_103_41.90781507248447_-87.64335249150895_7KiAf0fSB0jYFI2l-cW15Q.jpg",
+  "negative_prompt": "",
+  "historical_quality": {
+    "raw_quality_verdict": "historical_not_reclassified",
+    "quality_audit_status": "historical_record",
+    "passed": false,
+    "eligible_for_training": true,
+    "eligibility_basis": "user authorized image-quality inclusion; existing train/validation place exclusions still required",
+    "status": "pending_verification",
+    "base_quality_passed": false,
+    "content_status": "pending_geometry_weather_and_vlm",
+    "verification_pending": true,
+    "included_under_user_policy": true,
+    "place_split_eligibility": "not_evaluated_by_this_export"
+  },
+  "historical_result_sha256": "e2cfb7c963220fc69774b868cbcb4d58031ef019d9eedfa0a76b84be5efd7613"
+}

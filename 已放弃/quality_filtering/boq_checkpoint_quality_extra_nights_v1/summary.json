@@ -1,0 +1,610 @@
+{
+  "status": "completed",
+  "models": {
+    "official_initial": {
+      "path": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_12288.pth",
+      "sha256": "d72ee0ce899e2790be6cf6d1d57f75dfad0c76475bd2198e6dc0c3f0221b3583",
+      "selection": "official released initial checkpoint; no local finetuning"
+    },
+    "geometry": {
+      "path": "/home/admin123/github/AsymVPR/runs/boq_official_checkpoint_quality_v3/trials/geometry/best_night_mean.pt",
+      "sha256": "a4b8145ec3fe4f88e01a292b94652cf36607ef3d48e4b680730622dd9b7abd42",
+      "epoch": 9,
+      "selection": "equal mean R@1 over five night datasets",
+      "training_selection": "five night dataset mean; other nights never reselect"
+    },
+    "weather": {
+      "path": "/home/admin123/github/AsymVPR/runs/boq_official_checkpoint_quality_v3/trials/weather/best_night_mean.pt",
+      "sha256": "49448f165938c72f2a2d3f1593383d1250c9d9d365d0c1a04fdf75d01351f77d",
+      "epoch": 4,
+      "selection": "equal mean R@1 over five night datasets",
+      "training_selection": "five night dataset mean; other nights never reselect"
+    },
+    "base": {
+      "path": "/home/admin123/github/AsymVPR/runs/boq_official_checkpoint_quality_v3/trials/base/best_night_mean.pt",
+      "sha256": "daea8e7d7a9ba0a50e0ba5eb4cbfa96d74a2565453ef2a8e82e96cf2265a350e",
+      "epoch": 4,
+      "selection": "equal mean R@1 over five night datasets",
+      "training_selection": "five night dataset mean; other nights never reselect"
+    },
+    "drop_reject": {
+      "path": "/home/admin123/github/AsymVPR/runs/boq_official_checkpoint_quality_v3/trials/drop_reject/best_night_mean.pt",
+      "sha256": "91096c14bf0e621b8472d1efb7578d1617f85149f90be369dfeea1571ef09a0b",
+      "epoch": 4,
+      "selection": "equal mean R@1 over five night datasets",
+      "training_selection": "five night dataset mean; other nights never reselect"
+    },
+    "pass_only": {
+      "path": "/home/admin123/github/AsymVPR/runs/boq_official_checkpoint_quality_v3/trials/pass_only/best_night_mean.pt",
+      "sha256": "6bdc38d3776d913043eb0fde9b4877285a79b6ba0a24eda68e4c48d1114fb99c",
+      "epoch": 7,
+      "selection": "equal mean R@1 over five night datasets",
+      "training_selection": "five night dataset mean; other nights never reselect"
+    }
+  },
+  "protocols": {
+    "gardenspoint_night_day_right": {
+      "dataset": "gardenspoint_night_day_right",
+      "root": "/home/admin123/github/AsymVPR/artifacts/benchmark_sources/gardens_original",
+      "references": {
+        "count": 200,
+        "ordered_paths_sha256": "4fe7b662de752d450433e74cebbbcb846ff3aeafe6598df8ac9c4ef10abffb57",
+        "input_file_stats_sha256": "14e7eaccd47690c3c53acb2b1e16423375d3c1a7fe109c83a0558f045d33c4ff"
+      },
+      "queries": {
+        "count": 200,
+        "ordered_paths_sha256": "6d3b6f16943eaac27af5fd590520a664008309782afb94ed887e7b52d7bf5b2d",
+        "input_file_stats_sha256": "96167095098fd8aba4a7107ecbc8874d79594372b7b370e87e0beb9cd3f9fd6a"
+      },
+      "protocol": {
+        "type": "Gardens Point night retrieval; VPR-Bench ordinal positives",
+        "split": "all 200 original night_right queries",
+        "gallery": "day_right",
+        "positive": "published GardensPointWalking ground_truth_new.npy; intersect valid 200-reference IDs",
+        "invalid_published_boundary_indices_clipped": 3,
+        "mapping": "All 600 images extracted byte-for-byte from the MD5-verified original Zenodo ZIP; canonical names retained",
+        "canonical_order": "Image000.jpg through Image199.jpg in each original sequence",
+        "source_urls": [
+          "https://zenodo.org/records/4590133",
+          "https://github.com/MubarizZaffar/VPR-Bench/blob/77ad30f3684476717188c67d7f3f66be19f832af/datasets/GardensPointWalking/ground_truth_new.npy"
+        ],
+        "limitation": "Published frame-tolerance retrieval protocol, not metric-distance ground truth"
+      },
+      "ground_truth_sha256": "67bc2829e22f0ed6c3f6f2bdce3762988f9c809f3cccb858114a23b3d3562643",
+      "metadata_sha256": {
+        "/home/admin123/github/AsymVPR/configs/evaluation_sources/gardenspoint/night_day_right.json": "1a7619b43ad30757e28e0481cfccaaae16c29814715faf4e0fe7d7183f425003",
+        "/home/admin123/github/AsymVPR/artifacts/benchmark_sources/GardensPointWalking.zip": "078aea83fc2214ebac563cc7502e3f273863c9287839c97be4b79da8ebad1282",
+        "/home/admin123/github/AsymVPR/configs/evaluation_sources/gardenspoint/GardensPointWalking_ground_truth_new.npy": "59a2c742386744a2d057c07ed4cd29669ff381d893202afde08eab4ab266d312"
+      },
+      "manifest_sha256": "4bce5246fccf7c10a3dc0c08c1b4092d1ebe404542578e63f8fc3f46f40be192"
+    },
+    "gardenspoint_night_day_left": {
+      "dataset": "gardenspoint_night_day_left",
+      "root": "/home/admin123/github/AsymVPR/artifacts/benchmark_sources/gardens_original",
+      "references": {
+        "count": 200,
+        "ordered_paths_sha256": "85ca3e570fe5dcbde77b3e6fce72cb2825dda9aa5aa5429190511473ba9b3cd4",
+        "input_file_stats_sha256": "feea2c4b89ab61696eff1f23aa26ff7da85761e7e47ed9b9a462f8fad39cffd2"
+      },
+      "queries": {
+        "count": 200,
+        "ordered_paths_sha256": "6d3b6f16943eaac27af5fd590520a664008309782afb94ed887e7b52d7bf5b2d",
+        "input_file_stats_sha256": "96167095098fd8aba4a7107ecbc8874d79594372b7b370e87e0beb9cd3f9fd6a"
+      },
+      "protocol": {
+        "type": "Gardens Point night retrieval; VPR-Bench ordinal positives",
+        "split": "all 200 original night_right queries",
+        "gallery": "day_left",
+        "positive": "published GardensPointWalking ground_truth_new.npy; intersect valid 200-reference IDs",
+        "invalid_published_boundary_indices_clipped": 3,
+        "mapping": "All 600 images extracted byte-for-byte from the MD5-verified original Zenodo ZIP; canonical names retained",
+        "canonical_order": "Image000.jpg through Image199.jpg in each original sequence",
+        "source_urls": [
+          "https://zenodo.org/records/4590133",
+          "https://github.com/MubarizZaffar/VPR-Bench/blob/77ad30f3684476717188c67d7f3f66be19f832af/datasets/GardensPointWalking/ground_truth_new.npy"
+        ],
+        "limitation": "Published frame-tolerance retrieval protocol, not metric-distance ground truth"
+      },
+      "ground_truth_sha256": "67bc2829e22f0ed6c3f6f2bdce3762988f9c809f3cccb858114a23b3d3562643",
+      "metadata_sha256": {
+        "/home/admin123/github/AsymVPR/configs/evaluation_sources/gardenspoint/night_day_left.json": "adac5961c2732c1c1f96e41e9e40c4caa73ecf6b849fef81f57e180b27d5d9d6",
+        "/home/admin123/github/AsymVPR/artifacts/benchmark_sources/GardensPointWalking.zip": "078aea83fc2214ebac563cc7502e3f273863c9287839c97be4b79da8ebad1282",
+        "/home/admin123/github/AsymVPR/configs/evaluation_sources/gardenspoint/GardensPointWalking_ground_truth_new.npy": "59a2c742386744a2d057c07ed4cd29669ff381d893202afde08eab4ab266d312"
+      },
+      "manifest_sha256": "81800a2d44a363101ab2d6857187569315e1210afaf9b959464720bf973d52b4"
+    },
+    "msls_val_night_day": {
+      "dataset": "msls_val_night_day",
+      "root": "/home/admin123/github/datasets/msls_val",
+      "references": {
+        "count": 18841,
+        "ordered_paths_sha256": "cf18e987d21284c676350b83aa4d6f721aacae9e85db94acf29fe37350f434fd",
+        "input_file_stats_sha256": "7e9066cba72ea0224ffa3c56d5a987a61a4311470774bcfdc74c76c9e7b4ee0c"
+      },
+      "queries": {
+        "count": 55,
+        "ordered_paths_sha256": "92a5235c35714186ff89ae75b9eccfb3dc422b28b4dc56f781dc02b9c9fcba6c",
+        "input_file_stats_sha256": "c9af4d145f4c867b0a62797bd5c3405d5dc4940ecea2aa3aa528b5da53eddbd6"
+      },
+      "protocol": {
+        "type": "custom night-label subset; not official all/subtask benchmark",
+        "query": "all postprocessed night=True, raw pano=False",
+        "gallery": "all night=False, pano=False",
+        "positive": "same-city UTM Euclidean <=25m",
+        "excluded_no_positive": 0
+      },
+      "ground_truth_sha256": "2cb8a377bbc07166f8ef9822b728ff4a97ae2c0ae8cbcc8490f0e689b46e2bb0",
+      "metadata_sha256": {
+        "/home/admin123/github/datasets/msls_val/cph/database/postprocessed.csv": "bc8c8817d44c1ea7b533b35e4b243da0e024037375518bb3510f2560b507b76f",
+        "/home/admin123/github/datasets/msls_val/cph/database/raw.csv": "17b3d22904e91c8204f7f4a3e72a00d9d29e8affa25c9bbb436dee74bfc4b8a0",
+        "/home/admin123/github/datasets/msls_val/cph/query/postprocessed.csv": "45a2524c7ccc36914a5b7eb4d4d757a9cfa4b352c80666cd5abbb7f81d2b40fc",
+        "/home/admin123/github/datasets/msls_val/cph/query/raw.csv": "0269a70eb12e75e7cc40d61bfbbe7a55c094e4619c5d48ab377ef5d06f9e8039",
+        "/home/admin123/github/datasets/msls_val/sf/database/postprocessed.csv": "8e791610228d0ecbbc7b849eb45adf893f81b4fc11e6a2b9f38e512e318b51bf",
+        "/home/admin123/github/datasets/msls_val/sf/database/raw.csv": "b49895af79a5abc930364179aa4b2244922cdac9b966507dad185fd7c0555da9",
+        "/home/admin123/github/datasets/msls_val/sf/query/postprocessed.csv": "10dc27969a4c3716ad745a3cf212a4d03e890f6b4604e852f1934c20db511321",
+        "/home/admin123/github/datasets/msls_val/sf/query/raw.csv": "ae79d0ea9bae4c5c3adaf0a75d13fb22cae4b1ec96627e0f372cd47cf95baa55"
+      },
+      "manifest_sha256": "0c9c58b2fd241e5aabd493b76b39f581de85e8d44b1fc5198b0679fa7511ee01"
+    },
+    "darkdriving_paired_diagnostic": {
+      "dataset": "darkdriving_paired_diagnostic",
+      "root": "/home/admin123/github/datasets/DarkDriving_Base",
+      "references": {
+        "count": 9530,
+        "ordered_paths_sha256": "9f9000cd61b05e50447cd328b106ee9841d15925631e33cdfee0c39417c43f88",
+        "input_file_stats_sha256": "e45a5a037867af107c49975b47e9b3daf0b81eb1d691f91cdebc146acf3430e1"
+      },
+      "queries": {
+        "count": 9530,
+        "ordered_paths_sha256": "0335b1774a625c094d77f525049b526a6cabc44e61abdb027074c7bd92338a64",
+        "input_file_stats_sha256": "44b9b1dbf74ecb3c3ae98f50de8a9954ce8924b8abb47aafe73de00ac607bdde"
+      },
+      "protocol": {
+        "type": "strict exact-pair retrieval diagnostic, NOT spatial VPR Recall",
+        "positive": "identical Day/Night basename only",
+        "split": "all locally cleaned pairs; no training on this dataset",
+        "limitation": "nearby frames may be spatial positives but count as negatives"
+      },
+      "ground_truth_sha256": "1a4041b8d670801bbf4b5ee3e51bfbd25c731560ed820c02a42af70dd9bf1b55",
+      "metadata_sha256": {},
+      "manifest_sha256": "4800160fbb298f0ed8cb2e9b8e1cf4605311a5c7e40a7841d64f2825a740b413"
+    }
+  },
+  "unavailable": {
+    "robotcar_gps_night_diagnostic": "/home/admin123/github/datasets/RobotCar/day/2015-02-06-13-57-16/gps/gps_sampled_1m.csv"
+  },
+  "results": {
+    "gardenspoint_night_day_right": {
+      "official_initial": {
+        "metrics_percent": {
+          "R@1": 98.0,
+          "R@5": 100.0,
+          "R@10": 100.0
+        },
+        "checkpoint": {
+          "path": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_12288.pth",
+          "sha256": "d72ee0ce899e2790be6cf6d1d57f75dfad0c76475bd2198e6dc0c3f0221b3583",
+          "selection": "official released initial checkpoint; no local finetuning"
+        },
+        "predictions_sha256": "a0afd8f1adc3f8644d602435eb40a5f23b6c4363603923e416164bde761f92cc",
+        "hits_sha256": "c72e1c04d444f85e6cf1815b20fb4173039743015c7d54de76288dbdce1f161d",
+        "gallery_sha256": "f32fbd6ab9080fd532b06e9763fec05f6611c71d32df55cc9f875607a569e29b",
+        "query_sha256": "288207c8e9a9f961371f5563f6d667a368e4c856f6d42a4d7a6b8f72b61e4815"
+      },
+      "geometry": {
+        "metrics_percent": {
+          "R@1": 97.5,
+          "R@5": 100.0,
+          "R@10": 100.0
+        },
+        "checkpoint": {
+          "path": "/home/admin123/github/AsymVPR/runs/boq_official_checkpoint_quality_v3/trials/geometry/best_night_mean.pt",
+          "sha256": "a4b8145ec3fe4f88e01a292b94652cf36607ef3d48e4b680730622dd9b7abd42",
+          "epoch": 9,
+          "selection": "equal mean R@1 over five night datasets",
+          "training_selection": "five night dataset mean; other nights never reselect"
+        },
+        "predictions_sha256": "1236b14a7a742fa5bc49fad504d5275559e5e45b9a42e8d402c588f4aad49e9c",
+        "hits_sha256": "8672373e1d5facf4d5bf48bf94befeb557908b907f1d5a0e06a426d5af8e4ecd",
+        "gallery_sha256": "b104e446a7d2570b31478631898a841ab77b37ce4d42f8523708059392add197",
+        "query_sha256": "5d74798b308c3b8d7d9421d52377c1a0dff7bb485a17633deb97248ce3f8f233"
+      },
+      "weather": {
+        "metrics_percent": {
+          "R@1": 98.0,
+          "R@5": 100.0,
+          "R@10": 100.0
+        },
+        "checkpoint": {
+          "path": "/home/admin123/github/AsymVPR/runs/boq_official_checkpoint_quality_v3/trials/weather/best_night_mean.pt",
+          "sha256": "49448f165938c72f2a2d3f1593383d1250c9d9d365d0c1a04fdf75d01351f77d",
+          "epoch": 4,
+          "selection": "equal mean R@1 over five night datasets",
+          "training_selection": "five night dataset mean; other nights never reselect"
+        },
+        "predictions_sha256": "4aadef96446173ab51bd13e3a75442eb7c31386bba920a00d143302c68f00171",
+        "hits_sha256": "0a04997b62935c6094e26cbfd9cf03c955c48acd83142b49f2b6a7aac864bbad",
+        "gallery_sha256": "71f7ed9ac5b72ee9bbb912628eaaf2ce8ac1ea062866560eadf0027e03edb741",
+        "query_sha256": "b6a44ae233a1eedf88e2ca555d641db091350dc7860018bae98e01021daecd71"
+      },
+      "base": {
+        "metrics_percent": {
+          "R@1": 98.0,
+          "R@5": 100.0,
+          "R@10": 100.0
+        },
+        "checkpoint": {
+          "path": "/home/admin123/github/AsymVPR/runs/boq_official_checkpoint_quality_v3/trials/base/best_night_mean.pt",
+          "sha256": "daea8e7d7a9ba0a50e0ba5eb4cbfa96d74a2565453ef2a8e82e96cf2265a350e",
+          "epoch": 4,
+          "selection": "equal mean R@1 over five night datasets",
+          "training_selection": "five night dataset mean; other nights never reselect"
+        },
+        "predictions_sha256": "e4cd28b1c6063db1185ea8ff6eac288086d2ccfc94145db8ad5ec5336ccb20e8",
+        "hits_sha256": "0a04997b62935c6094e26cbfd9cf03c955c48acd83142b49f2b6a7aac864bbad",
+        "gallery_sha256": "0e06e1b4c6841d736026a8851e1c9cadf5cec1823cb86e428cfc2a873166a3da",
+        "query_sha256": "815cda23bd85540b5b258ed24919d6bb2f28b1bfb149f07fea7532d7c7cc06f8"
+      },
+      "drop_reject": {
+        "metrics_percent": {
+          "R@1": 98.0,
+          "R@5": 100.0,
+          "R@10": 100.0
+        },
+        "checkpoint": {
+          "path": "/home/admin123/github/AsymVPR/runs/boq_official_checkpoint_quality_v3/trials/drop_reject/best_night_mean.pt",
+          "sha256": "91096c14bf0e621b8472d1efb7578d1617f85149f90be369dfeea1571ef09a0b",
+          "epoch": 4,
+          "selection": "equal mean R@1 over five night datasets",
+          "training_selection": "five night dataset mean; other nights never reselect"
+        },
+        "predictions_sha256": "76e1d8b8e3f14c1d119dd9b87146f182d221522f928d16a567e1fbf9a100455f",
+        "hits_sha256": "0a04997b62935c6094e26cbfd9cf03c955c48acd83142b49f2b6a7aac864bbad",
+        "gallery_sha256": "d0219a5d82ec71e2a9f29ca632af0121b67c6c40dac19e6875c0486e54c2ad3a",
+        "query_sha256": "541acf3fe36a90a5f2ba673da9e76a5e1a866962d8d0657272edb4c00272fb50"
+      },
+      "pass_only": {
+        "metrics_percent": {
+          "R@1": 98.0,
+          "R@5": 100.0,
+          "R@10": 100.0
+        },
+        "checkpoint": {
+          "path": "/home/admin123/github/AsymVPR/runs/boq_official_checkpoint_quality_v3/trials/pass_only/best_night_mean.pt",
+          "sha256": "6bdc38d3776d913043eb0fde9b4877285a79b6ba0a24eda68e4c48d1114fb99c",
+          "epoch": 7,
+          "selection": "equal mean R@1 over five night datasets",
+          "training_selection": "five night dataset mean; other nights never reselect"
+        },
+        "predictions_sha256": "332cf8239639dc5ed95eadfcd6a244ca6cede2b8ba86eb17ea1c421adbe0329e",
+        "hits_sha256": "0a04997b62935c6094e26cbfd9cf03c955c48acd83142b49f2b6a7aac864bbad",
+        "gallery_sha256": "1187015baefd7a732b1acce6ddc6667fd65cb510bfe246dfe8275ee571a3dcd1",
+        "query_sha256": "8e7961f1f329a5354b1d578ba701e030e82d10ddf3e493669707ae45404bcd77"
+      }
+    },
+    "gardenspoint_night_day_left": {
+      "official_initial": {
+        "metrics_percent": {
+          "R@1": 92.0,
+          "R@5": 100.0,
+          "R@10": 100.0
+        },
+        "checkpoint": {
+          "path": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_12288.pth",
+          "sha256": "d72ee0ce899e2790be6cf6d1d57f75dfad0c76475bd2198e6dc0c3f0221b3583",
+          "selection": "official released initial checkpoint; no local finetuning"
+        },
+        "predictions_sha256": "e0b36e4c17e506d4e0726c25c6b2b7e287b69bdcc40603050b9179e6e6aaeb29",
+        "hits_sha256": "87a1054207f734b886c80253f6077530a5d93b41005e8f6d30abb4f3263f0757",
+        "gallery_sha256": "997101912a6e2f4af7ac5fcdb916cd348aeb764f841f0c2b1b251f6ab0ec786f",
+        "query_sha256": "288207c8e9a9f961371f5563f6d667a368e4c856f6d42a4d7a6b8f72b61e4815"
+      },
+      "geometry": {
+        "metrics_percent": {
+          "R@1": 93.5,
+          "R@5": 100.0,
+          "R@10": 100.0
+        },
+        "checkpoint": {
+          "path": "/home/admin123/github/AsymVPR/runs/boq_official_checkpoint_quality_v3/trials/geometry/best_night_mean.pt",
+          "sha256": "a4b8145ec3fe4f88e01a292b94652cf36607ef3d48e4b680730622dd9b7abd42",
+          "epoch": 9,
+          "selection": "equal mean R@1 over five night datasets",
+          "training_selection": "five night dataset mean; other nights never reselect"
+        },
+        "predictions_sha256": "d6d5de64812b1a7b1857fa405622b7a00a60bd1ae7a10e17c7ec49c9a7250f91",
+        "hits_sha256": "25663f8b5fd0263be8d73cf28252e02454e25ac843b755af206e707b405040e9",
+        "gallery_sha256": "e454ab7e2be072f98a47a297b7798195c2133c14c9158672e94065e347bc253b",
+        "query_sha256": "5d74798b308c3b8d7d9421d52377c1a0dff7bb485a17633deb97248ce3f8f233"
+      },
+      "weather": {
+        "metrics_percent": {
+          "R@1": 91.5,
+          "R@5": 100.0,
+          "R@10": 100.0
+        },
+        "checkpoint": {
+          "path": "/home/admin123/github/AsymVPR/runs/boq_official_checkpoint_quality_v3/trials/weather/best_night_mean.pt",
+          "sha256": "49448f165938c72f2a2d3f1593383d1250c9d9d365d0c1a04fdf75d01351f77d",
+          "epoch": 4,
+          "selection": "equal mean R@1 over five night datasets",
+          "training_selection": "five night dataset mean; other nights never reselect"
+        },
+        "predictions_sha256": "369c72521ac48953882106890059a505c28ecb8c830b49380a2e443286da4141",
+        "hits_sha256": "6c176e1dc0bcf635d2eed5caa7f28f617c1a25664b3f0977e4a0a68d65980ceb",
+        "gallery_sha256": "1e1e3e51cc902130b714865338daeb8a9a7470a1435a9185cfc25b326b327a9d",
+        "query_sha256": "b6a44ae233a1eedf88e2ca555d641db091350dc7860018bae98e01021daecd71"
+      },
+      "base": {
+        "metrics_percent": {
+          "R@1": 91.5,
+          "R@5": 100.0,
+          "R@10": 100.0
+        },
+        "checkpoint": {
+          "path": "/home/admin123/github/AsymVPR/runs/boq_official_checkpoint_quality_v3/trials/base/best_night_mean.pt",
+          "sha256": "daea8e7d7a9ba0a50e0ba5eb4cbfa96d74a2565453ef2a8e82e96cf2265a350e",
+          "epoch": 4,
+          "selection": "equal mean R@1 over five night datasets",
+          "training_selection": "five night dataset mean; other nights never reselect"
+        },
+        "predictions_sha256": "2c84523701b8d68e7fc32ec1846d90d4f6337cb2da8daa001393b7f4066eef6f",
+        "hits_sha256": "37cf4d36f3cff24984a0a59f1ce221a35f32926b66f20bda5cd2ba98c87ba993",
+        "gallery_sha256": "803428caea0f0b2894d52d0d24f624561596db60b29b1a755f7b35d9ab46cda3",
+        "query_sha256": "815cda23bd85540b5b258ed24919d6bb2f28b1bfb149f07fea7532d7c7cc06f8"
+      },
+      "drop_reject": {
+        "metrics_percent": {
+          "R@1": 92.5,
+          "R@5": 100.0,
+          "R@10": 100.0
+        },
+        "checkpoint": {
+          "path": "/home/admin123/github/AsymVPR/runs/boq_official_checkpoint_quality_v3/trials/drop_reject/best_night_mean.pt",
+          "sha256": "91096c14bf0e621b8472d1efb7578d1617f85149f90be369dfeea1571ef09a0b",
+          "epoch": 4,
+          "selection": "equal mean R@1 over five night datasets",
+          "training_selection": "five night dataset mean; other nights never reselect"
+        },
+        "predictions_sha256": "f42d60dcf3a7e05350a74f676a32c8d4098f4fd392318d9f89dfda407f439074",
+        "hits_sha256": "34b43e46a75b6d0e87cc8b0a5c9404ec87d42e1b64ca498d987c8bbe45b98d58",
+        "gallery_sha256": "c246ebd4af90cba7d8e2f88b5f1be626eba7f101ed5da3f8ef647359244e9d08",
+        "query_sha256": "541acf3fe36a90a5f2ba673da9e76a5e1a866962d8d0657272edb4c00272fb50"
+      },
+      "pass_only": {
+        "metrics_percent": {
+          "R@1": 92.0,
+          "R@5": 100.0,
+          "R@10": 100.0
+        },
+        "checkpoint": {
+          "path": "/home/admin123/github/AsymVPR/runs/boq_official_checkpoint_quality_v3/trials/pass_only/best_night_mean.pt",
+          "sha256": "6bdc38d3776d913043eb0fde9b4877285a79b6ba0a24eda68e4c48d1114fb99c",
+          "epoch": 7,
+          "selection": "equal mean R@1 over five night datasets",
+          "training_selection": "five night dataset mean; other nights never reselect"
+        },
+        "predictions_sha256": "998804e232aa0dc04021b925a4022a34b5890cbd449d9f17a89f3fa58d6272e5",
+        "hits_sha256": "97253ad043058424803a8e77ec45935f23ef6d04cef81e01b92a9710073a7776",
+        "gallery_sha256": "eadb113de43e08a2eef390251743692066fa5f166164b48ba38f5986590aaeb3",
+        "query_sha256": "8e7961f1f329a5354b1d578ba701e030e82d10ddf3e493669707ae45404bcd77"
+      }
+    },
+    "msls_val_night_day": {
+      "official_initial": {
+        "metrics_percent": {
+          "R@1": 100.0,
+          "R@5": 100.0,
+          "R@10": 100.0
+        },
+        "checkpoint": {
+          "path": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_12288.pth",
+          "sha256": "d72ee0ce899e2790be6cf6d1d57f75dfad0c76475bd2198e6dc0c3f0221b3583",
+          "selection": "official released initial checkpoint; no local finetuning"
+        },
+        "predictions_sha256": "ea63c1d937029bed70bb2cfba8855e6f1f959abafacaeca54893a446cf808c38",
+        "hits_sha256": "a73df3fe97346a6a5fbb1b61b57bcb106fcc0f69896bd90ffa974a150e9618db",
+        "gallery_sha256": "dcad8b6a3cc5fd29f024d16186cfae4da58bbb0551c1bf84007e5cb544ec6830",
+        "query_sha256": "5665c6b5cbdb7e16b3ec92a83bc1bbbd55070099bf0bca6d0fd762e4bfdc9cbe"
+      },
+      "geometry": {
+        "metrics_percent": {
+          "R@1": 100.0,
+          "R@5": 100.0,
+          "R@10": 100.0
+        },
+        "checkpoint": {
+          "path": "/home/admin123/github/AsymVPR/runs/boq_official_checkpoint_quality_v3/trials/geometry/best_night_mean.pt",
+          "sha256": "a4b8145ec3fe4f88e01a292b94652cf36607ef3d48e4b680730622dd9b7abd42",
+          "epoch": 9,
+          "selection": "equal mean R@1 over five night datasets",
+          "training_selection": "five night dataset mean; other nights never reselect"
+        },
+        "predictions_sha256": "cd3d7a31aac79bb8b5ef104b3f939d8e6b1f83406146e3dc159e0cf21e13c873",
+        "hits_sha256": "a73df3fe97346a6a5fbb1b61b57bcb106fcc0f69896bd90ffa974a150e9618db",
+        "gallery_sha256": "0d1804d4aa7a3442af4e3dbe27b1a9f6213170c2d621d9a29eea16f5ee5085a4",
+        "query_sha256": "647c81fd01466327e53be455a5a2e900a45b244db0dedcf7a0ecf83831fd2326"
+      },
+      "weather": {
+        "metrics_percent": {
+          "R@1": 100.0,
+          "R@5": 100.0,
+          "R@10": 100.0
+        },
+        "checkpoint": {
+          "path": "/home/admin123/github/AsymVPR/runs/boq_official_checkpoint_quality_v3/trials/weather/best_night_mean.pt",
+          "sha256": "49448f165938c72f2a2d3f1593383d1250c9d9d365d0c1a04fdf75d01351f77d",
+          "epoch": 4,
+          "selection": "equal mean R@1 over five night datasets",
+          "training_selection": "five night dataset mean; other nights never reselect"
+        },
+        "predictions_sha256": "e37a306484ca875c8d0463ff5a7cfd7d3a173edf85c91ed79b30612f0551ac68",
+        "hits_sha256": "a73df3fe97346a6a5fbb1b61b57bcb106fcc0f69896bd90ffa974a150e9618db",
+        "gallery_sha256": "f5a33baf80f1b3686f34b2576f89e9c6041b451854c2104dd92b887bc2df0238",
+        "query_sha256": "0c3a182d1cda68fc2d207d857aa3d19d9e2c2728d01e8e06bd037f8838d75e1f"
+      },
+      "base": {
+        "metrics_percent": {
+          "R@1": 100.0,
+          "R@5": 100.0,
+          "R@10": 100.0
+        },
+        "checkpoint": {
+          "path": "/home/admin123/github/AsymVPR/runs/boq_official_checkpoint_quality_v3/trials/base/best_night_mean.pt",
+          "sha256": "daea8e7d7a9ba0a50e0ba5eb4cbfa96d74a2565453ef2a8e82e96cf2265a350e",
+          "epoch": 4,
+          "selection": "equal mean R@1 over five night datasets",
+          "training_selection": "five night dataset mean; other nights never reselect"
+        },
+        "predictions_sha256": "d660ae908722c70cb4294556ef82ac24f98a793f32d7873e2f3f7e70e750e118",
+        "hits_sha256": "a73df3fe97346a6a5fbb1b61b57bcb106fcc0f69896bd90ffa974a150e9618db",
+        "gallery_sha256": "5f48bda1d4b928be4f052b4460d627403da9f2c7455856e16f10073e78486678",
+        "query_sha256": "9d56cac212b4c5d7bc9b8c7a1debb9f230497b3c8048953098e7236c9fb157fc"
+      },
+      "drop_reject": {
+        "metrics_percent": {
+          "R@1": 100.0,
+          "R@5": 100.0,
+          "R@10": 100.0
+        },
+        "checkpoint": {
+          "path": "/home/admin123/github/AsymVPR/runs/boq_official_checkpoint_quality_v3/trials/drop_reject/best_night_mean.pt",
+          "sha256": "91096c14bf0e621b8472d1efb7578d1617f85149f90be369dfeea1571ef09a0b",
+          "epoch": 4,
+          "selection": "equal mean R@1 over five night datasets",
+          "training_selection": "five night dataset mean; other nights never reselect"
+        },
+        "predictions_sha256": "e16d450a23232e5a59da67cfaf8a34803ce7683af18ad443b47362e3d655734b",
+        "hits_sha256": "a73df3fe97346a6a5fbb1b61b57bcb106fcc0f69896bd90ffa974a150e9618db",
+        "gallery_sha256": "2f34e53bcc7e1ca12bf5c034bbdd223dc5067aa0dafc14f3a7f61b2554939016",
+        "query_sha256": "a51391cccf93aad9f19385c65f15b7899394b3d0a3095fdcd6e6247f14baac71"
+      },
+      "pass_only": {
+        "metrics_percent": {
+          "R@1": 100.0,
+          "R@5": 100.0,
+          "R@10": 100.0
+        },
+        "checkpoint": {
+          "path": "/home/admin123/github/AsymVPR/runs/boq_official_checkpoint_quality_v3/trials/pass_only/best_night_mean.pt",
+          "sha256": "6bdc38d3776d913043eb0fde9b4877285a79b6ba0a24eda68e4c48d1114fb99c",
+          "epoch": 7,
+          "selection": "equal mean R@1 over five night datasets",
+          "training_selection": "five night dataset mean; other nights never reselect"
+        },
+        "predictions_sha256": "329f7d404d8c54a17c5c5948cc211131ca44dea16779ce71c2199f445c58cca4",
+        "hits_sha256": "a73df3fe97346a6a5fbb1b61b57bcb106fcc0f69896bd90ffa974a150e9618db",
+        "gallery_sha256": "0dc4522ad44a63894bfb58005db113a509ad2aa6984d8f27eb869958861ff612",
+        "query_sha256": "7ac28e0ef133427fa7dd812f003a559d7e3e8f12c449785b14b8c3c75f32922d"
+      }
+    },
+    "darkdriving_paired_diagnostic": {
+      "official_initial": {
+        "metrics_percent": {
+          "R@1": 25.70828961175236,
+          "R@5": 71.57397691500525,
+          "R@10": 88.26862539349423
+        },
+        "checkpoint": {
+          "path": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_12288.pth",
+          "sha256": "d72ee0ce899e2790be6cf6d1d57f75dfad0c76475bd2198e6dc0c3f0221b3583",
+          "selection": "official released initial checkpoint; no local finetuning"
+        },
+        "predictions_sha256": "ddb05be4a808b0fd1c087f0a12a5d5acc4aabfa5ded57257a4190fc3341be79a",
+        "hits_sha256": "fe5c30c3ad9e31a3a5a3ee1a60d29890f7f9ab12415c224c2cd4a0f678b88424",
+        "gallery_sha256": "99bafcd5d9d438cc0228c4f7c4c6a14f388cf5f8ab8db9e0d09079b1a718dcd1",
+        "query_sha256": "2ed7ed5f62ae8c646f3841280d8ae0ab8f24003d4a038d8ab86ad0adc5cc0e0e"
+      },
+      "geometry": {
+        "metrics_percent": {
+          "R@1": 21.0598111227702,
+          "R@5": 63.63064008394544,
+          "R@10": 83.2423924449108
+        },
+        "checkpoint": {
+          "path": "/home/admin123/github/AsymVPR/runs/boq_official_checkpoint_quality_v3/trials/geometry/best_night_mean.pt",
+          "sha256": "a4b8145ec3fe4f88e01a292b94652cf36607ef3d48e4b680730622dd9b7abd42",
+          "epoch": 9,
+          "selection": "equal mean R@1 over five night datasets",
+          "training_selection": "five night dataset mean; other nights never reselect"
+        },
+        "predictions_sha256": "39a11a2ed21673f87d5da55623c57617e22a464fb61e33085136ea8b6ced5c5b",
+        "hits_sha256": "7f753d2f2feb90ff679586d5859796bd06a568d9e9800f98b0c6e15783db54f1",
+        "gallery_sha256": "1bd62254d6ada359758342a226cb99a2c7dbeefd673decd099cf7c678af47f78",
+        "query_sha256": "d520d105e50ad16b5a83a0c72ddafed96b50a75cb6a407a8d39b698f8a71ac80"
+      },
+      "weather": {
+        "metrics_percent": {
+          "R@1": 21.164742917103883,
+          "R@5": 63.368310598111236,
+          "R@10": 82.39244491080797
+        },
+        "checkpoint": {
+          "path": "/home/admin123/github/AsymVPR/runs/boq_official_checkpoint_quality_v3/trials/weather/best_night_mean.pt",
+          "sha256": "49448f165938c72f2a2d3f1593383d1250c9d9d365d0c1a04fdf75d01351f77d",
+          "epoch": 4,
+          "selection": "equal mean R@1 over five night datasets",
+          "training_selection": "five night dataset mean; other nights never reselect"
+        },
+        "predictions_sha256": "b6b579f9c9513b9c4f4fd0fe6717dc660b8b21a2affd83701812fab81127efad",
+        "hits_sha256": "c6f8404f5b3e7582a4e702ee51e932b3ca4a5284222d5ff7f4f6d82415f1c643",
+        "gallery_sha256": "49d5508db7e7d04b2226a2951c9b60168b09076edebd024dd5c08314544e67f1",
+        "query_sha256": "f9dcaa59c0b573cf4f8700ab6b715367951d3522c7db50fd1cf54d629b83d7ef"
+      },
+      "base": {
+        "metrics_percent": {
+          "R@1": 21.196222455403987,
+          "R@5": 63.462749213011534,
+          "R@10": 82.17208814270724
+        },
+        "checkpoint": {
+          "path": "/home/admin123/github/AsymVPR/runs/boq_official_checkpoint_quality_v3/trials/base/best_night_mean.pt",
+          "sha256": "daea8e7d7a9ba0a50e0ba5eb4cbfa96d74a2565453ef2a8e82e96cf2265a350e",
+          "epoch": 4,
+          "selection": "equal mean R@1 over five night datasets",
+          "training_selection": "five night dataset mean; other nights never reselect"
+        },
+        "predictions_sha256": "ca1cb6110b0f8eadab59da040c28cfc826ca8e154620ddd437e9f74dbd50a57a",
+        "hits_sha256": "6f3903e63fef143185cdf6cd288bc340d8bb1680a95d6486b79ed588dd478b38",
+        "gallery_sha256": "31478a467dbf7ac07e7aa7dc60e9ea765c5b7d4744c90db6b24814aef9419a0f",
+        "query_sha256": "1267bd5a2a36a0b1ba2bf5f409187ffb0e0e50b64d9ea4cb2e58fd007d4d3021"
+      },
+      "drop_reject": {
+        "metrics_percent": {
+          "R@1": 20.98635886673662,
+          "R@5": 63.14795383001049,
+          "R@10": 82.03567681007345
+        },
+        "checkpoint": {
+          "path": "/home/admin123/github/AsymVPR/runs/boq_official_checkpoint_quality_v3/trials/drop_reject/best_night_mean.pt",
+          "sha256": "91096c14bf0e621b8472d1efb7578d1617f85149f90be369dfeea1571ef09a0b",
+          "epoch": 4,
+          "selection": "equal mean R@1 over five night datasets",
+          "training_selection": "five night dataset mean; other nights never reselect"
+        },
+        "predictions_sha256": "838297af9072cf37913868eeec29026203265b0b2d9a4f51901c484d1321fc26",
+        "hits_sha256": "c4965848e53ad1435cead6c1855f3fc4a1745a88bb69d565553abaed847afb0b",
+        "gallery_sha256": "54d37a1f137689df71399fd9ad2b50fd6ab9dd6bc3465910f701173ff444083f",
+        "query_sha256": "50fa458e65ddf00e868818bfb8c3fb0740529829ea3a24ec09dbb0f297cfb9a1"
+      },
+      "pass_only": {
+        "metrics_percent": {
+          "R@1": 21.710388247639035,
+          "R@5": 64.76390346274921,
+          "R@10": 83.23189926547744
+        },
+        "checkpoint": {
+          "path": "/home/admin123/github/AsymVPR/runs/boq_official_checkpoint_quality_v3/trials/pass_only/best_night_mean.pt",
+          "sha256": "6bdc38d3776d913043eb0fde9b4877285a79b6ba0a24eda68e4c48d1114fb99c",
+          "epoch": 7,
+          "selection": "equal mean R@1 over five night datasets",
+          "training_selection": "five night dataset mean; other nights never reselect"
+        },
+        "predictions_sha256": "e8c39fbe05b0672c93a0809fbd913484f38be7072d1232ab3e619a289597e953",
+        "hits_sha256": "cec289a5fe7db1bf558ed93757a44b6c8c1234bb63c7b9d94da519ad349d1b16",
+        "gallery_sha256": "5f9ded050eae26dc68139363d5ed8d090d4bf39e18d54c592e09637d2e4cc323",
+        "query_sha256": "b6bba84f45bdbcda0aa012e170b629cd8ab48f27732c66a69a37dca217616eea"
+      }
+    }
+  }
+}

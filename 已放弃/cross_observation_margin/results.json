@@ -1,0 +1,813 @@
+{
+  "boq_cross_observation_pilot_v2/paired_comparisons.json": {
+    "sha256": "a0adf4c399e6255e56a8827920c56d651cf5da59354201066ad6aefa71c49c87",
+    "value": {
+      "comparisons": [
+        {
+          "dataset": "tokyo105_night",
+          "left": "cross_margin",
+          "right": "baseline",
+          "queries": 105,
+          "improved": 0,
+          "regressed": 0,
+          "both_correct": 98,
+          "both_wrong": 7,
+          "delta_pp": 0.0,
+          "mcnemar_p": 1.0,
+          "paired_query_bootstrap_95ci_pp": [
+            0.0,
+            0.0
+          ],
+          "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+          "bootstrap_replicates": 2000,
+          "holm_p": 1.0
+        },
+        {
+          "dataset": "svox_test_night",
+          "left": "cross_margin",
+          "right": "baseline",
+          "queries": 823,
+          "improved": 0,
+          "regressed": 1,
+          "both_correct": 801,
+          "both_wrong": 21,
+          "delta_pp": -0.12150668286755771,
+          "mcnemar_p": 1.0,
+          "paired_query_bootstrap_95ci_pp": [
+            -0.3645200486026731,
+            0.0
+          ],
+          "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+          "bootstrap_replicates": 2000,
+          "holm_p": 1.0
+        },
+        {
+          "dataset": "robotcar_seasons_public_night",
+          "left": "cross_margin",
+          "right": "baseline",
+          "queries": 197,
+          "improved": 1,
+          "regressed": 0,
+          "both_correct": 192,
+          "both_wrong": 4,
+          "delta_pp": 0.5076142131979695,
+          "mcnemar_p": 1.0,
+          "paired_query_bootstrap_95ci_pp": [
+            0.0,
+            1.5228426395939088
+          ],
+          "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+          "bootstrap_replicates": 2000,
+          "holm_p": 1.0
+        },
+        {
+          "dataset": "robotcar_seasons_public_night_rain",
+          "left": "cross_margin",
+          "right": "baseline",
+          "queries": 224,
+          "improved": 2,
+          "regressed": 0,
+          "both_correct": 215,
+          "both_wrong": 7,
+          "delta_pp": 0.8928571428571428,
+          "mcnemar_p": 0.5,
+          "paired_query_bootstrap_95ci_pp": [
+            0.0,
+            2.232142857142857
+          ],
+          "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+          "bootstrap_replicates": 2000,
+          "holm_p": 1.0
+        },
+        {
+          "dataset": "msls_test_night_day",
+          "left": "cross_margin",
+          "right": "baseline",
+          "queries": 309,
+          "improved": 0,
+          "regressed": 1,
+          "both_correct": 137,
+          "both_wrong": 171,
+          "delta_pp": -0.3236245954692557,
+          "mcnemar_p": 1.0,
+          "paired_query_bootstrap_95ci_pp": [
+            -0.9708737864077669,
+            0.0
+          ],
+          "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+          "bootstrap_replicates": 2000,
+          "holm_p": 1.0
+        },
+        {
+          "dataset": "sfxl_reduced_night",
+          "left": "cross_margin",
+          "right": "baseline",
+          "queries": 466,
+          "improved": 3,
+          "regressed": 2,
+          "both_correct": 316,
+          "both_wrong": 145,
+          "delta_pp": 0.2145922746781116,
+          "mcnemar_p": 1.0,
+          "paired_query_bootstrap_95ci_pp": [
+            -0.6437768240343348,
+            1.2875536480686696
+          ],
+          "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+          "bootstrap_replicates": 2000,
+          "holm_p": 1.0
+        },
+        {
+          "dataset": "tokyo105_night",
+          "left": "baseline",
+          "right": "initial",
+          "queries": 105,
+          "improved": 0,
+          "regressed": 1,
+          "both_correct": 98,
+          "both_wrong": 6,
+          "delta_pp": -0.9523809523809524,
+          "mcnemar_p": 1.0,
+          "paired_query_bootstrap_95ci_pp": [
+            -2.857142857142857,
+            0.0
+          ],
+          "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+          "bootstrap_replicates": 2000,
+          "holm_p": 1.0
+        },
+        {
+          "dataset": "svox_test_night",
+          "left": "baseline",
+          "right": "initial",
+          "queries": 823,
+          "improved": 6,
+          "regressed": 8,
+          "both_correct": 796,
+          "both_wrong": 13,
+          "delta_pp": -0.24301336573511542,
+          "mcnemar_p": 0.79052734375,
+          "paired_query_bootstrap_95ci_pp": [
+            -1.0935601458080195,
+            0.6075334143377886
+          ],
+          "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+          "bootstrap_replicates": 2000,
+          "holm_p": 1.0
+        },
+        {
+          "dataset": "robotcar_seasons_public_night",
+          "left": "baseline",
+          "right": "initial",
+          "queries": 197,
+          "improved": 5,
+          "regressed": 3,
+          "both_correct": 187,
+          "both_wrong": 2,
+          "delta_pp": 1.015228426395939,
+          "mcnemar_p": 0.7265625,
+          "paired_query_bootstrap_95ci_pp": [
+            -1.5228426395939088,
+            4.060913705583756
+          ],
+          "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+          "bootstrap_replicates": 2000,
+          "holm_p": 1.0
+        },
+        {
+          "dataset": "robotcar_seasons_public_night_rain",
+          "left": "baseline",
+          "right": "initial",
+          "queries": 224,
+          "improved": 2,
+          "regressed": 1,
+          "both_correct": 213,
+          "both_wrong": 8,
+          "delta_pp": 0.4464285714285714,
+          "mcnemar_p": 1.0,
+          "paired_query_bootstrap_95ci_pp": [
+            -0.8928571428571428,
+            2.232142857142857
+          ],
+          "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+          "bootstrap_replicates": 2000,
+          "holm_p": 1.0
+        },
+        {
+          "dataset": "msls_test_night_day",
+          "left": "baseline",
+          "right": "initial",
+          "queries": 309,
+          "improved": 4,
+          "regressed": 1,
+          "both_correct": 134,
+          "both_wrong": 170,
+          "delta_pp": 0.9708737864077669,
+          "mcnemar_p": 0.375,
+          "paired_query_bootstrap_95ci_pp": [
+            -0.3236245954692557,
+            2.5889967637540456
+          ],
+          "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+          "bootstrap_replicates": 2000,
+          "holm_p": 1.0
+        },
+        {
+          "dataset": "sfxl_reduced_night",
+          "left": "baseline",
+          "right": "initial",
+          "queries": 466,
+          "improved": 23,
+          "regressed": 19,
+          "both_correct": 295,
+          "both_wrong": 129,
+          "delta_pp": 0.8583690987124464,
+          "mcnemar_p": 0.6439689563703723,
+          "paired_query_bootstrap_95ci_pp": [
+            -1.9313304721030045,
+            3.648068669527897
+          ],
+          "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+          "bootstrap_replicates": 2000,
+          "holm_p": 1.0
+        },
+        {
+          "dataset": "tokyo105_night",
+          "left": "cross_margin",
+          "right": "initial",
+          "queries": 105,
+          "improved": 0,
+          "regressed": 1,
+          "both_correct": 98,
+          "both_wrong": 6,
+          "delta_pp": -0.9523809523809524,
+          "mcnemar_p": 1.0,
+          "paired_query_bootstrap_95ci_pp": [
+            -2.857142857142857,
+            0.0
+          ],
+          "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+          "bootstrap_replicates": 2000,
+          "holm_p": 1.0
+        },
+        {
+          "dataset": "svox_test_night",
+          "left": "cross_margin",
+          "right": "initial",
+          "queries": 823,
+          "improved": 6,
+          "regressed": 9,
+          "both_correct": 795,
+          "both_wrong": 13,
+          "delta_pp": -0.3645200486026731,
+          "mcnemar_p": 0.60723876953125,
+          "paired_query_bootstrap_95ci_pp": [
+            -1.336573511543135,
+            0.6075334143377886
+          ],
+          "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+          "bootstrap_replicates": 2000,
+          "holm_p": 1.0
+        },
+        {
+          "dataset": "robotcar_seasons_public_night",
+          "left": "cross_margin",
+          "right": "initial",
+          "queries": 197,
+          "improved": 6,
+          "regressed": 3,
+          "both_correct": 187,
+          "both_wrong": 1,
+          "delta_pp": 1.5228426395939088,
+          "mcnemar_p": 0.5078125,
+          "paired_query_bootstrap_95ci_pp": [
+            -1.5228426395939088,
+            4.568527918781726
+          ],
+          "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+          "bootstrap_replicates": 2000,
+          "holm_p": 1.0
+        },
+        {
+          "dataset": "robotcar_seasons_public_night_rain",
+          "left": "cross_margin",
+          "right": "initial",
+          "queries": 224,
+          "improved": 4,
+          "regressed": 1,
+          "both_correct": 213,
+          "both_wrong": 6,
+          "delta_pp": 1.3392857142857142,
+          "mcnemar_p": 0.375,
+          "paired_query_bootstrap_95ci_pp": [
+            -0.4464285714285714,
+            3.571428571428571
+          ],
+          "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+          "bootstrap_replicates": 2000,
+          "holm_p": 1.0
+        },
+        {
+          "dataset": "msls_test_night_day",
+          "left": "cross_margin",
+          "right": "initial",
+          "queries": 309,
+          "improved": 3,
+          "regressed": 1,
+          "both_correct": 134,
+          "both_wrong": 171,
+          "delta_pp": 0.6472491909385114,
+          "mcnemar_p": 0.625,
+          "paired_query_bootstrap_95ci_pp": [
+            -0.6472491909385114,
+            1.9417475728155338
+          ],
+          "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+          "bootstrap_replicates": 2000,
+          "holm_p": 1.0
+        },
+        {
+          "dataset": "sfxl_reduced_night",
+          "left": "cross_margin",
+          "right": "initial",
+          "queries": 466,
+          "improved": 24,
+          "regressed": 19,
+          "both_correct": 295,
+          "both_wrong": 128,
+          "delta_pp": 1.0729613733905579,
+          "mcnemar_p": 0.542384011856484,
+          "paired_query_bootstrap_95ci_pp": [
+            -1.502145922746781,
+            3.862660944206009
+          ],
+          "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+          "bootstrap_replicates": 2000,
+          "holm_p": 1.0
+        }
+      ],
+      "planned_family_size": 18,
+      "single_seed": true
+    }
+  },
+  "boq_cross_observation_pilot_v2/results.json": {
+    "sha256": "6f55bc05f225333adbdcadf0e697dc0a9b32a287305c959066247f14074d5037",
+    "value": {
+      "initial": {
+        "score": {
+          "epoch": 1,
+          "score_percent": 79.8079178690343,
+          "per_dataset": {
+            "Tokyo24_7": 94.28571428571428,
+            "SVOX": 97.6913730255164,
+            "RobotCar": 95.99120739666425,
+            "MSLS": 43.689320388349515,
+            "SF_XL": 67.38197424892704
+          },
+          "groups": {
+            "Tokyo24_7": [
+              "tokyo105_night"
+            ],
+            "SVOX": [
+              "svox_test_night"
+            ],
+            "RobotCar": [
+              "robotcar_seasons_public_night",
+              "robotcar_seasons_public_night_rain"
+            ],
+            "MSLS": [
+              "msls_test_night_day"
+            ],
+            "SF_XL": [
+              "sfxl_reduced_night"
+            ]
+          },
+          "independent_test_claim": false
+        },
+        "metrics": {
+          "tokyo105_night": {
+            "R@1": 94.28571428571428,
+            "R@5": 96.19047619047619,
+            "R@10": 97.14285714285714
+          },
+          "svox_test_night": {
+            "R@1": 97.6913730255164,
+            "R@5": 99.51397326852977,
+            "R@10": 99.75698663426489
+          },
+          "robotcar_seasons_public_night": {
+            "R@1": 96.44670050761421,
+            "R@5": 100.0,
+            "R@10": 100.0
+          },
+          "robotcar_seasons_public_night_rain": {
+            "R@1": 95.53571428571429,
+            "R@5": 97.76785714285714,
+            "R@10": 99.10714285714286
+          },
+          "msls_test_night_day": {
+            "R@1": 43.689320388349515,
+            "R@5": 53.398058252427184,
+            "R@10": 54.69255663430421
+          },
+          "sfxl_reduced_night": {
+            "R@1": 67.38197424892704,
+            "R@5": 79.18454935622317,
+            "R@10": 83.69098712446352
+          }
+        },
+        "completed": true
+      },
+      "baseline": {
+        "score": {
+          "epoch": 1,
+          "score_percent": 80.08085328221759,
+          "per_dataset": {
+            "Tokyo24_7": 93.33333333333333,
+            "SVOX": 97.44835965978129,
+            "RobotCar": 96.72203589557651,
+            "MSLS": 44.66019417475729,
+            "SF_XL": 68.24034334763948
+          },
+          "groups": {
+            "Tokyo24_7": [
+              "tokyo105_night"
+            ],
+            "SVOX": [
+              "svox_test_night"
+            ],
+            "RobotCar": [
+              "robotcar_seasons_public_night",
+              "robotcar_seasons_public_night_rain"
+            ],
+            "MSLS": [
+              "msls_test_night_day"
+            ],
+            "SF_XL": [
+              "sfxl_reduced_night"
+            ]
+          },
+          "independent_test_claim": false
+        },
+        "metrics": {
+          "tokyo105_night": {
+            "R@1": 93.33333333333333,
+            "R@5": 96.19047619047619,
+            "R@10": 97.14285714285714
+          },
+          "svox_test_night": {
+            "R@1": 97.44835965978129,
+            "R@5": 99.63547995139733,
+            "R@10": 100.0
+          },
+          "robotcar_seasons_public_night": {
+            "R@1": 97.46192893401016,
+            "R@5": 99.49238578680203,
+            "R@10": 100.0
+          },
+          "robotcar_seasons_public_night_rain": {
+            "R@1": 95.98214285714286,
+            "R@5": 98.21428571428571,
+            "R@10": 99.55357142857143
+          },
+          "msls_test_night_day": {
+            "R@1": 44.66019417475729,
+            "R@5": 53.72168284789643,
+            "R@10": 54.69255663430421
+          },
+          "sfxl_reduced_night": {
+            "R@1": 68.24034334763948,
+            "R@5": 80.47210300429185,
+            "R@10": 84.33476394849787
+          }
+        },
+        "completed": true
+      },
+      "cross_margin": {
+        "score": {
+          "epoch": 1,
+          "score_percent": 80.17479261709136,
+          "per_dataset": {
+            "Tokyo24_7": 93.33333333333333,
+            "SVOX": 97.32685297691373,
+            "RobotCar": 97.42227157360406,
+            "MSLS": 44.336569579288025,
+            "SF_XL": 68.45493562231759
+          },
+          "groups": {
+            "Tokyo24_7": [
+              "tokyo105_night"
+            ],
+            "SVOX": [
+              "svox_test_night"
+            ],
+            "RobotCar": [
+              "robotcar_seasons_public_night",
+              "robotcar_seasons_public_night_rain"
+            ],
+            "MSLS": [
+              "msls_test_night_day"
+            ],
+            "SF_XL": [
+              "sfxl_reduced_night"
+            ]
+          },
+          "independent_test_claim": false
+        },
+        "metrics": {
+          "tokyo105_night": {
+            "R@1": 93.33333333333333,
+            "R@5": 96.19047619047619,
+            "R@10": 97.14285714285714
+          },
+          "svox_test_night": {
+            "R@1": 97.32685297691373,
+            "R@5": 99.63547995139733,
+            "R@10": 100.0
+          },
+          "robotcar_seasons_public_night": {
+            "R@1": 97.96954314720813,
+            "R@5": 99.49238578680203,
+            "R@10": 100.0
+          },
+          "robotcar_seasons_public_night_rain": {
+            "R@1": 96.875,
+            "R@5": 98.21428571428571,
+            "R@10": 99.10714285714286
+          },
+          "msls_test_night_day": {
+            "R@1": 44.336569579288025,
+            "R@5": 53.398058252427184,
+            "R@10": 54.36893203883495
+          },
+          "sfxl_reduced_night": {
+            "R@1": 68.45493562231759,
+            "R@5": 80.04291845493562,
+            "R@10": 84.33476394849787
+          }
+        },
+        "completed": true
+      }
+    }
+  },
+  "boq_cross_observation_pilot_v2/initial/night_mean_epoch_01.json": {
+    "sha256": "3ae935a930ab8ceebb8a0d58f8595401f7d89c11da4eb813e6cb1b9e4cb7bb88",
+    "value": {
+      "epoch": 1,
+      "score_percent": 79.8079178690343,
+      "per_dataset": {
+        "Tokyo24_7": 94.28571428571428,
+        "SVOX": 97.6913730255164,
+        "RobotCar": 95.99120739666425,
+        "MSLS": 43.689320388349515,
+        "SF_XL": 67.38197424892704
+      },
+      "groups": {
+        "Tokyo24_7": [
+          "tokyo105_night"
+        ],
+        "SVOX": [
+          "svox_test_night"
+        ],
+        "RobotCar": [
+          "robotcar_seasons_public_night",
+          "robotcar_seasons_public_night_rain"
+        ],
+        "MSLS": [
+          "msls_test_night_day"
+        ],
+        "SF_XL": [
+          "sfxl_reduced_night"
+        ]
+      },
+      "independent_test_claim": false
+    }
+  },
+  "boq_cross_observation_pilot_v2/initial/epoch_01.json": {
+    "sha256": "d81457e5b178e3423a672f27d7cd6697f37a7cf4977b94f00b3d6933b83dab9b",
+    "value": {
+      "tokyo105_night": {
+        "R@1": 94.28571428571428,
+        "R@5": 96.19047619047619,
+        "R@10": 97.14285714285714
+      },
+      "svox_test_night": {
+        "R@1": 97.6913730255164,
+        "R@5": 99.51397326852977,
+        "R@10": 99.75698663426489
+      },
+      "robotcar_seasons_public_night": {
+        "R@1": 96.44670050761421,
+        "R@5": 100.0,
+        "R@10": 100.0
+      },
+      "robotcar_seasons_public_night_rain": {
+        "R@1": 95.53571428571429,
+        "R@5": 97.76785714285714,
+        "R@10": 99.10714285714286
+      },
+      "msls_test_night_day": {
+        "R@1": 43.689320388349515,
+        "R@5": 53.398058252427184,
+        "R@10": 54.69255663430421
+      },
+      "sfxl_reduced_night": {
+        "R@1": 67.38197424892704,
+        "R@5": 79.18454935622317,
+        "R@10": 83.69098712446352
+      }
+    }
+  },
+  "boq_cross_observation_pilot_v2/trials/cross_margin/night_mean_epoch_01.json": {
+    "sha256": "de1b99a3bcc6ab30480592f1f0f4f22478eb46c1cfb2cb4fe1d756cace1f18d3",
+    "value": {
+      "epoch": 1,
+      "score_percent": 80.17479261709136,
+      "per_dataset": {
+        "Tokyo24_7": 93.33333333333333,
+        "SVOX": 97.32685297691373,
+        "RobotCar": 97.42227157360406,
+        "MSLS": 44.336569579288025,
+        "SF_XL": 68.45493562231759
+      },
+      "groups": {
+        "Tokyo24_7": [
+          "tokyo105_night"
+        ],
+        "SVOX": [
+          "svox_test_night"
+        ],
+        "RobotCar": [
+          "robotcar_seasons_public_night",
+          "robotcar_seasons_public_night_rain"
+        ],
+        "MSLS": [
+          "msls_test_night_day"
+        ],
+        "SF_XL": [
+          "sfxl_reduced_night"
+        ]
+      },
+      "independent_test_claim": false
+    }
+  },
+  "boq_cross_observation_pilot_v2/trials/cross_margin/epoch_01.json": {
+    "sha256": "9747dd1483fe0cc6831ad511d4be9154ec9267e1b65ebe87f396adc3922e9a6f",
+    "value": {
+      "tokyo105_night": {
+        "R@1": 93.33333333333333,
+        "R@5": 96.19047619047619,
+        "R@10": 97.14285714285714
+      },
+      "svox_test_night": {
+        "R@1": 97.32685297691373,
+        "R@5": 99.63547995139733,
+        "R@10": 100.0
+      },
+      "robotcar_seasons_public_night": {
+        "R@1": 97.96954314720813,
+        "R@5": 99.49238578680203,
+        "R@10": 100.0
+      },
+      "robotcar_seasons_public_night_rain": {
+        "R@1": 96.875,
+        "R@5": 98.21428571428571,
+        "R@10": 99.10714285714286
+      },
+      "msls_test_night_day": {
+        "R@1": 44.336569579288025,
+        "R@5": 53.398058252427184,
+        "R@10": 54.36893203883495
+      },
+      "sfxl_reduced_night": {
+        "R@1": 68.45493562231759,
+        "R@5": 80.04291845493562,
+        "R@10": 84.33476394849787
+      }
+    }
+  },
+  "boq_cross_observation_pilot_v2/trials/baseline/night_mean_epoch_01.json": {
+    "sha256": "f94bfae276139efb097c441181e68baf6a2bb5f0f0afbfda091b6db6d26fd565",
+    "value": {
+      "epoch": 1,
+      "score_percent": 80.08085328221759,
+      "per_dataset": {
+        "Tokyo24_7": 93.33333333333333,
+        "SVOX": 97.44835965978129,
+        "RobotCar": 96.72203589557651,
+        "MSLS": 44.66019417475729,
+        "SF_XL": 68.24034334763948
+      },
+      "groups": {
+        "Tokyo24_7": [
+          "tokyo105_night"
+        ],
+        "SVOX": [
+          "svox_test_night"
+        ],
+        "RobotCar": [
+          "robotcar_seasons_public_night",
+          "robotcar_seasons_public_night_rain"
+        ],
+        "MSLS": [
+          "msls_test_night_day"
+        ],
+        "SF_XL": [
+          "sfxl_reduced_night"
+        ]
+      },
+      "independent_test_claim": false
+    }
+  },
+  "boq_cross_observation_pilot_v2/trials/baseline/epoch_01.json": {
+    "sha256": "32d950da77b2d71c75720212e200fe10b4d54e6d266cc7046ce2ba2498d40b09",
+    "value": {
+      "tokyo105_night": {
+        "R@1": 93.33333333333333,
+        "R@5": 96.19047619047619,
+        "R@10": 97.14285714285714
+      },
+      "svox_test_night": {
+        "R@1": 97.44835965978129,
+        "R@5": 99.63547995139733,
+        "R@10": 100.0
+      },
+      "robotcar_seasons_public_night": {
+        "R@1": 97.46192893401016,
+        "R@5": 99.49238578680203,
+        "R@10": 100.0
+      },
+      "robotcar_seasons_public_night_rain": {
+        "R@1": 95.98214285714286,
+        "R@5": 98.21428571428571,
+        "R@10": 99.55357142857143
+      },
+      "msls_test_night_day": {
+        "R@1": 44.66019417475729,
+        "R@5": 53.72168284789643,
+        "R@10": 54.69255663430421
+      },
+      "sfxl_reduced_night": {
+        "R@1": 68.24034334763948,
+        "R@5": 80.47210300429185,
+        "R@10": 84.33476394849787
+      }
+    }
+  },
+  "boq_cross_observation_pilot_v2/probe_results/summary.json": {
+    "sha256": "175d77d0101803d6b7228d53aee20a6ef9435ad337bde14b99c7f0d5615cc514",
+    "value": {
+      "official_initial": {
+        "queries": 512,
+        "synthetic_to_source/R@1": 100.0,
+        "synthetic_to_source/R@5": 100.0,
+        "synthetic_to_source/R@10": 100.0,
+        "synthetic_to_other/R@1": 97.8515625,
+        "synthetic_to_other/R@5": 98.4375,
+        "synthetic_to_other/R@10": 99.21875,
+        "real_source_to_other/R@1": 98.046875,
+        "real_source_to_other/R@5": 98.6328125,
+        "real_source_to_other/R@10": 99.21875,
+        "synthetic_cross_cosine": 0.22591766715049744
+      },
+      "baseline": {
+        "queries": 512,
+        "synthetic_to_source/R@1": 100.0,
+        "synthetic_to_source/R@5": 100.0,
+        "synthetic_to_source/R@10": 100.0,
+        "synthetic_to_other/R@1": 97.8515625,
+        "synthetic_to_other/R@5": 98.6328125,
+        "synthetic_to_other/R@10": 99.0234375,
+        "real_source_to_other/R@1": 97.8515625,
+        "real_source_to_other/R@5": 99.0234375,
+        "real_source_to_other/R@10": 99.21875,
+        "synthetic_cross_cosine": 0.32965052127838135
+      },
+      "cross_margin": {
+        "queries": 512,
+        "synthetic_to_source/R@1": 100.0,
+        "synthetic_to_source/R@5": 100.0,
+        "synthetic_to_source/R@10": 100.0,
+        "synthetic_to_other/R@1": 97.8515625,
+        "synthetic_to_other/R@5": 98.6328125,
+        "synthetic_to_other/R@10": 99.0234375,
+        "real_source_to_other/R@1": 98.046875,
+        "real_source_to_other/R@5": 98.828125,
+        "real_source_to_other/R@10": 99.0234375,
+        "synthetic_cross_cosine": 0.34646308422088623
+      }
+    }
+  },
+  "boq_cross_observation_pilot_v1/paired_comparisons.json": {
+    "sha256": "6d5fd43666b59dab3293890a45306b40036fc55c7c9442fb2d61f46281734e14",
+    "value": {
+      "comparisons": [],
+      "planned_family_size": 18,
+      "single_seed": true
+    }
+  },
+  "boq_cross_observation_pilot_v1/results.json": {
+    "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "value": {}
+  }
+}

@@ -106,7 +106,7 @@ class TokyoNightTests(unittest.TestCase):
 
 
 class FinalizationTests(unittest.TestCase):
-    def fixture(self, root):
+    def fixture(self, root, configurable=False):
         import torch
         root = Path(root)
         train = root / 'night/train'; train.mkdir(parents=True)
@@ -122,6 +122,9 @@ class FinalizationTests(unittest.TestCase):
                       init_checkpoint=str(initial_weights), svox_dev_manifest=str(development / 'manifest.json'),
                       student_name='toy', descriptor_dim=3, proj_channels=3, num_queries=1,
                       num_layers=1, image_size=8, precision='float32', epochs=10, max_msls_drop_pp=1.)
+        if configurable:
+            config.update(initial_evaluation_summary=str(root / 'original/summary.json'),
+                          initial_evaluation_cache=str(root / 'original_cache'))
         metrics = {'R@1': 55., 'R@5': 75., 'R@10': 100.}
         definition = dict(manifest_sha256=sha256(development / 'manifest.json'),
                           protocol_receipt_sha256=sha256(development / 'protocol.json'))
@@ -159,8 +162,14 @@ class FinalizationTests(unittest.TestCase):
         return config, summary, source_cache, benches, original
 
     def test_completed_run_evaluates_once_with_new_queries_and_sealed_reuse(self):
+        self.check_completed_run(configurable=False)
+
+    def test_new_teacher_uses_its_own_initial_evaluation_and_gallery(self):
+        self.check_completed_run(configurable=True)
+
+    def check_completed_run(self, configurable):
         with tempfile.TemporaryDirectory() as tmp:
-            config, source, source_cache, benches, initial = self.fixture(tmp)
+            config, source, source_cache, benches, initial = self.fixture(tmp, configurable)
 
             def fake_evaluate(command, *, cwd, env, check):
                 self.assertEqual(command[command.index('--batch-size') + 1], '128')
@@ -180,8 +189,8 @@ class FinalizationTests(unittest.TestCase):
                     np.save(output / f'{b.name}_top10.npy', np.tile(np.arange(10), (2, 1)))
                 (output / 'summary.json').write_text(json.dumps(final))
 
-            with patch('reproduction.night_finalize.SOURCE_SUMMARY', source), \
-                 patch('reproduction.night_finalize.SOURCE_CACHE', source_cache), \
+            with patch('reproduction.night_finalize.SOURCE_SUMMARY', Path(tmp) / 'wrong.json' if configurable else source), \
+                 patch('reproduction.night_finalize.SOURCE_CACHE', Path(tmp) / 'wrong_cache' if configurable else source_cache), \
                  patch('reproduction.night_finalize._benchmarks', return_value=benches), \
                  patch('reproduction.night_finalize.tokyo_night_diagnostic', return_value={'available': False}), \
                  patch('reproduction.night_finalize.subprocess.run', side_effect=fake_evaluate) as run:

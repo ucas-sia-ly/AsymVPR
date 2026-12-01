@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-01",
+  "tests": {
+    "command": "OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=2 /home/admin123/miniconda3/envs/boq/bin/python -B -m pytest -q tests",
+    "passed": 217,
+    "warnings": "One existing FAISS/NumPy deprecation warning",
+    "scope": "CPU fixtures; no real model training or benchmark inference"
+  },
+  "teacher_metadata_preflight": {
+    "ratio_real_to_generated": "8:1",
+    "places": 62514,
+    "steps_per_epoch": 489,
+    "epochs": 40,
+    "total_steps": 19560,
+    "images_per_epoch": 250056,
+    "generated_per_epoch": 27784
+  },
+  "documentation_links_missing": [],
+  "static_python_imports_missing": [],
+  "git_diff_check": "passed",
+  "removed_python_caches": [
+    "reproduction/__pycache__",
+    "tests/__pycache__",
+    "src/__pycache__",
+    ".pytest_cache"
+  ],
+  "new_training_started": false,
+  "new_generation_started": false,
+  "source_projects_modified": false
+}

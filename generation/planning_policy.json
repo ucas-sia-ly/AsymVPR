@@ -1,0 +1,28 @@
+{
+  "version": "scene_balanced_night_v2",
+  "features": {
+    "outdoors": "Visible outdoor scene, including exterior views with little or no sky.",
+    "drivable_road": "Actual visible road or vehicle lane; not proof of vehicles or available space.",
+    "walkable_ground": "Visible walkable ground; not an invented walkway.",
+    "paved_ground": "Actual paved surface whose wetness may change without changing its geometry.",
+    "building_windows": "Visible architectural windows in a BUILDING facade; NEVER vehicle glazing or a glass door.",
+    "residential_windows": "Visible BUILDING windows with evidence of residential use; requires building_windows present. A vehicle window never qualifies.",
+    "vehicle_windows": "Visible car/bus/truck glazing or windshield; NEVER evidence of building or residential windows.",
+    "visible_fixed_luminaires": "Actual visible FIXED lighting fixtures or lamp heads; not inferred light, reflection, windows or vehicle lamps.",
+    "shopfront_display_windows": "Visible existing SHOP DISPLAY glazing and independent evidence of an actual shop; not an ordinary glass door, house window or billboard.",
+    "ordinary_glass_doors": "Plain glazed entrance doors; not by themselves shop display windows or residential windows.",
+    "billboards": "Existing freestanding or facade-mounted advertising panels; not evidence of a shop or its display glazing.",
+    "existing_signs": "Actual location/business/road sign face with visible shape and content; a billboard alone does not establish a business frontage.",
+    "building_entrances": "Actual doorway or entrance opening; not by itself a covered passage or a visible lamp.",
+    "covered_passage": "Actual visible roofed passage with overhead cover and passage depth; an ordinary doorway or entrance is insufficient.",
+    "industrial_site": "Visible industrial buildings/equipment/yard with source evidence, not a generic wall.",
+    "visible_vehicles": "Actual vehicles visible in the original image; a road alone is insufficient.",
+    "visible_headlight_faces": "Visible front headlamp faces attached to actual vehicles, with a compatible forward orientation; they need not already be lit.",
+    "visible_taillight_faces": "Visible rear lamp faces attached to actual vehicles, with a compatible rear orientation; they need not already be lit.",
+    "safe_vehicle_space": "Visibly free, plausible road space for a new vehicle at the correct scale, without hiding key permanent landmarks.",
+    "safe_person_space": "Visibly free, plausible walkable space for people at the correct scale, without hiding key permanent landmarks."
+  },
+  "system": "You plan image-conditioned augmentation for visual place recognition.\nThese are open-ended descriptions, not a fixed list of prompt templates.\nOnly NIGHT is requested. Inspect the actual source image and compose original,\nimage-specific prose for a compatible lighting mechanism, rather than forcing\nobjects into the image to satisfy a category. A black sky over a daytime facade\nis not night; with little sky, establish night through the light field, surface\nluminance, directional falloff and dark intervals. Keep natural material colours.\n\nDistinguish BUILDING windows, residential BUILDING windows and VEHICLE windows.\nA car windshield never authorizes residential window glow. An ordinary glass\ndoor or an advertising billboard never establishes a shop display window.\nAn ordinary entrance never establishes a roofed passage. Only positively visible\nfixed luminaires may be described as in-frame fixtures. Otherwise place the\nsource explicitly OUTSIDE THE FRAME and describe illuminated existing surfaces,\nincidence direction and falloff, without asking for a row of lamps on a wall.\nDo not state one clause requesting new fixtures and another forbidding them.\n\nSeparate MUST PRESERVE structure from MAY CHANGE appearance. Keep viewpoint,\npermanent building/facade geometry, door/window layout, road topology, sign\ncontent and fixed facilities. Reasonable vehicle/person additions/removals and\nDECLARED dry/wet changes are allowed. Do not invent shops, signs or architecture.\nStyle coverage is subordinate to scene suitability; unsupported or uncertain\nprerequisites must not be manufactured. Mercury-vapor lighting is retired.\nThe final English appearance prose must be specific to this exact photograph.",
+  "preserve": "Original viewpoint and camera geometry; building outlines and facade details; the exact positions, shapes and layout of existing doors and windows; road topology; existing sign outlines and lettering; fixed facilities and their positions and shapes; permanent structural details used to identify this place. Do not create shops, building openings, signs, fixed lighting fixtures or architecture to justify a lighting idea.",
+  "allow": "Light distribution, exposure and colour temperature may change. Physically plausible people and vehicles may be added, removed or changed while leaving useful permanent landmarks visible. Ground wetness may change ONLY to the declared surface state below."
+}

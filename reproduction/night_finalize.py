@@ -404,6 +404,8 @@ def _report(config, completed, state, baseline, comparison, tokyo, identity, mix
 
 def finalize(config):
     """Validate completed training, evaluate selected best once, and seal a report."""
+    source_summary = Path(config.get('initial_evaluation_summary', SOURCE_SUMMARY)).resolve()
+    source_cache = Path(config.get('initial_evaluation_cache', SOURCE_CACHE)).resolve()
     train = Path(config['output_dir']).resolve()
     _validate_mixed_domain(config)
     root, cache, output = train.parent, train.parent / 'final_cache', train.parent / 'final_evaluation'
@@ -427,13 +429,13 @@ def finalize(config):
             raise ValueError('Completed adaptation flag differs from selected checkpoint epoch')
         if not np.isclose(_metrics(state['metrics']['svox_dev'])['R@1'], completed['best']['score'], atol=1e-10, rtol=0):
             raise ValueError('Selected best development score differs from completed selection')
-        initial = json.loads(SOURCE_SUMMARY.read_text())
+        initial = json.loads(source_summary.read_text())
         if (initial.get('checkpoint_sha256') != sha256(config['init_checkpoint'])
                 or initial.get('teacher_sha256') != teacher_sha or set(initial['datasets']) != set(DATASETS)):
             raise ValueError('Initial reference evaluation belongs to different weights, teacher or benchmark inventory')
         initial_predictions = {}
         for name in DATASETS:
-            actual = sha256(SOURCE_SUMMARY.parent / f'{name}_top10.npy')
+            actual = sha256(source_summary.parent / f'{name}_top10.npy')
             if actual != initial['datasets'][name].get('predictions_sha256'):
                 raise ValueError(f'Initial top-10 predictions differ from their summary checksum: {name}')
             initial_predictions[name] = actual
@@ -455,15 +457,15 @@ def finalize(config):
             svox_development_manifest_sha256=sha256(config['svox_dev_manifest']),
             svox_development_protocol_sha256=sha256(Path(config['svox_dev_manifest']).parent / 'protocol.json'),
             training_completed_sha256=sha256(completed_path), baseline_sha256=sha256(baseline_path),
-            initial_evaluation_sha256=sha256(SOURCE_SUMMARY),
+            initial_evaluation_sha256=sha256(source_summary),
             initial_predictions_sha256=initial_predictions,
             tokyo_time_source_sha256=sha256(TOKYO_SOURCE) if TOKYO_SOURCE.is_file() else None,
             tokyo_official_mat_sha256=sha256(TOKYO_MAT) if TOKYO_MAT.is_file() else None,
             source_gallery_state={name: dict(
-                size=(SOURCE_CACHE / name / 'gallery.npy').stat().st_size,
-                mtime_ns=(SOURCE_CACHE / name / 'gallery.npy').stat().st_mtime_ns,
-                provenance_sha256=sha256(SOURCE_CACHE / name / 'gallery.provenance.json'),
-                progress_sha256=sha256(SOURCE_CACHE / name / 'gallery.progress.json')) for name in DATASETS},
+                size=(source_cache / name / 'gallery.npy').stat().st_size,
+                mtime_ns=(source_cache / name / 'gallery.npy').stat().st_mtime_ns,
+                provenance_sha256=sha256(source_cache / name / 'gallery.provenance.json'),
+                progress_sha256=sha256(source_cache / name / 'gallery.progress.json')) for name in DATASETS},
             implementation_sha256={p.name: sha256(p) for p in [Path(__file__), PROJECT / 'reproduction/evaluate.py',
                 PROJECT / 'reproduction/benchmarks.py', PROJECT / 'reproduction/path_resolver.py']})
         if mixed is not None:
@@ -480,7 +482,7 @@ def finalize(config):
             for name in DATASETS:
                 for suffix in ('.npy', '.provenance.json', '.progress.json'):
                     link = (cache / name / 'gallery.npy').with_suffix(suffix)
-                    original = (SOURCE_CACHE / name / 'gallery.npy').with_suffix(suffix)
+                    original = (source_cache / name / 'gallery.npy').with_suffix(suffix)
                     if not link.is_symlink() or link.resolve(strict=True) != original.resolve(strict=True):
                         raise ValueError(f'Final teacher gallery reuse link changed: {link}')
             return prior
@@ -490,7 +492,7 @@ def finalize(config):
             name = benchmark.name
             _assert_same_protocol(initial['datasets'][name], benchmark.describe(), name)
             gallery_identity = feature_identity(benchmark.references, config, teacher_sha, 'gallery_teacher')
-            gallery_evidence[name] = link_gallery_cache(SOURCE_CACHE / name / 'gallery.npy',
+            gallery_evidence[name] = link_gallery_cache(source_cache / name / 'gallery.npy',
                 cache / name / 'gallery.npy', gallery_identity, initial['datasets'][name])
             query_identity = feature_identity(benchmark.queries, config, best_sha, 'query_student')
             _check_query_cache(cache / name / 'query.npy', query_identity)
@@ -519,7 +521,7 @@ def finalize(config):
             raise ValueError('Best weights or training configuration changed during final evaluation')
         comparison = compare_summaries(initial, final)
         tokyo = tokyo_night_diagnostic(next(b for b in benches if b.name == 'tokyo247'),
-            SOURCE_SUMMARY.parent / 'tokyo247_top10.npy', output / 'tokyo247_top10.npy')
+            source_summary.parent / 'tokyo247_top10.npy', output / 'tokyo247_top10.npy')
         mixed_comparison = None
         if mixed is not None:
             for path_key, sha_key in [('summary', 'summary_sha256'), ('comparison', 'comparison_sha256'),

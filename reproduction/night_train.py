@@ -54,12 +54,8 @@ def source_identity(config=None):
         files += ['reproduction/' + name for name in ('mixed_camera.py', 'night_camera.py',
             'camera_augmentation.py', 'night_finalize.py', 'mixed_reference.py', 'mixed_camera_launch.sh')]
         files += [config['camera_profile']]
-    if config and config.get('augmentation_study'):
-        files += ['reproduction/augmentation_study.py', 'reproduction/camera_augmentation.py',
-                  'configs/night_camera_exploratory_v1.json', 'reproduction/night_subset.py']
     if config and config.get('gsv_camera'):
         files += ['reproduction/gsv_night_camera.py', 'reproduction/camera_augmentation.py',
-                  'reproduction/legacy_camera_ablation.py',
                   'configs/night_camera_exploratory_v1.json']
     return {name: sha256(name) for name in files}
 
@@ -134,11 +130,6 @@ class PairedReplay(Dataset):
         if config.get('camera_profile'):
             from reproduction.night_camera import NightCamera
             self.camera = NightCamera(config, epoch)
-        if config.get('augmentation_study'):
-            from reproduction.augmentation_study import StudyCamera
-            if self.camera is not None:
-                raise ValueError('Cannot combine legacy camera and study hook')
-            self.camera = StudyCamera(config, epoch)
 
     def __len__(self):
         return len(self.order)
@@ -336,7 +327,7 @@ def train(config, all_records, lineage, logger, max_steps=None):
             if gsv_counts is not None:
                 gsv_counts += batch[6].sum(dim=0).numpy()
                 camera_samples += int(batch[6][:, 0].sum())
-            elif config.get('camera_profile') or config.get('augmentation_study'):
+            elif config.get('camera_profile'):
                 camera_samples += int(batch[6].sum())
             for key, value in {'loss': loss.detach(), **details}.items():
                 accumulator[key] = accumulator.get(key, 0.) + float(value)
@@ -348,7 +339,7 @@ def train(config, all_records, lineage, logger, max_steps=None):
                     'train/grad_norm': float(grad), 'lr/backbone': optimizer.param_groups[0]['lr'],
                     'lr/aggregator': optimizer.param_groups[1]['lr'],
                     'gpu/peak_allocated_gib': torch.cuda.max_memory_allocated()/1024**3})
-                if gsv_counts is not None or config.get('camera_profile') or config.get('augmentation_study'):
+                if gsv_counts is not None or config.get('camera_profile'):
                     values.update({'train/camera_applied_fraction': camera_samples/night_samples,
                         'train/camera_applied_images': camera_samples,
                         'train/night_images_per_second': night_samples/elapsed})
@@ -408,22 +399,27 @@ def main():
     if args.max_steps is not None and args.max_steps <= 0:
         parser.error('--max-steps must be positive')
     config = json.loads(Path(args.config).read_text())
+    if config.get('augmentation_study') or config.get('gsv_camera_omit'):
+        raise ValueError('Retired augmentation searches are archived under 已放弃; use a new mainline config')
+    if config.get('initial_evaluation_summary') and args.stage != 'snapshot':
+        path = Path(config['initial_evaluation_summary'])
+        if not path.is_file():
+            raise ValueError(f'Evaluate the initial daytime student first: missing {path}')
+        initial_evaluation = json.loads(path.read_text())
+        if (initial_evaluation.get('checkpoint_sha256') != sha256(config['init_checkpoint'])
+                or initial_evaluation.get('teacher_sha256') != sha256(config['teacher_weights'])):
+            raise ValueError('Initial evaluation must use this student and teacher checkpoint')
     if config['precision'] != 'float32' or config['night_batch_size'] != config['replay_batch_size']:
         raise ValueError('This experiment uses FP32 and equally sized night/day replay batches')
     camera_provenance = None
     if config.get('gsv_camera'):
-        if config.get('camera_profile') or config.get('augmentation_study'):
+        if config.get('camera_profile'):
             raise ValueError('GSV camera cannot be combined with historical camera hooks')
         from reproduction.gsv_night_camera import identity
         camera_provenance = identity(config)
     if config.get('camera_profile'):
         from reproduction.mixed_camera import validate_config
         camera_provenance = validate_config(config)
-    if config.get('augmentation_study'):
-        from reproduction.augmentation_study import study_identity
-        camera_provenance = study_identity(config)
-        if not args.skip_final_evaluation:
-            raise ValueError('Augmentation search must use --skip-final-evaluation; development only')
     out = Path(config['output_dir'])
     out.mkdir(parents=True, exist_ok=True)
     lock = (out / '.train.lock').open('a')

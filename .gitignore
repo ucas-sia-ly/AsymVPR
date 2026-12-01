@@ -12,7 +12,22 @@ __pycache__/
 /runs/
 /artifacts/
 /checkpoints/
-/已放弃/
+# Keep one compact result archive in Git; local detailed evidence stays ignored.
+/已放弃/*
+!/已放弃/README.md
+!/已放弃/*/
+/已放弃/*/*
+!/已放弃/*/REPORT.md
+!/已放弃/*/results.json
+!/已放弃/*/evidence.json
+!/已放弃/cleanup_20261201/summary.json
+!/已放弃/quality_filtering/README.md
+!/已放弃/quality_filtering/*/
+/已放弃/quality_filtering/*/*
+!/已放弃/quality_filtering/*/REPORT.md
+!/已放弃/quality_filtering/*/results.json
+!/已放弃/quality_filtering/*/summary.json
+!/已放弃/quality_filtering/*/paired_comparisons.json
 /results/evaluation_cache/
 /results/**/cache/
 /results/**/logs/

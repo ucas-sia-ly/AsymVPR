@@ -1,0 +1,448 @@
+{
+  "comparisons": [
+    {
+      "dataset": "svox-night-dev",
+      "left": "all",
+      "right": "real",
+      "left_hits_sha256": "1e67f3c2d2e42f0bcc6901b675fda674872c81e19421632fe60d8eadc23e3d78",
+      "right_hits_sha256": "b6b3756a5b25360ca748ed8a1eb4f06b4aa2dcb2f8aa24f37c5619cd5fd1d79f",
+      "queries": 641,
+      "improved": 15,
+      "regressed": 3,
+      "both_correct": 594,
+      "both_wrong": 29,
+      "delta_pp": 1.87207488299532,
+      "mcnemar_p": 0.007537841796875,
+      "paired_query_bootstrap_95ci_pp": [
+        0.62402496099844,
+        3.2761310452418098
+      ],
+      "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+      "bootstrap_replicates": 2000,
+      "holm_p": 0.158294677734375
+    },
+    {
+      "dataset": "svox-night-dev",
+      "left": "geometry",
+      "right": "all",
+      "left_hits_sha256": "e4a06e5fc7a3319f468507d61054f8f50d1a2af2f5ea7d3f9fbf9d2bfbd5f997",
+      "right_hits_sha256": "1e67f3c2d2e42f0bcc6901b675fda674872c81e19421632fe60d8eadc23e3d78",
+      "queries": 641,
+      "improved": 2,
+      "regressed": 7,
+      "both_correct": 602,
+      "both_wrong": 30,
+      "delta_pp": -0.7800312012480499,
+      "mcnemar_p": 0.1796875,
+      "paired_query_bootstrap_95ci_pp": [
+        -1.71606864274571,
+        0.0
+      ],
+      "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+      "bootstrap_replicates": 2000,
+      "holm_p": 1.0
+    },
+    {
+      "dataset": "svox-night-dev",
+      "left": "weather",
+      "right": "all",
+      "left_hits_sha256": "656ef33a2689e719ec6e971607d22c3e2658f5cbbab0f0db86f8235d6e1bd0ee",
+      "right_hits_sha256": "1e67f3c2d2e42f0bcc6901b675fda674872c81e19421632fe60d8eadc23e3d78",
+      "queries": 641,
+      "improved": 2,
+      "regressed": 3,
+      "both_correct": 606,
+      "both_wrong": 30,
+      "delta_pp": -0.15600624024961,
+      "mcnemar_p": 1.0,
+      "paired_query_bootstrap_95ci_pp": [
+        -0.93603744149766,
+        0.46801872074883
+      ],
+      "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+      "bootstrap_replicates": 2000,
+      "holm_p": 1.0
+    },
+    {
+      "dataset": "svox-night-dev",
+      "left": "base",
+      "right": "all",
+      "left_hits_sha256": "e6be0d71d21d5ed00ed30867c6faf7785126ada57fc957490533ce1b798e0f4e",
+      "right_hits_sha256": "1e67f3c2d2e42f0bcc6901b675fda674872c81e19421632fe60d8eadc23e3d78",
+      "queries": 641,
+      "improved": 4,
+      "regressed": 3,
+      "both_correct": 606,
+      "both_wrong": 28,
+      "delta_pp": 0.15600624024961,
+      "mcnemar_p": 1.0,
+      "paired_query_bootstrap_95ci_pp": [
+        -0.62402496099844,
+        0.93603744149766
+      ],
+      "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+      "bootstrap_replicates": 2000,
+      "holm_p": 1.0
+    },
+    {
+      "dataset": "svox-night-dev",
+      "left": "drop_reject",
+      "right": "base",
+      "left_hits_sha256": "ae8ec355f1dcc86522b69e41a5744b73eb73b2bfc9e7c97dddfd5b7ab1fc401c",
+      "right_hits_sha256": "e6be0d71d21d5ed00ed30867c6faf7785126ada57fc957490533ce1b798e0f4e",
+      "queries": 641,
+      "improved": 2,
+      "regressed": 4,
+      "both_correct": 606,
+      "both_wrong": 29,
+      "delta_pp": -0.31201248049922,
+      "mcnemar_p": 0.6875,
+      "paired_query_bootstrap_95ci_pp": [
+        -1.0920436817472698,
+        0.46801872074883
+      ],
+      "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+      "bootstrap_replicates": 2000,
+      "holm_p": 1.0
+    },
+    {
+      "dataset": "svox-night-dev",
+      "left": "pass_only",
+      "right": "drop_reject",
+      "left_hits_sha256": "b2ed8b17bdefa09b139dd498aa41b3efa95771ad4b18f775f2bf8e3b03f6985e",
+      "right_hits_sha256": "ae8ec355f1dcc86522b69e41a5744b73eb73b2bfc9e7c97dddfd5b7ab1fc401c",
+      "queries": 641,
+      "improved": 8,
+      "regressed": 4,
+      "both_correct": 604,
+      "both_wrong": 25,
+      "delta_pp": 0.62402496099844,
+      "mcnemar_p": 0.3876953125,
+      "paired_query_bootstrap_95ci_pp": [
+        -0.31591263650546003,
+        1.71606864274571
+      ],
+      "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+      "bootstrap_replicates": 2000,
+      "holm_p": 1.0
+    },
+    {
+      "dataset": "svox-night-dev",
+      "left": "pass_only",
+      "right": "random_pass_size",
+      "left_hits_sha256": "b2ed8b17bdefa09b139dd498aa41b3efa95771ad4b18f775f2bf8e3b03f6985e",
+      "right_hits_sha256": "7ed90a64e85b2dc26c4a12cf5362416719c952a585f668fddceaa016699f4b9f",
+      "queries": 641,
+      "improved": 9,
+      "regressed": 4,
+      "both_correct": 603,
+      "both_wrong": 25,
+      "delta_pp": 0.7800312012480499,
+      "mcnemar_p": 0.266845703125,
+      "paired_query_bootstrap_95ci_pp": [
+        -0.31201248049922,
+        1.87207488299532
+      ],
+      "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+      "bootstrap_replicates": 2000,
+      "holm_p": 1.0
+    },
+    {
+      "dataset": "msls-val",
+      "left": "all",
+      "right": "real",
+      "left_hits_sha256": "5c5894f8f1209327fe67e94eb70978b579c551aa4c82b6b0ff87f1d8144367c6",
+      "right_hits_sha256": "20cf9f30910ec611b0ab5a4d3935d1d223893708ce8db937dc9512d9307704db",
+      "queries": 740,
+      "improved": 3,
+      "regressed": 4,
+      "both_correct": 682,
+      "both_wrong": 51,
+      "delta_pp": -0.13513513513513514,
+      "mcnemar_p": 1.0,
+      "paired_query_bootstrap_95ci_pp": [
+        -0.8108108108108109,
+        0.5405405405405406
+      ],
+      "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+      "bootstrap_replicates": 2000,
+      "holm_p": 1.0
+    },
+    {
+      "dataset": "msls-val",
+      "left": "geometry",
+      "right": "all",
+      "left_hits_sha256": "c51f7cd9f0e435396da65f4991d49de6316e7f31d1b7efa354f899169a7d5cb3",
+      "right_hits_sha256": "5c5894f8f1209327fe67e94eb70978b579c551aa4c82b6b0ff87f1d8144367c6",
+      "queries": 740,
+      "improved": 2,
+      "regressed": 1,
+      "both_correct": 684,
+      "both_wrong": 53,
+      "delta_pp": 0.13513513513513514,
+      "mcnemar_p": 1.0,
+      "paired_query_bootstrap_95ci_pp": [
+        -0.2702702702702703,
+        0.5439189189189005
+      ],
+      "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+      "bootstrap_replicates": 2000,
+      "holm_p": 1.0
+    },
+    {
+      "dataset": "msls-val",
+      "left": "weather",
+      "right": "all",
+      "left_hits_sha256": "60510b6e3dc14da2d0f7ffadce2202b43a37fdb812f08b1ef902ac78037817d2",
+      "right_hits_sha256": "5c5894f8f1209327fe67e94eb70978b579c551aa4c82b6b0ff87f1d8144367c6",
+      "queries": 740,
+      "improved": 3,
+      "regressed": 1,
+      "both_correct": 684,
+      "both_wrong": 52,
+      "delta_pp": 0.2702702702702703,
+      "mcnemar_p": 0.625,
+      "paired_query_bootstrap_95ci_pp": [
+        -0.2702702702702703,
+        0.8108108108108109
+      ],
+      "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+      "bootstrap_replicates": 2000,
+      "holm_p": 1.0
+    },
+    {
+      "dataset": "msls-val",
+      "left": "base",
+      "right": "all",
+      "left_hits_sha256": "1726cc6f720dae2c453e5b8cda30e6d97545679b893bf0b3bff73560da56d2a0",
+      "right_hits_sha256": "5c5894f8f1209327fe67e94eb70978b579c551aa4c82b6b0ff87f1d8144367c6",
+      "queries": 740,
+      "improved": 2,
+      "regressed": 0,
+      "both_correct": 685,
+      "both_wrong": 53,
+      "delta_pp": 0.2702702702702703,
+      "mcnemar_p": 0.5,
+      "paired_query_bootstrap_95ci_pp": [
+        0.0,
+        0.6756756756756757
+      ],
+      "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+      "bootstrap_replicates": 2000,
+      "holm_p": 1.0
+    },
+    {
+      "dataset": "msls-val",
+      "left": "drop_reject",
+      "right": "base",
+      "left_hits_sha256": "a4e2852875c0fa03f438afdb6767b99a985a4c19404b0a49a46700c323e1a7bc",
+      "right_hits_sha256": "1726cc6f720dae2c453e5b8cda30e6d97545679b893bf0b3bff73560da56d2a0",
+      "queries": 740,
+      "improved": 0,
+      "regressed": 1,
+      "both_correct": 686,
+      "both_wrong": 53,
+      "delta_pp": -0.13513513513513514,
+      "mcnemar_p": 1.0,
+      "paired_query_bootstrap_95ci_pp": [
+        -0.40540540540540543,
+        0.0
+      ],
+      "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+      "bootstrap_replicates": 2000,
+      "holm_p": 1.0
+    },
+    {
+      "dataset": "msls-val",
+      "left": "pass_only",
+      "right": "drop_reject",
+      "left_hits_sha256": "f4c198078ae27399167a48420aa2b4d8c5c9e5dc678879669774d03af05d6e57",
+      "right_hits_sha256": "a4e2852875c0fa03f438afdb6767b99a985a4c19404b0a49a46700c323e1a7bc",
+      "queries": 740,
+      "improved": 2,
+      "regressed": 3,
+      "both_correct": 683,
+      "both_wrong": 52,
+      "delta_pp": -0.13513513513513514,
+      "mcnemar_p": 1.0,
+      "paired_query_bootstrap_95ci_pp": [
+        -0.6756756756756757,
+        0.40540540540540543
+      ],
+      "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+      "bootstrap_replicates": 2000,
+      "holm_p": 1.0
+    },
+    {
+      "dataset": "msls-val",
+      "left": "pass_only",
+      "right": "random_pass_size",
+      "left_hits_sha256": "f4c198078ae27399167a48420aa2b4d8c5c9e5dc678879669774d03af05d6e57",
+      "right_hits_sha256": "014c384cb7d809346f45de949c93c655bb9cd8c75527e3b13eba6b7d834b7312",
+      "queries": 740,
+      "improved": 5,
+      "regressed": 5,
+      "both_correct": 680,
+      "both_wrong": 50,
+      "delta_pp": 0.0,
+      "mcnemar_p": 1.0,
+      "paired_query_bootstrap_95ci_pp": [
+        -0.8108108108108109,
+        0.8108108108108109
+      ],
+      "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+      "bootstrap_replicates": 2000,
+      "holm_p": 1.0
+    },
+    {
+      "dataset": "pitts30k-val",
+      "left": "all",
+      "right": "real",
+      "left_hits_sha256": "9066c092f8aed52491c1436f683bd5b782740442de0067fe80812949878356e7",
+      "right_hits_sha256": "9abc90b63819b7c891dedffb57cb9167fb0d50d293620e0095c9af8e1418656f",
+      "queries": 7608,
+      "improved": 41,
+      "regressed": 33,
+      "both_correct": 7207,
+      "both_wrong": 327,
+      "delta_pp": 0.10515247108307045,
+      "mcnemar_p": 0.4159851975073048,
+      "paired_query_bootstrap_95ci_pp": [
+        -0.13144058885383808,
+        0.3286014721345952
+      ],
+      "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+      "bootstrap_replicates": 2000,
+      "holm_p": 1.0
+    },
+    {
+      "dataset": "pitts30k-val",
+      "left": "geometry",
+      "right": "all",
+      "left_hits_sha256": "3962938ff7402e08a11194580ba9c3fbbfc7f7447c1959ad96559eea69b85f80",
+      "right_hits_sha256": "9066c092f8aed52491c1436f683bd5b782740442de0067fe80812949878356e7",
+      "queries": 7608,
+      "improved": 20,
+      "regressed": 19,
+      "both_correct": 7229,
+      "both_wrong": 340,
+      "delta_pp": 0.013144058885383806,
+      "mcnemar_p": 1.0,
+      "paired_query_bootstrap_95ci_pp": [
+        -0.15772870662460567,
+        0.17087276550998948
+      ],
+      "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+      "bootstrap_replicates": 2000,
+      "holm_p": 1.0
+    },
+    {
+      "dataset": "pitts30k-val",
+      "left": "weather",
+      "right": "all",
+      "left_hits_sha256": "e03a657bdd86b17f53ae242aa996c8879437505585b752d30c652fe017fb30d5",
+      "right_hits_sha256": "9066c092f8aed52491c1436f683bd5b782740442de0067fe80812949878356e7",
+      "queries": 7608,
+      "improved": 21,
+      "regressed": 17,
+      "both_correct": 7231,
+      "both_wrong": 339,
+      "delta_pp": 0.052576235541535225,
+      "mcnemar_p": 0.6271025701571489,
+      "paired_query_bootstrap_95ci_pp": [
+        -0.10515247108307045,
+        0.2103049421661409
+      ],
+      "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+      "bootstrap_replicates": 2000,
+      "holm_p": 1.0
+    },
+    {
+      "dataset": "pitts30k-val",
+      "left": "base",
+      "right": "all",
+      "left_hits_sha256": "8332ea05738af69a8ab4dd48bab65223875f2553c07491630c705b735cd5964b",
+      "right_hits_sha256": "9066c092f8aed52491c1436f683bd5b782740442de0067fe80812949878356e7",
+      "queries": 7608,
+      "improved": 22,
+      "regressed": 17,
+      "both_correct": 7231,
+      "both_wrong": 338,
+      "delta_pp": 0.06572029442691904,
+      "mcnemar_p": 0.5223973804968409,
+      "paired_query_bootstrap_95ci_pp": [
+        -0.09200841219768664,
+        0.2234490010515247
+      ],
+      "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+      "bootstrap_replicates": 2000,
+      "holm_p": 1.0
+    },
+    {
+      "dataset": "pitts30k-val",
+      "left": "drop_reject",
+      "right": "base",
+      "left_hits_sha256": "27270867b30a140f90ced64091c0a42bcb8d21022771c6587cae280cbd161729",
+      "right_hits_sha256": "8332ea05738af69a8ab4dd48bab65223875f2553c07491630c705b735cd5964b",
+      "queries": 7608,
+      "improved": 18,
+      "regressed": 18,
+      "both_correct": 7235,
+      "both_wrong": 337,
+      "delta_pp": 0.0,
+      "mcnemar_p": 1.0,
+      "paired_query_bootstrap_95ci_pp": [
+        -0.15772870662460567,
+        0.15772870662460567
+      ],
+      "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+      "bootstrap_replicates": 2000,
+      "holm_p": 1.0
+    },
+    {
+      "dataset": "pitts30k-val",
+      "left": "pass_only",
+      "right": "drop_reject",
+      "left_hits_sha256": "b40eae3e7865fd93806384109bfe11012b60be47ba8cd8406541820ee13b8653",
+      "right_hits_sha256": "27270867b30a140f90ced64091c0a42bcb8d21022771c6587cae280cbd161729",
+      "queries": 7608,
+      "improved": 24,
+      "regressed": 28,
+      "both_correct": 7225,
+      "both_wrong": 331,
+      "delta_pp": -0.052576235541535225,
+      "mcnemar_p": 0.6778086391424605,
+      "paired_query_bootstrap_95ci_pp": [
+        -0.24973711882229233,
+        0.13144058885383808
+      ],
+      "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+      "bootstrap_replicates": 2000,
+      "holm_p": 1.0
+    },
+    {
+      "dataset": "pitts30k-val",
+      "left": "pass_only",
+      "right": "random_pass_size",
+      "left_hits_sha256": "b40eae3e7865fd93806384109bfe11012b60be47ba8cd8406541820ee13b8653",
+      "right_hits_sha256": "1cedd05e0ba8eaeb0489db7767d09f6de992c7a339b921da30b919861713812f",
+      "queries": 7608,
+      "improved": 37,
+      "regressed": 27,
+      "both_correct": 7212,
+      "both_wrong": 332,
+      "delta_pp": 0.13144058885383808,
+      "mcnemar_p": 0.2604354765766535,
+      "paired_query_bootstrap_95ci_pp": [
+        -0.06572029442691904,
+        0.3286014721345952
+      ],
+      "bootstrap_unit": "query, NOT trajectory/place/seed; correlation may make this interval optimistic",
+      "bootstrap_replicates": 2000,
+      "holm_p": 1.0
+    }
+  ],
+  "planned_family_size": 21,
+  "endpoint": "fixed epoch 10 R@1; one seed",
+  "test_datasets_used": false
+}

@@ -112,17 +112,19 @@ def test_collation_preserves_place_groups_and_returns_cpu_scalar_count(views):
     assert type(generated) is int and generated == sum(i < 0 for i in batch)
 
 
-def test_recipe_rejects_legacy_strategy_and_keeps_independent_output():
-    config = load_config('configs/boq_dinob_official_ratios.json')
+def test_recipe_rejects_legacy_strategy_and_keeps_independent_output(tmp_path):
+    config = load_config('configs/teacher.json')
     check_recipe(config)
     assert config['batch_size']*config['img_per_place'] == 512
     assert config['ratios'] == ['real', '8:1', '4:1']
-    assert config['root'] == 'runs/boq_dinob_official_ratios_v1'
+    assert config['root'] == 'runs/teacher_v1'
     for key, value in [('batch_size', 90), ('warmup_epochs', 1), ('lr', 1e-5)]:
         with pytest.raises(ValueError, match=key):
             check_recipe(dict(config, **{key: value}))
+    legacy = tmp_path / 'legacy.json'
+    legacy.write_text(json.dumps({'recipe': 'retired_short_sweep'}))
     with pytest.raises(ValueError, match='Historical nonofficial'):
-        load_config('configs/boq_dinob_gsv_ratio_sweep.json')
+        load_config(legacy)
 
 
 def module_fixture(tmp_path):

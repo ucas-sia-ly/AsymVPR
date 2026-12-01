@@ -1,0 +1,441 @@
+{
+  "date": "2026-12-01",
+  "reason": "Consolidate generation, teacher training and lightweight distillation; remove retired experiment-specific code, queues and recovery adapters",
+  "deleted": [
+    {
+      "path": "reproduction/augmentation_study.py",
+      "bytes": 7846,
+      "sha256": "ba1ceeb422ce05e9efb84d6cdce4be398260839b4b739b0f68ad4ebd1acfd0a6"
+    },
+    {
+      "path": "reproduction/augmentation_sweep.py",
+      "bytes": 9476,
+      "sha256": "4c1965410e200bf6b867032fd4f1db589b0b7f81498b1393fa79cdcc225241e2"
+    },
+    {
+      "path": "reproduction/boq_c_ablation_final_nights.py",
+      "bytes": 3089,
+      "sha256": "dd395f3a0bd12bb477b188c1a833d98936d6454f84d606aa5cdcb79c23c08e62"
+    },
+    {
+      "path": "reproduction/boq_c_ablation_resume.py",
+      "bytes": 3337,
+      "sha256": "7f81ad494dfd9ee1cd912dcb80352517259eae3bbb2c28ef82f579ab71a0218b"
+    },
+    {
+      "path": "reproduction/boq_c_darkdriving_recovery.py",
+      "bytes": 3244,
+      "sha256": "5859dd319423a9a67d8ce7294223c74939449df97191eefdbf439af6ac22a533"
+    },
+    {
+      "path": "reproduction/boq_c_distillation.py",
+      "bytes": 10164,
+      "sha256": "6446cf7f4c2d15e137f9f58274552c4428f2b61bb9fefbcbb03dd7a45cf8b46f"
+    },
+    {
+      "path": "reproduction/boq_c_distillation_ablation.py",
+      "bytes": 7111,
+      "sha256": "d25e799ee6cbb4baffd7139def79c3d66c31e60fc959205ca8a192fbd5e452e9"
+    },
+    {
+      "path": "reproduction/boq_c_distillation_pair.py",
+      "bytes": 2785,
+      "sha256": "e19d88a69047792b5450bcfbcf058e54214d9133eddef40746fe533275436e57"
+    },
+    {
+      "path": "reproduction/boq_c_night_evaluation.py",
+      "bytes": 9665,
+      "sha256": "ba0fbc6b7812cc9862f59895f0c768a71c459e361fe38a4343d262de646ba4fd"
+    },
+    {
+      "path": "reproduction/boq_c_night_remaining.py",
+      "bytes": 1921,
+      "sha256": "4e811a875a708abde10121d732572f0c9105955a765bece77efeab395e147652"
+    },
+    {
+      "path": "reproduction/boq_day_comparison.py",
+      "bytes": 8258,
+      "sha256": "1adf2126b56de77539b7aa10deb21fe702fb09568a955fc8d4b557c05dcbe7cb"
+    },
+    {
+      "path": "reproduction/boq_night_selected_evaluation.py",
+      "bytes": 2858,
+      "sha256": "84fc92ff8b5e5e8dca5303acbae43927fa672d23506ba8721ab1a8d9460e500d"
+    },
+    {
+      "path": "reproduction/boq_night_selection.py",
+      "bytes": 5925,
+      "sha256": "fa9f1fce036b486647d7c8d1d8e3d2fad1f888816b7adfdb7f2ef6383cb24e6d"
+    },
+    {
+      "path": "reproduction/boq_night_selection_queue.py",
+      "bytes": 4776,
+      "sha256": "02f1eb22b44fa62986a76602575ff89f17a981e3a98a085591ee0f1951fd5402"
+    },
+    {
+      "path": "reproduction/boq_no_degradation_followup.py",
+      "bytes": 3381,
+      "sha256": "b952c0c837c29200329ba0469be4007d4c67cfe65df39bf43ddf102c07783754"
+    },
+    {
+      "path": "reproduction/checkpoint_night_only.py",
+      "bytes": 17710,
+      "sha256": "9c3803d15ff910a3034e949639ee2594b063d37cae03600ee5f80000204eb5a0"
+    },
+    {
+      "path": "reproduction/checkpoint_quality_extra_nights.py",
+      "bytes": 3198,
+      "sha256": "765ae5c194ee78fbcbd45fd15df07521629cbfe76b778c645a67dc200cd979c2"
+    },
+    {
+      "path": "reproduction/checkpoint_quality_queue.py",
+      "bytes": 3697,
+      "sha256": "bde982b0229360f6a4bf01c45ee28799cdaf89ef09cc51348cb5d7614c945257"
+    },
+    {
+      "path": "reproduction/checkpoint_quality_study.py",
+      "bytes": 4550,
+      "sha256": "108fab53b1de72e411e47131d7058209f733947767461012a2f96c8304e7d02d"
+    },
+    {
+      "path": "reproduction/checkpoint_quality_train.py",
+      "bytes": 10092,
+      "sha256": "240e5aa9f89e575aaf15dab835e90e4e457ab42626391553efd0fd628f1b0a7f"
+    },
+    {
+      "path": "reproduction/checkpoint_quality_unfiltered.py",
+      "bytes": 4031,
+      "sha256": "22f6866274cee1923d2b672183d3d86df0cca4f2fa3b76216602774ac9f742ad"
+    },
+    {
+      "path": "reproduction/checkpoint_quality_unfiltered_resume.py",
+      "bytes": 2773,
+      "sha256": "d0f6dc13096e6b114bd4e0653f6e66a96e43fec489c79607f7dc565de11c6707"
+    },
+    {
+      "path": "reproduction/checkpoint_ratio_memory_v2.py",
+      "bytes": 726,
+      "sha256": "07f02902f0458cd35cace7152218c32a96520d05d7a5563477739bc4424f75b5"
+    },
+    {
+      "path": "reproduction/checkpoint_ratio_queue.py",
+      "bytes": 3713,
+      "sha256": "2f195fdbb99fa866e6225a77f5edb590e1648b16c3654f6fda610b83390917d1"
+    },
+    {
+      "path": "reproduction/checkpoint_ratio_recover.py",
+      "bytes": 4173,
+      "sha256": "9e66cd7a0c75c75027acfd870b40c6d32981dbf8b125945588cb7a00f9bba8ba"
+    },
+    {
+      "path": "reproduction/checkpoint_ratio_resume_v2.py",
+      "bytes": 1264,
+      "sha256": "503711fb89733de06d22cf8d7b2de58179f02101d95297f355d27bfa482aa567"
+    },
+    {
+      "path": "reproduction/checkpoint_ratio_study.py",
+      "bytes": 4820,
+      "sha256": "e724a044567726747a37e5070e016f80d6b7c9adacbf341faa40cf1683584ebe"
+    },
+    {
+      "path": "reproduction/checkpoint_ratio_train.py",
+      "bytes": 2382,
+      "sha256": "3c8c1f186ad164204b36c6fe38b7ddaf9151a34e9d63e48cecec21385b0f54bf"
+    },
+    {
+      "path": "reproduction/checkpoint_unfiltered_memory_v2.py",
+      "bytes": 3379,
+      "sha256": "3db50f756d665dd82ba0fbf9e8dc20818af4f07bc3d552f47ad9a1718c86ad6f"
+    },
+    {
+      "path": "reproduction/dino_gsv_ratio_sweep.py",
+      "bytes": 5492,
+      "sha256": "672f3ddefa6de1b63556443cd99fcde84fbc3a007885d4feb3f5e1176f15c53f"
+    },
+    {
+      "path": "reproduction/generated_only_evaluation.py",
+      "bytes": 5283,
+      "sha256": "97b3a155c1b8ef252c1fc71b63e5695dd41a6b0f855e870c5f926274bd4c3670"
+    },
+    {
+      "path": "reproduction/generated_only_study.py",
+      "bytes": 6208,
+      "sha256": "e28ca4b46b8ce21aa41e0119b18d2a3da5c7de61628d6d19421fc03ce218dbfc"
+    },
+    {
+      "path": "reproduction/generated_only_train.py",
+      "bytes": 3318,
+      "sha256": "86f057f3821085e08cd7664cded6e098bbacf07a80954143b503028a21074984"
+    },
+    {
+      "path": "reproduction/gsv_night_ablation.py",
+      "bytes": 8445,
+      "sha256": "d913dc6d62c1e199946cebe161d6fa09c96c4088b503eb3dd0ba4c4dcc40dce2"
+    },
+    {
+      "path": "reproduction/gsv_night_ablation_transfer.py",
+      "bytes": 11765,
+      "sha256": "b02d399fa472b3d8b61dc18343d20bb8e75963748e6e317f6b31d5976884eb1b"
+    },
+    {
+      "path": "reproduction/gsv_night_comparison.py",
+      "bytes": 2902,
+      "sha256": "88270f9d9ff6a2251b915e6877b26847a6bca78186f79c6f695cba9dc82d446c"
+    },
+    {
+      "path": "reproduction/legacy_camera_ablation.py",
+      "bytes": 4120,
+      "sha256": "052cd7039cf027703f82e95707ce473a5784ab522482607c6c2d6fa540977ebc"
+    },
+    {
+      "path": "reproduction/night_degradation.py",
+      "bytes": 3016,
+      "sha256": "b0598679f57afc13a69f892a4ab1d4470efa3d5de652f76f16d8f58b00ffa4ef"
+    },
+    {
+      "path": "reproduction/night_subset.py",
+      "bytes": 9376,
+      "sha256": "6fa0a1ec14f07be2aad22626321db4e760e8e41195b76a3425046063a4bdfd99"
+    },
+    {
+      "path": "reproduction/official_quality_ablation.py",
+      "bytes": 9232,
+      "sha256": "9ed7b6f519c4303b456953cb3f38ce31117630413c5c312158a46f15b882b077"
+    },
+    {
+      "path": "reproduction/official_quality_ablation_queue.py",
+      "bytes": 4566,
+      "sha256": "1355ed77c13f244baacaf3be10cf881eebec5c243fd50a5859869b28d4bdaada"
+    },
+    {
+      "path": "reproduction/official_quality_ablation_stats.py",
+      "bytes": 2645,
+      "sha256": "77b77aff16c583529a517ecfd9b1f527dedd54c71bd330d38698f6ac4084844b"
+    },
+    {
+      "path": "reproduction/official_quality_ablation_train.py",
+      "bytes": 9006,
+      "sha256": "8e600481143c1a7c85b1838e80a5d4e3dbe045f8ee8a1151317eb458f89f0411"
+    },
+    {
+      "path": "reproduction/official_quality_nightmean.py",
+      "bytes": 4647,
+      "sha256": "48159d2b635bce2d56fadb70e29d182f98d0def980d2c80f3faa52e7bf612244"
+    },
+    {
+      "path": "reproduction/official_quality_nightmean_queue.py",
+      "bytes": 3750,
+      "sha256": "6ee0e6dda1111b0cd01f48bd617a0c39a75cb31af5f95d71c800c5645cabe89a"
+    },
+    {
+      "path": "reproduction/plot_boq_night_ablation.py",
+      "bytes": 5485,
+      "sha256": "961bcbdec8d7f4b9af90a75211663379759c207c9f0feaa61a06ccadfb99398d"
+    },
+    {
+      "path": "reproduction/quality_ablation.py",
+      "bytes": 9161,
+      "sha256": "c98c6fd92507f2d8c2377647626a5d089fc1c805fb3656444c2a23987a77fb67"
+    },
+    {
+      "path": "reproduction/quality_ablation_evaluation.py",
+      "bytes": 15233,
+      "sha256": "ec7e3042bd9f7d33b0a3e6e8d36726aa8e78422b9a0079b88fd9f1b3d8a3b96a"
+    },
+    {
+      "path": "reproduction/quality_ablation_queue.py",
+      "bytes": 4488,
+      "sha256": "fb17dd042daaad226bda25b3248d431f753cb30cbdc31511af81ee58fabb62c1"
+    },
+    {
+      "path": "reproduction/quality_ablation_stats.py",
+      "bytes": 2636,
+      "sha256": "f68f3df6f2cb252e95f3f7df9141332cd196f6db0da26ae988a767c6035d3f29"
+    },
+    {
+      "path": "reproduction/quality_ablation_train.py",
+      "bytes": 9208,
+      "sha256": "57daf1a259d2b42f922f301e60ac0758235ab76fb17293266ce0275cd0d7bb43"
+    },
+    {
+      "path": "reproduction/ratio_ablation.py",
+      "bytes": 6364,
+      "sha256": "c2c6f63bf2cafbf2833169208ac152e1e10c397ce683136d3d0f1c539edd38e6"
+    },
+    {
+      "path": "reproduction/ratio_ablation_evaluation.py",
+      "bytes": 5809,
+      "sha256": "0c502e7236a15f832f993b82b3b9c3526bcefcb67d41b54b7e65ea7cdf54f3ac"
+    },
+    {
+      "path": "reproduction/ratio_ablation_queue.py",
+      "bytes": 4312,
+      "sha256": "7d3236c849067c24887534c8c948d9220ce0a908aa091bcc405533c656fa5adf"
+    },
+    {
+      "path": "reproduction/ratio_ablation_train.py",
+      "bytes": 2588,
+      "sha256": "25987407590f9dfa3735ff76bcc7fa949144ff729db1558efac2d67b590210ac"
+    },
+    {
+      "path": "reproduction/ratio_sampling.py",
+      "bytes": 4582,
+      "sha256": "99240bd79cc8fa2dff0286a5563f9b1e6cf8b0df13d81730eb7ebc974e4f98bc"
+    },
+    {
+      "path": "reproduction/train_dino_night.py",
+      "bytes": 13689,
+      "sha256": "3c9dbdaba0743d0eb4939be76811601e90c460aa53b8cebac67ceb7385a860e9"
+    },
+    {
+      "path": "reproduction/trainroom_resume_history.py",
+      "bytes": 2414,
+      "sha256": "a503835c4984ccbfbc6ae58027a0e57052edc16004730c113c81a8761ae90297"
+    },
+    {
+      "path": "tests/test_augmentation_study.py",
+      "bytes": 3875,
+      "sha256": "643ed7cebbdbffb2e97ec44d9e1f58008cb8f6fb24562c4cdccd660015258535"
+    },
+    {
+      "path": "tests/test_boq_c_distillation.py",
+      "bytes": 1583,
+      "sha256": "974f3caa1a601699343b8a41dcf9bce16f6711bc4b4acb2314682122a80d463a"
+    },
+    {
+      "path": "tests/test_boq_c_distillation_ablation.py",
+      "bytes": 1807,
+      "sha256": "c2cda90733d6e558919ba2e5233357cec46be816dbab9b3370e2694125309a1b"
+    },
+    {
+      "path": "tests/test_boq_c_night_evaluation.py",
+      "bytes": 2123,
+      "sha256": "591e7ef578a937a9fe95900de8b8151db2109e203fb57fecebe66ef41eea4b8e"
+    },
+    {
+      "path": "tests/test_boq_night_selection.py",
+      "bytes": 2558,
+      "sha256": "89a46686366823327d3befb7ef2f1d758c0318451e9c2bb0b00a72274badb317"
+    },
+    {
+      "path": "tests/test_checkpoint_night_only.py",
+      "bytes": 3177,
+      "sha256": "7e648ab2850243e17607d522760ec811c74b3aa2293db87869caa36bb7a19f72"
+    },
+    {
+      "path": "tests/test_checkpoint_ratios.py",
+      "bytes": 2132,
+      "sha256": "7be1d78240abd44c91f74020a54dfe094dda2ae3cd4924d14115adc99466d76b"
+    },
+    {
+      "path": "tests/test_generated_only.py",
+      "bytes": 1652,
+      "sha256": "25781a5d78b649a8278eed8dc1502993ff6e0904993e07de1821a1105d920ae3"
+    },
+    {
+      "path": "tests/test_night_subset.py",
+      "bytes": 4066,
+      "sha256": "caed521611b70f7da4e36f4d7b881d18d162ee92b26aeeed57b1ddb123828cb1"
+    },
+    {
+      "path": "tests/test_quality_ablation_evaluation.py",
+      "bytes": 2321,
+      "sha256": "be46554e605a18dd2dcea97f195525a2cc2caac0cb16ed75c6de60bd69517293"
+    },
+    {
+      "path": "tests/test_quality_ablation_sampling.py",
+      "bytes": 1091,
+      "sha256": "f89f543738e778d8ad8d8306a29ac1a5a96f816fd5c10d895f80667efb9facd7"
+    },
+    {
+      "path": "tests/test_ratio_ablation.py",
+      "bytes": 2806,
+      "sha256": "1502558a80f6fcfeff102ca3b191b25d60b34ff73cf768d3b26c70365990a4d6"
+    },
+    {
+      "path": "tests/test_ratio_evaluation.py",
+      "bytes": 1687,
+      "sha256": "47099335877794dc010063a4f8376f9622ca73949797198697b8b4e573bc04fc"
+    },
+    {
+      "path": "configs/boq_dinob_c_distillation.json",
+      "bytes": 470,
+      "sha256": "6b352da2ba2dd33105d514e1862707951e9b27498b7a3fe786a5fcba04a70608"
+    },
+    {
+      "path": "configs/boq_dinob_gsv_night_clean.json",
+      "bytes": 437,
+      "sha256": "d117947c2cc2df30d748d794dec2aead6b6471bf741ee8c211cf65cacd447e61"
+    },
+    {
+      "path": "configs/boq_dinob_gsv_night_degraded.json",
+      "bytes": 419,
+      "sha256": "1e7ce4bbd13dc5997cd2d3aa9751143debe983793d8f4ce678f1d2b3848525c4"
+    },
+    {
+      "path": "configs/boq_dinob_gsv_ratio_full10.json",
+      "bytes": 508,
+      "sha256": "6c1de1ea616f405e52cb33746d7d5d4465235c883ad4456ec92295015c0d9b6b"
+    },
+    {
+      "path": "configs/boq_dinob_gsv_ratio_sweep.json",
+      "bytes": 496,
+      "sha256": "2aea4b7edcb4d7c9d11139edd1a697ec7dedb1062a6f26632f238e4215a260ba"
+    },
+    {
+      "path": "configs/boq_dinob_official_real_memory_v2.json",
+      "bytes": 799,
+      "sha256": "5878ff9cd7075ecaf03770dad0f899b9d0a65629cfdc655ed48684bd3983cac2"
+    },
+    {
+      "path": "configs/boq_dinob_official_ratios.json",
+      "bytes": 794,
+      "sha256": "fd250d9c04700b4d4228b3d0d30e93e86122fc6a2fd54f5338ac2f126f1ce41e",
+      "replacement": "configs/teacher.json"
+    }
+  ],
+  "retained_modules": [
+    "__init__",
+    "__main__",
+    "asym_model",
+    "benchmarks",
+    "boq_protocol",
+    "camera_augmentation",
+    "data",
+    "efficiency",
+    "evaluate",
+    "extra_night_benchmarks",
+    "feature_io",
+    "gsv_night_camera",
+    "gsv_night_transfer",
+    "mixed_camera",
+    "mixed_reference",
+    "monitoring",
+    "night_backfill",
+    "night_benchmarks",
+    "night_camera",
+    "night_data",
+    "night_eval",
+    "night_finalize",
+    "night_objective",
+    "night_suite",
+    "night_train",
+    "path_resolver",
+    "preflight",
+    "prepare_night_backfill",
+    "project",
+    "report",
+    "report_retained_training",
+    "run",
+    "smoke",
+    "suite",
+    "train_dino_gsv_mixed"
+  ],
+  "historical_resume_supported": false,
+  "results": "已放弃/ and results/EXPERIMENTS.md; useful baseline and ratio checkpoints remain in runs/",
+  "counts": {
+    "python_modules_deleted": 58,
+    "retired_tests_deleted": 13,
+    "retired_configurations_archived": 7
+  }
+}

@@ -1,0 +1,946 @@
+[
+  {
+    "arm": "real",
+    "label": "纯真实图",
+    "images": 0,
+    "status": "completed",
+    "baseline": {
+      "msls-val": {
+        "R@1": 93.24324324324324,
+        "R@5": 96.21621621621622,
+        "R@10": 96.75675675675676
+      },
+      "pitts30k-val": {
+        "R@1": 94.91324921135646,
+        "R@5": 99.17192429022083,
+        "R@10": 99.73711882229233
+      },
+      "svox-night-dev": {
+        "R@1": 95.16380655226209,
+        "R@5": 98.59594383775351,
+        "R@10": 98.75195007800312
+      }
+    },
+    "completion": {
+      "steps": 9770,
+      "epochs": 10,
+      "wall_seconds": 9019.839519370988,
+      "peak_gpu_gib": 16.094914436340332,
+      "final_sha256": "34656a56019d7a34deb85d02284df69750f486aa885e9ea2c7051c6c6401e257",
+      "identity": {
+        "config": {
+          "gsv_root": "/home/admin123/github/WORKSPACE/dataset/gsv-cities",
+          "msls_root": "/home/admin123/github/datasets/msls_val",
+          "base_cache": "artifacts/gallery_cache",
+          "input_dir": "runs/boq_b2_gsv_night_final/inputs",
+          "night_release_root": "/home/admin123/github/datasets/GSV_cities_night",
+          "dino_source": "/home/admin123/.cache/torch/hub/facebookresearch_dinov2_main",
+          "recipe": "boq_official_v1",
+          "seed": 2024,
+          "batch_size": 64,
+          "img_per_place": 4,
+          "epochs": 10,
+          "warmup_epochs": 0,
+          "lr": 1e-05,
+          "weight_decay": 0.0001,
+          "milestones": [],
+          "lr_mul": 0.1,
+          "precision": "16-mixed",
+          "train_image_size": 322,
+          "image_size": 322,
+          "proj_channels": 512,
+          "descriptor_dim": 8192,
+          "num_queries": 64,
+          "num_layers": 2,
+          "unfreeze_n_blocks": 2,
+          "root": "runs/boq_dinob_official_real_memory_v2",
+          "base_config": "configs/boq_b2_gsv_night_final.json",
+          "backbone_weights": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+          "pitts30k_root": "/home/admin123/github/datasets/Pittsburgh",
+          "ratios": [
+            "real",
+            "8:1",
+            "4:1"
+          ],
+          "num_workers": 2,
+          "cpu_threads": 4,
+          "log_every": 10,
+          "svox_root": "/home/admin123/github/datasets/svox",
+          "svox_dev_manifest": "/home/admin123/github/WORKSPACE/outputs/qwen_curriculum/state/weather_validation/svox_train_weather.json",
+          "arm": "real",
+          "output_dir": "/home/admin123/github/AsymVPR/runs/boq_quality_ablation_v1/trials/real",
+          "checkpoint": "/home/admin123/github/AsymVPR/runs/boq_dinob_official_real_memory_v2/real/best.pt",
+          "selection_path": "/home/admin123/github/AsymVPR/runs/boq_quality_ablation_v1/selections/real.json",
+          "selection_sha256": "fbace1a6c1db51fbb759aa2d04f7456bde3e6e323de5c59cbed5a4ced6b17b6d",
+          "ratio": "real",
+          "audit_evidence_sha256": "7926b3c36dff1a5359d82f4eb138a9e41958b27e6db31f9c975f2e6ac8c5ab5d",
+          "source_code_sha256": {
+            "reproduction/quality_ablation.py": "c98c6fd92507f2d8c2377647626a5d089fc1c805fb3656444c2a23987a77fb67",
+            "reproduction/quality_ablation_train.py": "57daf1a259d2b42f922f301e60ac0758235ab76fb17293266ce0275cd0d7bb43",
+            "reproduction/quality_ablation_queue.py": "fb17dd042daaad226bda25b3248d431f753cb30cbdc31511af81ee58fabb62c1",
+            "reproduction/quality_ablation_stats.py": "f68f3df6f2cb252e95f3f7df9141332cd196f6db0da26ae988a767c6035d3f29",
+            "reproduction/boq_protocol.py": "4de76fec223fa2a534f6a4ea5ab38064c3c2688230dc4c550ea80b4674e1a527",
+            "reproduction/train_dino_gsv_mixed.py": "a5d1f67e7f20438db208b7e411614d6de6ad9abc7389adb6b7d1faeff0da0178",
+            "reproduction/boq_c_ablation_resume.py": "7f81ad494dfd9ee1cd912dcb80352517259eae3bbb2c28ef82f579ab71a0218b",
+            "src/boq.py": "3e4cc2fd44e28aebfdaf9ba2951787660eb10d2b924a4416d178b147370616d2",
+            "src/backbones.py": "e67f9fae052a4e6dd91c194c6f4d30edda8c9b19f675ef9b935a74091e914aa5"
+          },
+          "gradient_clip_val": 0.0,
+          "distillation": false,
+          "extra_camera_degradation": false,
+          "primary_comparison": "fixed final epoch 10, equal optimizer budget",
+          "auxiliary_selection": "SVOX-night-dev R@1; initial model eligible; no test selection",
+          "expected_steps": 9770
+        },
+        "init_sha256": "3a381cd83d6ff8d8d30c69dbb6f2708c7e399d2b55f0f444a91bfbe73386679e",
+        "selection_sha256": "fbace1a6c1db51fbb759aa2d04f7456bde3e6e323de5c59cbed5a4ced6b17b6d",
+        "snapshot_sha256": "1a0a04983a186dfe21e376f49e47ff12a12057e903fb0fd90426b9ed2b623de2",
+        "smoke": false
+      },
+      "seed": 2024
+    },
+    "final": {
+      "msls-val": {
+        "R@1": 92.7027027027027,
+        "R@5": 95.94594594594594,
+        "R@10": 96.75675675675676
+      },
+      "pitts30k-val": {
+        "R@1": 95.16298633017875,
+        "R@5": 99.27707676130389,
+        "R@10": 99.73711882229233
+      },
+      "svox-night-dev": {
+        "R@1": 93.13572542901716,
+        "R@5": 97.65990639625585,
+        "R@10": 98.12792511700468
+      }
+    }
+  },
+  {
+    "arm": "all",
+    "label": "全部生成图",
+    "images": 58885,
+    "status": "completed",
+    "baseline": {
+      "msls-val": {
+        "R@1": 93.24324324324324,
+        "R@5": 96.21621621621622,
+        "R@10": 96.75675675675676
+      },
+      "pitts30k-val": {
+        "R@1": 94.91324921135646,
+        "R@5": 99.17192429022083,
+        "R@10": 99.73711882229233
+      },
+      "svox-night-dev": {
+        "R@1": 95.16380655226209,
+        "R@5": 98.59594383775351,
+        "R@10": 98.75195007800312
+      }
+    },
+    "completion": {
+      "steps": 9770,
+      "epochs": 10,
+      "wall_seconds": 8338.269749761035,
+      "peak_gpu_gib": 16.093945026397705,
+      "final_sha256": "cb1858740b7c3e1058d1826a9c27b0a5ee44c4a0e568132b345c897cecf10582",
+      "identity": {
+        "config": {
+          "gsv_root": "/home/admin123/github/WORKSPACE/dataset/gsv-cities",
+          "msls_root": "/home/admin123/github/datasets/msls_val",
+          "base_cache": "artifacts/gallery_cache",
+          "input_dir": "runs/boq_b2_gsv_night_final/inputs",
+          "night_release_root": "/home/admin123/github/datasets/GSV_cities_night",
+          "dino_source": "/home/admin123/.cache/torch/hub/facebookresearch_dinov2_main",
+          "recipe": "boq_official_v1",
+          "seed": 2024,
+          "batch_size": 64,
+          "img_per_place": 4,
+          "epochs": 10,
+          "warmup_epochs": 0,
+          "lr": 1e-05,
+          "weight_decay": 0.0001,
+          "milestones": [],
+          "lr_mul": 0.1,
+          "precision": "16-mixed",
+          "train_image_size": 322,
+          "image_size": 322,
+          "proj_channels": 512,
+          "descriptor_dim": 8192,
+          "num_queries": 64,
+          "num_layers": 2,
+          "unfreeze_n_blocks": 2,
+          "root": "runs/boq_dinob_official_real_memory_v2",
+          "base_config": "configs/boq_b2_gsv_night_final.json",
+          "backbone_weights": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+          "pitts30k_root": "/home/admin123/github/datasets/Pittsburgh",
+          "ratios": [
+            "real",
+            "8:1",
+            "4:1"
+          ],
+          "num_workers": 2,
+          "cpu_threads": 4,
+          "log_every": 10,
+          "svox_root": "/home/admin123/github/datasets/svox",
+          "svox_dev_manifest": "/home/admin123/github/WORKSPACE/outputs/qwen_curriculum/state/weather_validation/svox_train_weather.json",
+          "arm": "all",
+          "output_dir": "/home/admin123/github/AsymVPR/runs/boq_quality_ablation_v1/trials/all",
+          "checkpoint": "/home/admin123/github/AsymVPR/runs/boq_dinob_official_real_memory_v2/real/best.pt",
+          "selection_path": "/home/admin123/github/AsymVPR/runs/boq_quality_ablation_v1/selections/all.json",
+          "selection_sha256": "dbe3ae7a319e78e13ab491a7d47d02d22eddf2083635659b53835b3f79be07a0",
+          "ratio": "8:1",
+          "audit_evidence_sha256": "7926b3c36dff1a5359d82f4eb138a9e41958b27e6db31f9c975f2e6ac8c5ab5d",
+          "source_code_sha256": {
+            "reproduction/quality_ablation.py": "c98c6fd92507f2d8c2377647626a5d089fc1c805fb3656444c2a23987a77fb67",
+            "reproduction/quality_ablation_train.py": "57daf1a259d2b42f922f301e60ac0758235ab76fb17293266ce0275cd0d7bb43",
+            "reproduction/quality_ablation_queue.py": "fb17dd042daaad226bda25b3248d431f753cb30cbdc31511af81ee58fabb62c1",
+            "reproduction/quality_ablation_stats.py": "f68f3df6f2cb252e95f3f7df9141332cd196f6db0da26ae988a767c6035d3f29",
+            "reproduction/boq_protocol.py": "4de76fec223fa2a534f6a4ea5ab38064c3c2688230dc4c550ea80b4674e1a527",
+            "reproduction/train_dino_gsv_mixed.py": "a5d1f67e7f20438db208b7e411614d6de6ad9abc7389adb6b7d1faeff0da0178",
+            "reproduction/boq_c_ablation_resume.py": "7f81ad494dfd9ee1cd912dcb80352517259eae3bbb2c28ef82f579ab71a0218b",
+            "src/boq.py": "3e4cc2fd44e28aebfdaf9ba2951787660eb10d2b924a4416d178b147370616d2",
+            "src/backbones.py": "e67f9fae052a4e6dd91c194c6f4d30edda8c9b19f675ef9b935a74091e914aa5"
+          },
+          "gradient_clip_val": 0.0,
+          "distillation": false,
+          "extra_camera_degradation": false,
+          "primary_comparison": "fixed final epoch 10, equal optimizer budget",
+          "auxiliary_selection": "SVOX-night-dev R@1; initial model eligible; no test selection",
+          "expected_steps": 9770
+        },
+        "init_sha256": "3a381cd83d6ff8d8d30c69dbb6f2708c7e399d2b55f0f444a91bfbe73386679e",
+        "selection_sha256": "dbe3ae7a319e78e13ab491a7d47d02d22eddf2083635659b53835b3f79be07a0",
+        "snapshot_sha256": "1a0a04983a186dfe21e376f49e47ff12a12057e903fb0fd90426b9ed2b623de2",
+        "smoke": false
+      },
+      "seed": 2024
+    },
+    "final": {
+      "msls-val": {
+        "R@1": 92.56756756756756,
+        "R@5": 95.94594594594594,
+        "R@10": 96.35135135135135
+      },
+      "pitts30k-val": {
+        "R@1": 95.26813880126183,
+        "R@5": 99.23764458464774,
+        "R@10": 99.7502628811777
+      },
+      "svox-night-dev": {
+        "R@1": 95.00780031201248,
+        "R@5": 97.34789391575663,
+        "R@10": 98.28393135725429
+      }
+    }
+  },
+  {
+    "arm": "geometry",
+    "label": "仅几何审核",
+    "images": 56598,
+    "status": "completed",
+    "baseline": {
+      "msls-val": {
+        "R@1": 93.24324324324324,
+        "R@5": 96.21621621621622,
+        "R@10": 96.75675675675676
+      },
+      "pitts30k-val": {
+        "R@1": 94.91324921135646,
+        "R@5": 99.17192429022083,
+        "R@10": 99.73711882229233
+      },
+      "svox-night-dev": {
+        "R@1": 95.16380655226209,
+        "R@5": 98.59594383775351,
+        "R@10": 98.75195007800312
+      }
+    },
+    "completion": {
+      "steps": 9770,
+      "epochs": 10,
+      "wall_seconds": 8333.582069703029,
+      "peak_gpu_gib": 16.093945026397705,
+      "final_sha256": "96a6b95a190bf4409fd63adc8bd824282019b5f0df3fa1a9673474a094575aa0",
+      "identity": {
+        "config": {
+          "gsv_root": "/home/admin123/github/WORKSPACE/dataset/gsv-cities",
+          "msls_root": "/home/admin123/github/datasets/msls_val",
+          "base_cache": "artifacts/gallery_cache",
+          "input_dir": "runs/boq_b2_gsv_night_final/inputs",
+          "night_release_root": "/home/admin123/github/datasets/GSV_cities_night",
+          "dino_source": "/home/admin123/.cache/torch/hub/facebookresearch_dinov2_main",
+          "recipe": "boq_official_v1",
+          "seed": 2024,
+          "batch_size": 64,
+          "img_per_place": 4,
+          "epochs": 10,
+          "warmup_epochs": 0,
+          "lr": 1e-05,
+          "weight_decay": 0.0001,
+          "milestones": [],
+          "lr_mul": 0.1,
+          "precision": "16-mixed",
+          "train_image_size": 322,
+          "image_size": 322,
+          "proj_channels": 512,
+          "descriptor_dim": 8192,
+          "num_queries": 64,
+          "num_layers": 2,
+          "unfreeze_n_blocks": 2,
+          "root": "runs/boq_dinob_official_real_memory_v2",
+          "base_config": "configs/boq_b2_gsv_night_final.json",
+          "backbone_weights": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+          "pitts30k_root": "/home/admin123/github/datasets/Pittsburgh",
+          "ratios": [
+            "real",
+            "8:1",
+            "4:1"
+          ],
+          "num_workers": 2,
+          "cpu_threads": 4,
+          "log_every": 10,
+          "svox_root": "/home/admin123/github/datasets/svox",
+          "svox_dev_manifest": "/home/admin123/github/WORKSPACE/outputs/qwen_curriculum/state/weather_validation/svox_train_weather.json",
+          "arm": "geometry",
+          "output_dir": "/home/admin123/github/AsymVPR/runs/boq_quality_ablation_v1/trials/geometry",
+          "checkpoint": "/home/admin123/github/AsymVPR/runs/boq_dinob_official_real_memory_v2/real/best.pt",
+          "selection_path": "/home/admin123/github/AsymVPR/runs/boq_quality_ablation_v1/selections/geometry.json",
+          "selection_sha256": "d55f222b9667a1c8d998cbf62647c1b608ab25486f4be526550ab4373127e00e",
+          "ratio": "8:1",
+          "audit_evidence_sha256": "7926b3c36dff1a5359d82f4eb138a9e41958b27e6db31f9c975f2e6ac8c5ab5d",
+          "source_code_sha256": {
+            "reproduction/quality_ablation.py": "c98c6fd92507f2d8c2377647626a5d089fc1c805fb3656444c2a23987a77fb67",
+            "reproduction/quality_ablation_train.py": "57daf1a259d2b42f922f301e60ac0758235ab76fb17293266ce0275cd0d7bb43",
+            "reproduction/quality_ablation_queue.py": "fb17dd042daaad226bda25b3248d431f753cb30cbdc31511af81ee58fabb62c1",
+            "reproduction/quality_ablation_stats.py": "f68f3df6f2cb252e95f3f7df9141332cd196f6db0da26ae988a767c6035d3f29",
+            "reproduction/boq_protocol.py": "4de76fec223fa2a534f6a4ea5ab38064c3c2688230dc4c550ea80b4674e1a527",
+            "reproduction/train_dino_gsv_mixed.py": "a5d1f67e7f20438db208b7e411614d6de6ad9abc7389adb6b7d1faeff0da0178",
+            "reproduction/boq_c_ablation_resume.py": "7f81ad494dfd9ee1cd912dcb80352517259eae3bbb2c28ef82f579ab71a0218b",
+            "src/boq.py": "3e4cc2fd44e28aebfdaf9ba2951787660eb10d2b924a4416d178b147370616d2",
+            "src/backbones.py": "e67f9fae052a4e6dd91c194c6f4d30edda8c9b19f675ef9b935a74091e914aa5"
+          },
+          "gradient_clip_val": 0.0,
+          "distillation": false,
+          "extra_camera_degradation": false,
+          "primary_comparison": "fixed final epoch 10, equal optimizer budget",
+          "auxiliary_selection": "SVOX-night-dev R@1; initial model eligible; no test selection",
+          "expected_steps": 9770
+        },
+        "init_sha256": "3a381cd83d6ff8d8d30c69dbb6f2708c7e399d2b55f0f444a91bfbe73386679e",
+        "selection_sha256": "d55f222b9667a1c8d998cbf62647c1b608ab25486f4be526550ab4373127e00e",
+        "snapshot_sha256": "1a0a04983a186dfe21e376f49e47ff12a12057e903fb0fd90426b9ed2b623de2",
+        "smoke": false
+      },
+      "seed": 2024
+    },
+    "final": {
+      "msls-val": {
+        "R@1": 92.7027027027027,
+        "R@5": 95.94594594594594,
+        "R@10": 96.62162162162163
+      },
+      "pitts30k-val": {
+        "R@1": 95.28128286014721,
+        "R@5": 99.27707676130389,
+        "R@10": 99.72397476340694
+      },
+      "svox-night-dev": {
+        "R@1": 94.22776911076443,
+        "R@5": 97.81591263650546,
+        "R@10": 98.4399375975039
+      }
+    }
+  },
+  {
+    "arm": "weather",
+    "label": "仅夜间语义审核",
+    "images": 56917,
+    "status": "completed",
+    "baseline": {
+      "msls-val": {
+        "R@1": 93.24324324324324,
+        "R@5": 96.21621621621622,
+        "R@10": 96.75675675675676
+      },
+      "pitts30k-val": {
+        "R@1": 94.91324921135646,
+        "R@5": 99.17192429022083,
+        "R@10": 99.73711882229233
+      },
+      "svox-night-dev": {
+        "R@1": 95.16380655226209,
+        "R@5": 98.59594383775351,
+        "R@10": 98.75195007800312
+      }
+    },
+    "completion": {
+      "steps": 9770,
+      "epochs": 10,
+      "wall_seconds": 8358.078102586966,
+      "peak_gpu_gib": 16.093945026397705,
+      "final_sha256": "e15c80b7bd950a6305fcde5e047bb2201f4401fb3c2a2ce94b85521c949921f9",
+      "identity": {
+        "config": {
+          "gsv_root": "/home/admin123/github/WORKSPACE/dataset/gsv-cities",
+          "msls_root": "/home/admin123/github/datasets/msls_val",
+          "base_cache": "artifacts/gallery_cache",
+          "input_dir": "runs/boq_b2_gsv_night_final/inputs",
+          "night_release_root": "/home/admin123/github/datasets/GSV_cities_night",
+          "dino_source": "/home/admin123/.cache/torch/hub/facebookresearch_dinov2_main",
+          "recipe": "boq_official_v1",
+          "seed": 2024,
+          "batch_size": 64,
+          "img_per_place": 4,
+          "epochs": 10,
+          "warmup_epochs": 0,
+          "lr": 1e-05,
+          "weight_decay": 0.0001,
+          "milestones": [],
+          "lr_mul": 0.1,
+          "precision": "16-mixed",
+          "train_image_size": 322,
+          "image_size": 322,
+          "proj_channels": 512,
+          "descriptor_dim": 8192,
+          "num_queries": 64,
+          "num_layers": 2,
+          "unfreeze_n_blocks": 2,
+          "root": "runs/boq_dinob_official_real_memory_v2",
+          "base_config": "configs/boq_b2_gsv_night_final.json",
+          "backbone_weights": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+          "pitts30k_root": "/home/admin123/github/datasets/Pittsburgh",
+          "ratios": [
+            "real",
+            "8:1",
+            "4:1"
+          ],
+          "num_workers": 2,
+          "cpu_threads": 4,
+          "log_every": 10,
+          "svox_root": "/home/admin123/github/datasets/svox",
+          "svox_dev_manifest": "/home/admin123/github/WORKSPACE/outputs/qwen_curriculum/state/weather_validation/svox_train_weather.json",
+          "arm": "weather",
+          "output_dir": "/home/admin123/github/AsymVPR/runs/boq_quality_ablation_v1/trials/weather",
+          "checkpoint": "/home/admin123/github/AsymVPR/runs/boq_dinob_official_real_memory_v2/real/best.pt",
+          "selection_path": "/home/admin123/github/AsymVPR/runs/boq_quality_ablation_v1/selections/weather.json",
+          "selection_sha256": "2180a8bcc95c4767b4abc13a0d5e3b504382d13bba6c33d79d70df6fb7cbb421",
+          "ratio": "8:1",
+          "audit_evidence_sha256": "7926b3c36dff1a5359d82f4eb138a9e41958b27e6db31f9c975f2e6ac8c5ab5d",
+          "source_code_sha256": {
+            "reproduction/quality_ablation.py": "c98c6fd92507f2d8c2377647626a5d089fc1c805fb3656444c2a23987a77fb67",
+            "reproduction/quality_ablation_train.py": "57daf1a259d2b42f922f301e60ac0758235ab76fb17293266ce0275cd0d7bb43",
+            "reproduction/quality_ablation_queue.py": "fb17dd042daaad226bda25b3248d431f753cb30cbdc31511af81ee58fabb62c1",
+            "reproduction/quality_ablation_stats.py": "f68f3df6f2cb252e95f3f7df9141332cd196f6db0da26ae988a767c6035d3f29",
+            "reproduction/boq_protocol.py": "4de76fec223fa2a534f6a4ea5ab38064c3c2688230dc4c550ea80b4674e1a527",
+            "reproduction/train_dino_gsv_mixed.py": "a5d1f67e7f20438db208b7e411614d6de6ad9abc7389adb6b7d1faeff0da0178",
+            "reproduction/boq_c_ablation_resume.py": "7f81ad494dfd9ee1cd912dcb80352517259eae3bbb2c28ef82f579ab71a0218b",
+            "src/boq.py": "3e4cc2fd44e28aebfdaf9ba2951787660eb10d2b924a4416d178b147370616d2",
+            "src/backbones.py": "e67f9fae052a4e6dd91c194c6f4d30edda8c9b19f675ef9b935a74091e914aa5"
+          },
+          "gradient_clip_val": 0.0,
+          "distillation": false,
+          "extra_camera_degradation": false,
+          "primary_comparison": "fixed final epoch 10, equal optimizer budget",
+          "auxiliary_selection": "SVOX-night-dev R@1; initial model eligible; no test selection",
+          "expected_steps": 9770
+        },
+        "init_sha256": "3a381cd83d6ff8d8d30c69dbb6f2708c7e399d2b55f0f444a91bfbe73386679e",
+        "selection_sha256": "2180a8bcc95c4767b4abc13a0d5e3b504382d13bba6c33d79d70df6fb7cbb421",
+        "snapshot_sha256": "1a0a04983a186dfe21e376f49e47ff12a12057e903fb0fd90426b9ed2b623de2",
+        "smoke": false
+      },
+      "seed": 2024
+    },
+    "final": {
+      "msls-val": {
+        "R@1": 92.83783783783784,
+        "R@5": 96.08108108108108,
+        "R@10": 96.48648648648648
+      },
+      "pitts30k-val": {
+        "R@1": 95.32071503680336,
+        "R@5": 99.3559411146162,
+        "R@10": 99.76340694006309
+      },
+      "svox-night-dev": {
+        "R@1": 94.85179407176287,
+        "R@5": 97.50390015600624,
+        "R@10": 98.4399375975039
+      }
+    }
+  },
+  {
+    "arm": "base",
+    "label": "几何＋夜间语义",
+    "images": 54727,
+    "status": "completed",
+    "baseline": {
+      "msls-val": {
+        "R@1": 93.24324324324324,
+        "R@5": 96.21621621621622,
+        "R@10": 96.75675675675676
+      },
+      "pitts30k-val": {
+        "R@1": 94.91324921135646,
+        "R@5": 99.17192429022083,
+        "R@10": 99.73711882229233
+      },
+      "svox-night-dev": {
+        "R@1": 95.16380655226209,
+        "R@5": 98.59594383775351,
+        "R@10": 98.75195007800312
+      }
+    },
+    "completion": {
+      "steps": 9770,
+      "epochs": 10,
+      "wall_seconds": 8283.329539472994,
+      "peak_gpu_gib": 16.093945026397705,
+      "final_sha256": "2d0cf1914e238fb6ac2ee75f32d44204c6615151815aa0467e5542863e60826b",
+      "identity": {
+        "config": {
+          "gsv_root": "/home/admin123/github/WORKSPACE/dataset/gsv-cities",
+          "msls_root": "/home/admin123/github/datasets/msls_val",
+          "base_cache": "artifacts/gallery_cache",
+          "input_dir": "runs/boq_b2_gsv_night_final/inputs",
+          "night_release_root": "/home/admin123/github/datasets/GSV_cities_night",
+          "dino_source": "/home/admin123/.cache/torch/hub/facebookresearch_dinov2_main",
+          "recipe": "boq_official_v1",
+          "seed": 2024,
+          "batch_size": 64,
+          "img_per_place": 4,
+          "epochs": 10,
+          "warmup_epochs": 0,
+          "lr": 1e-05,
+          "weight_decay": 0.0001,
+          "milestones": [],
+          "lr_mul": 0.1,
+          "precision": "16-mixed",
+          "train_image_size": 322,
+          "image_size": 322,
+          "proj_channels": 512,
+          "descriptor_dim": 8192,
+          "num_queries": 64,
+          "num_layers": 2,
+          "unfreeze_n_blocks": 2,
+          "root": "runs/boq_dinob_official_real_memory_v2",
+          "base_config": "configs/boq_b2_gsv_night_final.json",
+          "backbone_weights": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+          "pitts30k_root": "/home/admin123/github/datasets/Pittsburgh",
+          "ratios": [
+            "real",
+            "8:1",
+            "4:1"
+          ],
+          "num_workers": 2,
+          "cpu_threads": 4,
+          "log_every": 10,
+          "svox_root": "/home/admin123/github/datasets/svox",
+          "svox_dev_manifest": "/home/admin123/github/WORKSPACE/outputs/qwen_curriculum/state/weather_validation/svox_train_weather.json",
+          "arm": "base",
+          "output_dir": "/home/admin123/github/AsymVPR/runs/boq_quality_ablation_v1/trials/base",
+          "checkpoint": "/home/admin123/github/AsymVPR/runs/boq_dinob_official_real_memory_v2/real/best.pt",
+          "selection_path": "/home/admin123/github/AsymVPR/runs/boq_quality_ablation_v1/selections/base.json",
+          "selection_sha256": "f68c7a7740d3173b045db7766a86a3ee4ef859b06fe5d6a3e46493f16d1e2b2b",
+          "ratio": "8:1",
+          "audit_evidence_sha256": "7926b3c36dff1a5359d82f4eb138a9e41958b27e6db31f9c975f2e6ac8c5ab5d",
+          "source_code_sha256": {
+            "reproduction/quality_ablation.py": "c98c6fd92507f2d8c2377647626a5d089fc1c805fb3656444c2a23987a77fb67",
+            "reproduction/quality_ablation_train.py": "57daf1a259d2b42f922f301e60ac0758235ab76fb17293266ce0275cd0d7bb43",
+            "reproduction/quality_ablation_queue.py": "fb17dd042daaad226bda25b3248d431f753cb30cbdc31511af81ee58fabb62c1",
+            "reproduction/quality_ablation_stats.py": "f68f3df6f2cb252e95f3f7df9141332cd196f6db0da26ae988a767c6035d3f29",
+            "reproduction/boq_protocol.py": "4de76fec223fa2a534f6a4ea5ab38064c3c2688230dc4c550ea80b4674e1a527",
+            "reproduction/train_dino_gsv_mixed.py": "a5d1f67e7f20438db208b7e411614d6de6ad9abc7389adb6b7d1faeff0da0178",
+            "reproduction/boq_c_ablation_resume.py": "7f81ad494dfd9ee1cd912dcb80352517259eae3bbb2c28ef82f579ab71a0218b",
+            "src/boq.py": "3e4cc2fd44e28aebfdaf9ba2951787660eb10d2b924a4416d178b147370616d2",
+            "src/backbones.py": "e67f9fae052a4e6dd91c194c6f4d30edda8c9b19f675ef9b935a74091e914aa5"
+          },
+          "gradient_clip_val": 0.0,
+          "distillation": false,
+          "extra_camera_degradation": false,
+          "primary_comparison": "fixed final epoch 10, equal optimizer budget",
+          "auxiliary_selection": "SVOX-night-dev R@1; initial model eligible; no test selection",
+          "expected_steps": 9770
+        },
+        "init_sha256": "3a381cd83d6ff8d8d30c69dbb6f2708c7e399d2b55f0f444a91bfbe73386679e",
+        "selection_sha256": "f68c7a7740d3173b045db7766a86a3ee4ef859b06fe5d6a3e46493f16d1e2b2b",
+        "snapshot_sha256": "1a0a04983a186dfe21e376f49e47ff12a12057e903fb0fd90426b9ed2b623de2",
+        "smoke": false
+      },
+      "seed": 2024
+    },
+    "final": {
+      "msls-val": {
+        "R@1": 92.83783783783784,
+        "R@5": 96.21621621621622,
+        "R@10": 96.35135135135135
+      },
+      "pitts30k-val": {
+        "R@1": 95.33385909568875,
+        "R@5": 99.27707676130389,
+        "R@10": 99.76340694006309
+      },
+      "svox-night-dev": {
+        "R@1": 95.16380655226209,
+        "R@5": 97.34789391575663,
+        "R@10": 98.12792511700468
+      }
+    }
+  },
+  {
+    "arm": "drop_reject",
+    "label": "再加DINO，仅去Reject",
+    "images": 53702,
+    "status": "completed",
+    "baseline": {
+      "msls-val": {
+        "R@1": 93.24324324324324,
+        "R@5": 96.21621621621622,
+        "R@10": 96.75675675675676
+      },
+      "pitts30k-val": {
+        "R@1": 94.91324921135646,
+        "R@5": 99.17192429022083,
+        "R@10": 99.73711882229233
+      },
+      "svox-night-dev": {
+        "R@1": 95.16380655226209,
+        "R@5": 98.59594383775351,
+        "R@10": 98.75195007800312
+      }
+    },
+    "completion": {
+      "steps": 9770,
+      "epochs": 10,
+      "wall_seconds": 8262.987433307979,
+      "peak_gpu_gib": 16.093945026397705,
+      "final_sha256": "46a73d635c74354ad59755ecf1eb637e71e76c487dae239ca917dc2db01be178",
+      "identity": {
+        "config": {
+          "gsv_root": "/home/admin123/github/WORKSPACE/dataset/gsv-cities",
+          "msls_root": "/home/admin123/github/datasets/msls_val",
+          "base_cache": "artifacts/gallery_cache",
+          "input_dir": "runs/boq_b2_gsv_night_final/inputs",
+          "night_release_root": "/home/admin123/github/datasets/GSV_cities_night",
+          "dino_source": "/home/admin123/.cache/torch/hub/facebookresearch_dinov2_main",
+          "recipe": "boq_official_v1",
+          "seed": 2024,
+          "batch_size": 64,
+          "img_per_place": 4,
+          "epochs": 10,
+          "warmup_epochs": 0,
+          "lr": 1e-05,
+          "weight_decay": 0.0001,
+          "milestones": [],
+          "lr_mul": 0.1,
+          "precision": "16-mixed",
+          "train_image_size": 322,
+          "image_size": 322,
+          "proj_channels": 512,
+          "descriptor_dim": 8192,
+          "num_queries": 64,
+          "num_layers": 2,
+          "unfreeze_n_blocks": 2,
+          "root": "runs/boq_dinob_official_real_memory_v2",
+          "base_config": "configs/boq_b2_gsv_night_final.json",
+          "backbone_weights": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+          "pitts30k_root": "/home/admin123/github/datasets/Pittsburgh",
+          "ratios": [
+            "real",
+            "8:1",
+            "4:1"
+          ],
+          "num_workers": 2,
+          "cpu_threads": 4,
+          "log_every": 10,
+          "svox_root": "/home/admin123/github/datasets/svox",
+          "svox_dev_manifest": "/home/admin123/github/WORKSPACE/outputs/qwen_curriculum/state/weather_validation/svox_train_weather.json",
+          "arm": "drop_reject",
+          "output_dir": "/home/admin123/github/AsymVPR/runs/boq_quality_ablation_v1/trials/drop_reject",
+          "checkpoint": "/home/admin123/github/AsymVPR/runs/boq_dinob_official_real_memory_v2/real/best.pt",
+          "selection_path": "/home/admin123/github/AsymVPR/runs/boq_quality_ablation_v1/selections/drop_reject.json",
+          "selection_sha256": "7687df895f2ef3c59abc447a66646c503147a001dbeb050b566a76c22ba5efcc",
+          "ratio": "8:1",
+          "audit_evidence_sha256": "7926b3c36dff1a5359d82f4eb138a9e41958b27e6db31f9c975f2e6ac8c5ab5d",
+          "source_code_sha256": {
+            "reproduction/quality_ablation.py": "c98c6fd92507f2d8c2377647626a5d089fc1c805fb3656444c2a23987a77fb67",
+            "reproduction/quality_ablation_train.py": "57daf1a259d2b42f922f301e60ac0758235ab76fb17293266ce0275cd0d7bb43",
+            "reproduction/quality_ablation_queue.py": "fb17dd042daaad226bda25b3248d431f753cb30cbdc31511af81ee58fabb62c1",
+            "reproduction/quality_ablation_stats.py": "f68f3df6f2cb252e95f3f7df9141332cd196f6db0da26ae988a767c6035d3f29",
+            "reproduction/boq_protocol.py": "4de76fec223fa2a534f6a4ea5ab38064c3c2688230dc4c550ea80b4674e1a527",
+            "reproduction/train_dino_gsv_mixed.py": "a5d1f67e7f20438db208b7e411614d6de6ad9abc7389adb6b7d1faeff0da0178",
+            "reproduction/boq_c_ablation_resume.py": "7f81ad494dfd9ee1cd912dcb80352517259eae3bbb2c28ef82f579ab71a0218b",
+            "src/boq.py": "3e4cc2fd44e28aebfdaf9ba2951787660eb10d2b924a4416d178b147370616d2",
+            "src/backbones.py": "e67f9fae052a4e6dd91c194c6f4d30edda8c9b19f675ef9b935a74091e914aa5"
+          },
+          "gradient_clip_val": 0.0,
+          "distillation": false,
+          "extra_camera_degradation": false,
+          "primary_comparison": "fixed final epoch 10, equal optimizer budget",
+          "auxiliary_selection": "SVOX-night-dev R@1; initial model eligible; no test selection",
+          "expected_steps": 9770
+        },
+        "init_sha256": "3a381cd83d6ff8d8d30c69dbb6f2708c7e399d2b55f0f444a91bfbe73386679e",
+        "selection_sha256": "7687df895f2ef3c59abc447a66646c503147a001dbeb050b566a76c22ba5efcc",
+        "snapshot_sha256": "1a0a04983a186dfe21e376f49e47ff12a12057e903fb0fd90426b9ed2b623de2",
+        "smoke": false
+      },
+      "seed": 2024
+    },
+    "final": {
+      "msls-val": {
+        "R@1": 92.7027027027027,
+        "R@5": 96.21621621621622,
+        "R@10": 96.48648648648648
+      },
+      "pitts30k-val": {
+        "R@1": 95.33385909568875,
+        "R@5": 99.27707676130389,
+        "R@10": 99.7502628811777
+      },
+      "svox-night-dev": {
+        "R@1": 94.85179407176287,
+        "R@5": 97.34789391575663,
+        "R@10": 98.28393135725429
+      }
+    }
+  },
+  {
+    "arm": "pass_only",
+    "label": "再加DINO，去Reject与Unknown",
+    "images": 36399,
+    "status": "completed",
+    "baseline": {
+      "msls-val": {
+        "R@1": 93.24324324324324,
+        "R@5": 96.21621621621622,
+        "R@10": 96.75675675675676
+      },
+      "pitts30k-val": {
+        "R@1": 94.91324921135646,
+        "R@5": 99.17192429022083,
+        "R@10": 99.73711882229233
+      },
+      "svox-night-dev": {
+        "R@1": 95.16380655226209,
+        "R@5": 98.59594383775351,
+        "R@10": 98.75195007800312
+      }
+    },
+    "completion": {
+      "steps": 9770,
+      "epochs": 10,
+      "wall_seconds": 8969.435999155976,
+      "peak_gpu_gib": 16.093945026397705,
+      "final_sha256": "574f04614aff35e21b6d1eefe2f22272581ab4b5ac6dd06c6ca60dfd077504e8",
+      "identity": {
+        "config": {
+          "gsv_root": "/home/admin123/github/WORKSPACE/dataset/gsv-cities",
+          "msls_root": "/home/admin123/github/datasets/msls_val",
+          "base_cache": "artifacts/gallery_cache",
+          "input_dir": "runs/boq_b2_gsv_night_final/inputs",
+          "night_release_root": "/home/admin123/github/datasets/GSV_cities_night",
+          "dino_source": "/home/admin123/.cache/torch/hub/facebookresearch_dinov2_main",
+          "recipe": "boq_official_v1",
+          "seed": 2024,
+          "batch_size": 64,
+          "img_per_place": 4,
+          "epochs": 10,
+          "warmup_epochs": 0,
+          "lr": 1e-05,
+          "weight_decay": 0.0001,
+          "milestones": [],
+          "lr_mul": 0.1,
+          "precision": "16-mixed",
+          "train_image_size": 322,
+          "image_size": 322,
+          "proj_channels": 512,
+          "descriptor_dim": 8192,
+          "num_queries": 64,
+          "num_layers": 2,
+          "unfreeze_n_blocks": 2,
+          "root": "runs/boq_dinob_official_real_memory_v2",
+          "base_config": "configs/boq_b2_gsv_night_final.json",
+          "backbone_weights": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+          "pitts30k_root": "/home/admin123/github/datasets/Pittsburgh",
+          "ratios": [
+            "real",
+            "8:1",
+            "4:1"
+          ],
+          "num_workers": 2,
+          "cpu_threads": 4,
+          "log_every": 10,
+          "svox_root": "/home/admin123/github/datasets/svox",
+          "svox_dev_manifest": "/home/admin123/github/WORKSPACE/outputs/qwen_curriculum/state/weather_validation/svox_train_weather.json",
+          "arm": "pass_only",
+          "output_dir": "/home/admin123/github/AsymVPR/runs/boq_quality_ablation_v1/trials/pass_only",
+          "checkpoint": "/home/admin123/github/AsymVPR/runs/boq_dinob_official_real_memory_v2/real/best.pt",
+          "selection_path": "/home/admin123/github/AsymVPR/runs/boq_quality_ablation_v1/selections/pass_only.json",
+          "selection_sha256": "b2fc9ad3d24471a1505b1f833c6bcb89540ae74ea1d6d02185e2f54d69a3483a",
+          "ratio": "8:1",
+          "audit_evidence_sha256": "7926b3c36dff1a5359d82f4eb138a9e41958b27e6db31f9c975f2e6ac8c5ab5d",
+          "source_code_sha256": {
+            "reproduction/quality_ablation.py": "c98c6fd92507f2d8c2377647626a5d089fc1c805fb3656444c2a23987a77fb67",
+            "reproduction/quality_ablation_train.py": "57daf1a259d2b42f922f301e60ac0758235ab76fb17293266ce0275cd0d7bb43",
+            "reproduction/quality_ablation_queue.py": "fb17dd042daaad226bda25b3248d431f753cb30cbdc31511af81ee58fabb62c1",
+            "reproduction/quality_ablation_stats.py": "f68f3df6f2cb252e95f3f7df9141332cd196f6db0da26ae988a767c6035d3f29",
+            "reproduction/boq_protocol.py": "4de76fec223fa2a534f6a4ea5ab38064c3c2688230dc4c550ea80b4674e1a527",
+            "reproduction/train_dino_gsv_mixed.py": "a5d1f67e7f20438db208b7e411614d6de6ad9abc7389adb6b7d1faeff0da0178",
+            "reproduction/boq_c_ablation_resume.py": "7f81ad494dfd9ee1cd912dcb80352517259eae3bbb2c28ef82f579ab71a0218b",
+            "src/boq.py": "3e4cc2fd44e28aebfdaf9ba2951787660eb10d2b924a4416d178b147370616d2",
+            "src/backbones.py": "e67f9fae052a4e6dd91c194c6f4d30edda8c9b19f675ef9b935a74091e914aa5"
+          },
+          "gradient_clip_val": 0.0,
+          "distillation": false,
+          "extra_camera_degradation": false,
+          "primary_comparison": "fixed final epoch 10, equal optimizer budget",
+          "auxiliary_selection": "SVOX-night-dev R@1; initial model eligible; no test selection",
+          "expected_steps": 9770
+        },
+        "init_sha256": "3a381cd83d6ff8d8d30c69dbb6f2708c7e399d2b55f0f444a91bfbe73386679e",
+        "selection_sha256": "b2fc9ad3d24471a1505b1f833c6bcb89540ae74ea1d6d02185e2f54d69a3483a",
+        "snapshot_sha256": "1a0a04983a186dfe21e376f49e47ff12a12057e903fb0fd90426b9ed2b623de2",
+        "smoke": false
+      },
+      "seed": 2024
+    },
+    "final": {
+      "msls-val": {
+        "R@1": 92.56756756756756,
+        "R@5": 95.94594594594594,
+        "R@10": 96.35135135135135
+      },
+      "pitts30k-val": {
+        "R@1": 95.28128286014721,
+        "R@5": 99.17192429022083,
+        "R@10": 99.73711882229233
+      },
+      "svox-night-dev": {
+        "R@1": 95.47581903276131,
+        "R@5": 97.50390015600624,
+        "R@10": 98.4399375975039
+      }
+    }
+  },
+  {
+    "arm": "random_pass_size",
+    "label": "随机保留同等数量",
+    "images": 36399,
+    "status": "completed",
+    "baseline": {
+      "msls-val": {
+        "R@1": 93.24324324324324,
+        "R@5": 96.21621621621622,
+        "R@10": 96.75675675675676
+      },
+      "pitts30k-val": {
+        "R@1": 94.91324921135646,
+        "R@5": 99.17192429022083,
+        "R@10": 99.73711882229233
+      },
+      "svox-night-dev": {
+        "R@1": 95.16380655226209,
+        "R@5": 98.59594383775351,
+        "R@10": 98.75195007800312
+      }
+    },
+    "completion": {
+      "steps": 9770,
+      "epochs": 10,
+      "wall_seconds": 8604.001123453025,
+      "peak_gpu_gib": 16.093945026397705,
+      "final_sha256": "c8afcd0e03620c03ce6c243e2172f956507c404ebc409de39e401a2c4504401f",
+      "identity": {
+        "config": {
+          "gsv_root": "/home/admin123/github/WORKSPACE/dataset/gsv-cities",
+          "msls_root": "/home/admin123/github/datasets/msls_val",
+          "base_cache": "artifacts/gallery_cache",
+          "input_dir": "runs/boq_b2_gsv_night_final/inputs",
+          "night_release_root": "/home/admin123/github/datasets/GSV_cities_night",
+          "dino_source": "/home/admin123/.cache/torch/hub/facebookresearch_dinov2_main",
+          "recipe": "boq_official_v1",
+          "seed": 2024,
+          "batch_size": 64,
+          "img_per_place": 4,
+          "epochs": 10,
+          "warmup_epochs": 0,
+          "lr": 1e-05,
+          "weight_decay": 0.0001,
+          "milestones": [],
+          "lr_mul": 0.1,
+          "precision": "16-mixed",
+          "train_image_size": 322,
+          "image_size": 322,
+          "proj_channels": 512,
+          "descriptor_dim": 8192,
+          "num_queries": 64,
+          "num_layers": 2,
+          "unfreeze_n_blocks": 2,
+          "root": "runs/boq_dinob_official_real_memory_v2",
+          "base_config": "configs/boq_b2_gsv_night_final.json",
+          "backbone_weights": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+          "pitts30k_root": "/home/admin123/github/datasets/Pittsburgh",
+          "ratios": [
+            "real",
+            "8:1",
+            "4:1"
+          ],
+          "num_workers": 2,
+          "cpu_threads": 4,
+          "log_every": 10,
+          "svox_root": "/home/admin123/github/datasets/svox",
+          "svox_dev_manifest": "/home/admin123/github/WORKSPACE/outputs/qwen_curriculum/state/weather_validation/svox_train_weather.json",
+          "arm": "random_pass_size",
+          "output_dir": "/home/admin123/github/AsymVPR/runs/boq_quality_ablation_v1/trials/random_pass_size",
+          "checkpoint": "/home/admin123/github/AsymVPR/runs/boq_dinob_official_real_memory_v2/real/best.pt",
+          "selection_path": "/home/admin123/github/AsymVPR/runs/boq_quality_ablation_v1/selections/random_pass_size.json",
+          "selection_sha256": "719b8804f60b8d8f6e8c09c8cb7a5621f1330de7866d62f200d245cd699cfa8b",
+          "ratio": "8:1",
+          "audit_evidence_sha256": "7926b3c36dff1a5359d82f4eb138a9e41958b27e6db31f9c975f2e6ac8c5ab5d",
+          "source_code_sha256": {
+            "reproduction/quality_ablation.py": "c98c6fd92507f2d8c2377647626a5d089fc1c805fb3656444c2a23987a77fb67",
+            "reproduction/quality_ablation_train.py": "57daf1a259d2b42f922f301e60ac0758235ab76fb17293266ce0275cd0d7bb43",
+            "reproduction/quality_ablation_queue.py": "fb17dd042daaad226bda25b3248d431f753cb30cbdc31511af81ee58fabb62c1",
+            "reproduction/quality_ablation_stats.py": "f68f3df6f2cb252e95f3f7df9141332cd196f6db0da26ae988a767c6035d3f29",
+            "reproduction/boq_protocol.py": "4de76fec223fa2a534f6a4ea5ab38064c3c2688230dc4c550ea80b4674e1a527",
+            "reproduction/train_dino_gsv_mixed.py": "a5d1f67e7f20438db208b7e411614d6de6ad9abc7389adb6b7d1faeff0da0178",
+            "reproduction/boq_c_ablation_resume.py": "7f81ad494dfd9ee1cd912dcb80352517259eae3bbb2c28ef82f579ab71a0218b",
+            "src/boq.py": "3e4cc2fd44e28aebfdaf9ba2951787660eb10d2b924a4416d178b147370616d2",
+            "src/backbones.py": "e67f9fae052a4e6dd91c194c6f4d30edda8c9b19f675ef9b935a74091e914aa5"
+          },
+          "gradient_clip_val": 0.0,
+          "distillation": false,
+          "extra_camera_degradation": false,
+          "primary_comparison": "fixed final epoch 10, equal optimizer budget",
+          "auxiliary_selection": "SVOX-night-dev R@1; initial model eligible; no test selection",
+          "expected_steps": 9770
+        },
+        "init_sha256": "3a381cd83d6ff8d8d30c69dbb6f2708c7e399d2b55f0f444a91bfbe73386679e",
+        "selection_sha256": "719b8804f60b8d8f6e8c09c8cb7a5621f1330de7866d62f200d245cd699cfa8b",
+        "snapshot_sha256": "1a0a04983a186dfe21e376f49e47ff12a12057e903fb0fd90426b9ed2b623de2",
+        "smoke": false
+      },
+      "seed": 2024
+    },
+    "final": {
+      "msls-val": {
+        "R@1": 92.56756756756756,
+        "R@5": 96.08108108108108,
+        "R@10": 96.75675675675676
+      },
+      "pitts30k-val": {
+        "R@1": 95.14984227129337,
+        "R@5": 99.15878023133544,
+        "R@10": 99.72397476340694
+      },
+      "svox-night-dev": {
+        "R@1": 94.69578783151326,
+        "R@5": 97.65990639625585,
+        "R@10": 98.28393135725429
+      }
+    }
+  }
+]

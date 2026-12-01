@@ -1,5 +1,6 @@
 """Usage: python -m reproduction.run --config configs/boq_b2.json"""
 import argparse
+import fcntl
 import gc
 import hashlib
 import json
@@ -204,7 +205,7 @@ def prepare(c, logger, meta):
     val_rows = extraction_rows(cache / 'msls_features.npy', (len(val_paths), c['descriptor_dim']))
     if train_rows != len(train_paths) or val_rows != len(val_paths):
         teacher = GalleryBoQ(c).cuda().eval()
-        print('Frozen gallery loaded strictly: DINOv2-B + BoQ, 12288-D, FP32', flush=True)
+        print(f'Frozen gallery loaded strictly: DINOv2-B + BoQ, {c["descriptor_dim"]}-D, FP32', flush=True)
         extract(teacher, Images(c['gsv_root'], train_paths, c['image_size']),
                 cache / 'train_features.npy', c, logger, 'gallery_gsv')
         extract(teacher, Images(c['msls_root'], val_paths, c['image_size']),
@@ -397,6 +398,13 @@ def main():
     parser.add_argument('--stage', choices=['all', 'prepare', 'train', 'manifest'], default='all')
     args = parser.parse_args()
     c = json.loads(Path(args.config).read_text())
+    out = Path(c['output_dir'])
+    out.mkdir(parents=True, exist_ok=True)
+    lock = (out / '.train.lock').open('a')
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        raise RuntimeError('This daytime distillation output already has an active process') from None
     guard_output(c)
     if args.stage in ('all', 'train') and training_complete(c):
         print('Training already completed; use reproduction.evaluate to evaluate the saved checkpoint.', flush=True)

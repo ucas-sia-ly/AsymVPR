@@ -22,6 +22,7 @@ from torch.utils.data import DataLoader, Dataset
 from torch.utils.data._utils.collate import default_collate
 
 from reproduction.benchmarks import Benchmark, build_benchmark, checked_positives
+from reproduction.asym_model import load_teacher_weights
 from reproduction.boq_protocol import (OFFICIAL, UPSTREAM_COMMIT, BoQTrainingModule,
                                       MixedBoQ, ValidationImages, check_recipe, input_transform)
 from reproduction.evaluate import atomic_json, sha256
@@ -31,7 +32,7 @@ from reproduction.path_resolver import resolve_paths
 from reproduction.run import atomic_torch_save, configure_cuda
 
 
-DEFAULT_CONFIG = 'configs/boq_dinob_official_ratios.json'
+DEFAULT_CONFIG = 'configs/teacher.json'
 RATIOS = ('real', '8:1', '4:1')
 
 
@@ -54,7 +55,7 @@ def load_config(path):
     settings = json.loads(Path(path).read_text())
     if settings.get('recipe') != OFFICIAL['recipe']:
         raise ValueError(f'Historical nonofficial configuration; use {DEFAULT_CONFIG}')
-    base = json.loads(Path(settings['base_config']).read_text())
+    base = json.loads(Path(settings['base_config']).read_text()) if settings.get('base_config') else settings
     keys = ('gsv_root', 'msls_root', 'base_cache', 'input_dir', 'night_release_root', 'dino_source')
     config = {**{k: base[k] for k in keys}, **OFFICIAL, **settings}
     check_recipe(config)
@@ -238,7 +239,10 @@ def run(config, data, identity, out, logger):
     # Same seeding, 16-mixed Lightning trainer, optimizer and checkpoint criterion as upstream.
     L.seed_everything(config['seed'], workers=True)
     benchmarks = validation_sets(config)
-    module = BoQTrainingModule(MixedBoQ(config), config, identity, benchmarks, logger)
+    model = MixedBoQ(config)
+    if config.get('init_checkpoint'):
+        model.load_state_dict(load_teacher_weights(config['init_checkpoint']), strict=True)
+    module = BoQTrainingModule(model, config, identity, benchmarks, logger)
     checkpointing = ModelCheckpoint(dirpath=out/'checkpoints', monitor='msls-val/R@1',
         filename='epoch[{epoch:02d}]_R@1[{msls-val/R@1:.4f}]_R@5[{msls-val/R@5:.4f}]',
         auto_insert_metric_name=False, save_weights_only=False, save_top_k=3,
@@ -298,7 +302,10 @@ def main():
             real_manifest_sha256={name: sha256(cache/name) for name in
                                  ('manifest.json', 'paths.npy', 'labels.npy', 'offsets.npy', 'place_keys.json')},
             source_sha256={name: sha256(name) for name in (__file__,
-                'reproduction/boq_protocol.py', 'src/backbones.py', 'src/boq.py')})
+                'reproduction/boq_protocol.py', 'reproduction/asym_model.py',
+                'src/backbones.py', 'src/boq.py')})
+        if config.get('init_checkpoint'):
+            identity['init_checkpoint_sha256'] = sha256(config['init_checkpoint'])
         receipt = out/'experiment.json'
         if receipt.exists() and json.loads(receipt.read_text()) != identity:
             raise RuntimeError('Training lineage changed; use a new output directory')

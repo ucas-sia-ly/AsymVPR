@@ -1,0 +1,46 @@
+{
+  "status": "completed",
+  "date": "2026-12-01",
+  "logical_deleted_bytes": 199437332688,
+  "observed_freed_bytes": 199001849856,
+  "logical_deleted_gib": 185.7404901534319,
+  "observed_freed_gib": 185.3349151611328,
+  "verification": {
+    "shared_files_sha256": true,
+    "protected_snapshot_and_representative_model_paths": [
+      "runs/boq_b2_gsv_night_final/inputs/records.jsonl",
+      "runs/boq_b2_night_v1/train/best.pt",
+      "runs/boq_b2_mixed_camera_v1/train/best.pt",
+      "runs/boq_checkpoint_ratios_v1/trials/r9/checkpoints/last.ckpt",
+      "runs/boq_checkpoint_night_only_v1/train/best_night_mean.pt",
+      "runs/boq_dinob_official_real_memory_v2/real/best.pt",
+      "runs/boq_no_degradation_control_v1/no_degradation/control/best.pt",
+      "runs/gsv_night_comparison/A/train/best.pt",
+      "runs/gsv_night_comparison/B/train/best.pt",
+      "runs/gsv_night_comparison/C/train/best.pt",
+      "runs/boq_official_quality_ablation_v1/trials/real/final.pt",
+      "runs/boq_official_quality_nightmean_v2/trials/all/final.pt"
+    ],
+    "old_trainroom_indexes_modified": true,
+    "model_inference_or_training_run": false
+  },
+  "manifests": [
+    "manifest.json",
+    "archive_pruning.json",
+    "baseline_optimizer_pruning.json",
+    "compatibility_links.json",
+    "legacy_teacher_recipe.json"
+  ],
+  "archives": [
+    "已放弃/camera_augmentation/REPORT.md",
+    "已放弃/camera_augmentation/results.json",
+    "已放弃/camera_augmentation/evidence.json",
+    "已放弃/legacy_teacher_recipe/REPORT.md"
+  ],
+  "trainroom_cleanup": {
+    "moved_to_trash": 48,
+    "permanently_removed": 0,
+    "unrelated_runs_preserved": true,
+    "receipt": "trainroom_cleanup.json"
+  }
+}
