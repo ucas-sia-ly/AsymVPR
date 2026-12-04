@@ -370,7 +370,7 @@ def _report(config, completed, state, baseline, comparison, tokyo, identity, mix
     after = _metrics(state['metrics']['svox_dev'])
     selection = completed['best']
     _validate_mixed_domain(config)
-    policy = f"选模依据为 SVOX 真实夜间开发集 R@1，MSLS R@1 相对初始下降不超过 {config['max_msls_drop_pp']:g} 个百分点。"
+    policy = "最优权重按 SVOX 真实夜间开发集 R@1 选择。"
     budget = ''
     lines = ['# AsymVPR 夜间继续训练报告', '',
         f"选中 epoch {state['epoch']}；adapted={selection['adapted']}。{policy}{budget}", '',
@@ -509,7 +509,12 @@ def finalize(config):
                 '--checkpoint', str(best_path), '--dataset', 'all', '--cache-dir', str(cache),
                 '--output-dir', str(output), '--roots-json', str(roots_path), '--nordland-protocol',
                 initial['datasets']['nordland']['protocol']['protocol_variant'],
-                '--batch-size', '128', '--workers', '4']
+                ]
+            if config.get('gsv_camera') in ('seven', 'conditional'):
+                command.extend(['--batch-size', '32', '--workers', '1', '--reference-chunk', '1024',
+                                '--bounded-host-search'])
+            else:
+                command.extend(['--batch-size', '128', '--workers', '4'])
             environment = os.environ.copy()
             environment['TRAIN_TERMINAL_RUN_DIR'] = str(output / 'logs')
             print('Fixed final evaluation:', command, flush=True)

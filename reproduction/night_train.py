@@ -22,6 +22,7 @@ from reproduction.evaluate import (TRANSFORM, atomic_json, cache_complete,
     extract_features, feature_identity, load_inference_checkpoint, sha256,
     validate_inference_checkpoint)
 from reproduction.monitoring import TrainingLogger
+from reproduction.feature_io import training_features
 from reproduction.night_data import build_snapshot, load_records
 from reproduction.night_objective import night_objective
 from reproduction.run import atomic_torch_save, configure_cuda
@@ -50,6 +51,8 @@ def source_identity(config=None):
         'asym_model.py', 'data.py', 'evaluate.py', 'benchmarks.py', 'path_resolver.py',
         'run.py', 'monitoring.py')]
     files += ['src/boq.py', 'src/backbones.py']
+    if config and config.get('bounded_training_features'):
+        files += ['reproduction/feature_io.py']
     if config and config.get('camera_profile'):
         files += ['reproduction/' + name for name in ('mixed_camera.py', 'night_camera.py',
             'camera_augmentation.py', 'night_finalize.py', 'mixed_reference.py', 'mixed_camera_launch.sh')]
@@ -57,6 +60,8 @@ def source_identity(config=None):
     if config and config.get('gsv_camera'):
         files += ['reproduction/gsv_night_camera.py', 'reproduction/camera_augmentation.py',
                   'configs/night_camera_exploratory_v1.json']
+    if config and config.get('gsv_camera') == 'conditional':
+        files.append('reproduction/conditional_camera.py')
     return {name: sha256(name) for name in files}
 
 
@@ -67,7 +72,7 @@ def finalize_completed(config):
         torch.cuda.empty_cache()
     from reproduction.night_finalize import finalize
     result = finalize(config)
-    if config.get('camera_profile') and config.get('query_domain') == 'mixed':
+    if config.get('mixed_reference_summary') and config.get('camera_profile') and config.get('query_domain') == 'mixed':
         from reproduction.mixed_camera import report_completed
         report_completed(config, result)
     return result
@@ -78,8 +83,16 @@ def validate_base(config, state):
     cache = Path(config['base_cache'])
     identity = json.loads((cache / 'provenance.json').read_text())
     manifest = json.loads((cache / 'manifest.json').read_text())
-    validate_inference_checkpoint(state, config, sha256(config['teacher_weights']))
+    teacher_sha = sha256(config['teacher_weights'])
+    if identity['teacher_sha256'] != teacher_sha:
+        raise ValueError('Feature bank must match the active teacher')
+    if 'init_teacher_sha256' in config and sha256(config['init_checkpoint']) != config['init_checkpoint_sha256']:
+        raise ValueError('Unexpected transfer initialization checkpoint')
+    source_sha = config.get('init_teacher_sha256', teacher_sha)
+    validate_inference_checkpoint(state, config, source_sha)
     for key in ('manifest', 'teacher_sha256', 'image_size', 'descriptor_dim', 'transform', 'precision'):
+        if key == 'teacher_sha256':
+            continue  # Source and active teachers were independently checked above.
         if identity.get(key) != state['provenance'].get(key):
             raise RuntimeError(f'Base cache differs from initialization checkpoint: {key}')
     if identity['manifest'] != manifest['signature']:
@@ -126,7 +139,11 @@ class PairedReplay(Dataset):
         self.gsv_camera = None
         if config.get('gsv_camera'):
             from reproduction.gsv_night_camera import GSVCamera
-            self.gsv_camera = GSVCamera(config, epoch, self.transform)
+            if config['gsv_camera'] == 'conditional':
+                from reproduction.conditional_camera import ConditionalCamera
+                self.gsv_camera = ConditionalCamera(config, epoch, self.transform)
+            else:
+                self.gsv_camera = GSVCamera(config, epoch, self.transform)
         if config.get('camera_profile'):
             from reproduction.night_camera import NightCamera
             self.camera = NightCamera(config, epoch)
@@ -223,11 +240,10 @@ def restore_state(state, model, optimizer, scheduler, config, lineage, steps_per
     return epoch, batch, step, state['best'], state['baseline']
 
 
-def eligible_selection(metrics, baseline, max_msls_drop_pp):
+def selection_metrics(metrics, baseline):
     day = metrics['msls']['metrics_percent']['R@1']
-    floor = baseline['msls']['metrics_percent']['R@1'] - max_msls_drop_pp
     score = metrics['svox_dev']['metrics_percent']['R@1']
-    return bool(day >= floor), float(score), float(day - baseline['msls']['metrics_percent']['R@1'])
+    return float(score), float(day - baseline['msls']['metrics_percent']['R@1'])
 
 
 def train(config, all_records, lineage, logger, max_steps=None):
@@ -236,8 +252,8 @@ def train(config, all_records, lineage, logger, max_steps=None):
     steps_per_epoch = math.ceil(len(records) / config['night_batch_size'])
     cache = Path(config['base_cache'])
     # Keep descriptors on disk; only fixed place statistics reside on the GPU.
-    day_teacher = np.load(cache / 'train_features.npy', mmap_mode='r')
-    night_teacher = np.load(config['night_teacher_cache'], mmap_mode='r')
+    day_teacher = training_features(cache / 'train_features.npy', config)
+    night_teacher = training_features(config['night_teacher_cache'], config)
     labels = np.load(cache / 'labels.npy', mmap_mode='r')
     centroids = torch.from_numpy(np.load(cache / 'centroids.npy', mmap_mode='c')).cuda()
     variances = torch.from_numpy(np.load(cache / 'variances.npy', mmap_mode='c')).cuda()
@@ -268,7 +284,7 @@ def train(config, all_records, lineage, logger, max_steps=None):
         atomic_json(out / 'baseline.json', baseline)
         score = float(baseline['svox_dev']['metrics_percent']['R@1'])
         best = dict(score=score, epoch=0, step=0, adapted=False,
-                    reason='Initial checkpoint retained until an adaptation improves real-night development R@1 within the day guard')
+                    reason='Initial checkpoint retained until an adaptation improves real-night development R@1')
         atomic_torch_save(out / 'best.pt', dict(model=model.state_dict(), config=config,
             epoch=0, step=0, metrics=baseline, provenance=lineage['base_provenance'], adaptation_lineage=lineage))
         # Preparation/validation may consume RNG; train initialization is independent of cache reuse.
@@ -283,8 +299,12 @@ def train(config, all_records, lineage, logger, max_steps=None):
     accumulator, observations, samples, night_samples, camera_samples = {}, 0, 0, 0, 0
     gsv_counts = None
     if config.get('gsv_camera'):
-        from reproduction.gsv_night_camera import OP_NAMES
-        gsv_counts = np.zeros(2 + len(OP_NAMES), dtype=np.int64)
+        from reproduction.gsv_night_camera import OP_NAMES, SEVEN_OPS
+        logged_ops = SEVEN_OPS if config['gsv_camera'] == 'seven' else OP_NAMES
+        if config['gsv_camera'] == 'conditional':
+            from reproduction.conditional_camera import METRICS
+            logged_ops = METRICS
+        gsv_counts = np.zeros(2 + len(logged_ops), dtype=np.int64)
     for epoch in range(epoch0, config['epochs']):
         dataset = PairedReplay(records, all_records, config, epoch)
         train_workers = config.get('train_num_workers', config['num_workers'])
@@ -313,7 +333,8 @@ def train(config, all_records, lineage, logger, max_steps=None):
                 centroids=centroids, variances=variances,
                 temperature=config['temperature'], gamma=config['gamma'], chunk_size=config['bank_chunk_size'],
                 gate_cos_min=config['gate_cos_min'], gate_cos_span=config['gate_cos_span'],
-                max_night_weight=config['max_night_weight'])
+                max_night_weight=config['max_night_weight'],
+                night_loss_weight=config.get('night_loss_weight', .5))
             loss, details = night_objective(features[:count], features[count:], **kwargs)
             if not torch.isfinite(loss):
                 raise FloatingPointError(f'Nonfinite night adaptation loss at step {step}')
@@ -343,9 +364,10 @@ def train(config, all_records, lineage, logger, max_steps=None):
                     values.update({'train/camera_applied_fraction': camera_samples/night_samples,
                         'train/camera_applied_images': camera_samples,
                         'train/night_images_per_second': night_samples/elapsed})
-                if gsv_counts is not None and config['gsv_camera'] == 'adjusted':
+                if gsv_counts is not None and config['gsv_camera'] in ('adjusted', 'seven', 'conditional'):
                     values.update({f'train/camera/{name}_fraction': int(n)/night_samples
-                                   for name, n in zip(OP_NAMES, gsv_counts[2:])})
+                                   for name, n in zip(logged_ops, gsv_counts[2:])})
+                if gsv_counts is not None and config['gsv_camera'] in ('adjusted', 'seven'):
                     values['train/camera/fallback_fraction'] = int(gsv_counts[1])/night_samples
                     values['train/camera/two_ops_fraction'] = (int(gsv_counts[2:].sum())-camera_samples)/night_samples
                 logger.log(step, **values)
@@ -370,15 +392,15 @@ def train(config, all_records, lineage, logger, max_steps=None):
         atomic_torch_save(out / 'last.pt', checkpoint_payload(model, optimizer, scheduler,
             epoch, steps_per_epoch, step, best, baseline, config, lineage))
         metrics = validation(model, config, epoch+1, step, logger)
-        eligible, score, day_delta = eligible_selection(metrics, baseline, config['max_msls_drop_pp'])
+        score, day_delta = selection_metrics(metrics, baseline)
         weights = dict(model=model.state_dict(), config=config, epoch=epoch+1, step=step,
                        metrics=metrics, provenance=lineage['base_provenance'], adaptation_lineage=lineage)
         atomic_torch_save(out / f'epoch_{epoch+1:02d}.pt', weights)
-        if eligible and score > best['score']:
+        if score > best['score']:
             best = dict(score=score, epoch=epoch+1, step=step, adapted=True, msls_delta_pp=day_delta)
             atomic_torch_save(out / 'best.pt', weights)
         atomic_json(out / f'epoch_{epoch+1:02d}_metrics.json', dict(epoch=epoch+1, step=step,
-                    eligible_for_selection=eligible, score=score, msls_delta_pp=day_delta, best=best, evaluation=metrics))
+                    eligible_for_selection=True, score=score, msls_delta_pp=day_delta, best=best, evaluation=metrics))
         scheduler.step()
         atomic_torch_save(out / 'last.pt', checkpoint_payload(model, optimizer, scheduler,
             epoch+1, 0, step, best, baseline, config, lineage))
@@ -399,6 +421,8 @@ def main():
     if args.max_steps is not None and args.max_steps <= 0:
         parser.error('--max-steps must be positive')
     config = json.loads(Path(args.config).read_text())
+    if args.stage in ('all', 'train') and config.get('night_roots') and not config.get('night_release_root'):
+        raise ValueError('旧分片夜图蒸馏已弃用，请使用最新 GSV_cities_night 完整发布数据配置。')
     if config.get('augmentation_study') or config.get('gsv_camera_omit'):
         raise ValueError('Retired augmentation searches are archived under 已放弃; use a new mainline config')
     if config.get('initial_evaluation_summary') and args.stage != 'snapshot':
@@ -417,7 +441,10 @@ def main():
             raise ValueError('GSV camera cannot be combined with historical camera hooks')
         from reproduction.gsv_night_camera import identity
         camera_provenance = identity(config)
-    if config.get('camera_profile'):
+    if config.get('camera_pair_subset'):
+        from reproduction.night_camera import camera_identity
+        camera_provenance = camera_identity(config)
+    elif config.get('camera_profile'):
         from reproduction.mixed_camera import validate_config
         camera_provenance = validate_config(config)
     out = Path(config['output_dir'])

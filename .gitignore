@@ -52,3 +52,5 @@ __pycache__/
 *.pdf
 
 third_party/
+
+!/已放弃/teacher_selection/historical_results.jsonl.gz

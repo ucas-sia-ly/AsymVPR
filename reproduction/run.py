@@ -18,6 +18,7 @@ import torch
 from reproduction.asym_model import EfficientViTBoQ, GalleryBoQ, asym_loss
 from reproduction.data import Images, atomic_json, loader, manifest, msls, place_statistics
 from reproduction.monitoring import TrainingLogger
+from reproduction.feature_io import training_features, release_feature_pages
 
 STOP = False
 MSLS_FILES = ('msls_val_dbImages.npy', 'msls_val_qImages.npy',
@@ -174,6 +175,7 @@ def extract(model, dataset, target, c, logger, phase):
         done = int(indexes[-1]) + 1
         if i % 20 == 0 or done == n or STOP:
             features.flush()
+            release_feature_pages(features, c)
             atomic_json(status_path, {'rows': done, 'total': n})
             rate = (done - initial) / (time.monotonic() - then)
             logger.log(done, **{f'{phase}/images': done, f'{phase}/images_per_second': rate})
@@ -229,7 +231,7 @@ def prepare(c, logger, meta):
         gc.collect(); torch.cuda.empty_cache()
     if not (cache / 'bank_complete.json').exists():
         print('Computing all geographic centroids and diagonal covariance matrices...', flush=True)
-        place_statistics(np.load(cache / 'train_features.npy', mmap_mode='r'),
+        place_statistics(training_features(cache / 'train_features.npy', c),
                          np.load(cache / 'offsets.npy'), cache)
         atomic_json(cache / 'bank_complete.json', identity)
     return validate_cache(c, meta, (val_paths, nrefs, positives), identity)
@@ -241,8 +243,14 @@ def evaluate(model, c, paths, nrefs, positives):
     ds = Images(c['msls_root'], paths[nrefs:], c['image_size'])
     query = torch.cat([model(x.cuda(non_blocking=True)).cpu()
         for x, _ in loader(ds, c['batch_size'], c['num_workers'])]).cuda()
-    reference = torch.from_numpy(np.load(Path(c['cache_dir']) / 'msls_features.npy',
-                                         mmap_mode='r')[:nrefs].copy()).cuda()
+    reference_rows = training_features(Path(c['cache_dir']) / 'msls_features.npy', c)
+    if c.get('bounded_training_features', False):
+        reference = torch.empty((nrefs, c['descriptor_dim']), device='cuda', dtype=torch.float32)
+        for start in range(0, nrefs, 128):
+            reference[start:start+128].copy_(torch.from_numpy(reference_rows[start:min(start+128,nrefs)]))
+    else:
+        reference = torch.from_numpy(reference_rows[:nrefs].copy()).cuda()
+    del reference_rows
     predictions = torch.cat([(x @ reference.T).topk(10, dim=1).indices.cpu()
                               for x in query.split(128)]).numpy()
     recalls = {f'msls-val/R@{k}': 100 * np.mean([
@@ -314,7 +322,7 @@ def train(c, meta, logger, val_data, smoke_steps=0):
     identity = json.loads((cache / 'provenance.json').read_text())
     means = torch.from_numpy(np.load(cache / 'centroids.npy', mmap_mode='c')).cuda()
     variances = torch.from_numpy(np.load(cache / 'variances.npy', mmap_mode='c')).cuda()
-    features = np.load(cache / 'train_features.npy', mmap_mode='r')
+    features = training_features(cache / 'train_features.npy', c)
     labels = np.load(cache / 'labels.npy', mmap_mode='r')
     paths = np.load(cache / 'paths.npy', mmap_mode='r')
     model = EfficientViTBoQ(c, pretrained=not (out / 'last.pt').exists()).cuda()
@@ -425,7 +433,7 @@ def main():
     total_steps = math.ceil(meta['num_images'] / c['batch_size']) * c['epochs']
     logger_dir = Path(os.environ.get('TRAIN_TERMINAL_RUN_DIR', c['output_dir']))
     atomic_json(Path(c['output_dir']) / 'trainroom.json', dict(directory=str(logger_dir), total_steps=total_steps))
-    torch.set_num_threads(6)
+    torch.set_num_threads(c.get('cpu_threads', 6))
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
     torch.backends.cudnn.benchmark = True

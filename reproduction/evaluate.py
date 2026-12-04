@@ -4,6 +4,7 @@ python -m reproduction.evaluate --dataset msls --checkpoint checkpoints/boq_b2_b
 Use --manifest-only to validate all paths/protocols without loading a model.
 """
 import argparse
+from contextlib import ExitStack
 import gc
 import json
 import os
@@ -54,6 +55,8 @@ def validate_inference_checkpoint(state, config, teacher_sha):
     for key in ('student_name', 'descriptor_dim', 'proj_channels', 'num_queries', 'num_layers', 'image_size'):
         if checkpoint_config.get(key) != config[key]:
             raise ValueError(f'Checkpoint model config mismatch: {key}')
+    if checkpoint_config.get('student_feature_index', 3) != config.get('student_feature_index', 3):
+        raise ValueError('Checkpoint student feature index mismatch')
     if config.get('precision') != 'float32':
         raise ValueError('Evaluation requires config precision=float32')
     expected = dict(teacher_sha256=teacher_sha, image_size=config['image_size'],
@@ -136,6 +139,8 @@ def extract_features(model, paths, target, identity, config, device, batch_size,
         features[initial:initial + len(indices)] = values
         initial += len(indices)
         features.flush()
+        from reproduction.feature_io import release_feature_pages
+        release_feature_pages(features, config)
         progress = dict(rows=initial, total=n, identity_sha256=json_sha256(identity))
         if initial == n:
             progress['feature_sha256'] = sha256(target)
@@ -332,6 +337,8 @@ def main():
     parser.add_argument('--workers', type=int, default=6)
     parser.add_argument('--query-chunk', type=int, default=64)
     parser.add_argument('--reference-chunk', type=int, default=8192)
+    parser.add_argument('--bounded-host-search', action='store_true',
+                        help='Read FP32 descriptor blocks without mapping the whole gallery into RAM')
     parser.add_argument('--reference-bank', choices=['auto', 'off'], default='auto')
     parser.add_argument('--cuda-reserve-gib', type=float, default=4.)
     parser.add_argument('--device', default='cuda')
@@ -363,7 +370,10 @@ def main():
     checkpoint_sha, teacher_sha = sha256(args.checkpoint), sha256(config['teacher_weights'])
     # Always validate the source pair, even when every feature cache is complete.
     checkpoint_state = load_inference_checkpoint(args.checkpoint)
-    validate_inference_checkpoint(checkpoint_state, config, teacher_sha)
+    source_sha = teacher_sha
+    if checkpoint_sha == config.get('init_checkpoint_sha256') and 'init_teacher_sha256' in config:
+        source_sha = config['init_teacher_sha256']
+    validate_inference_checkpoint(checkpoint_state, config, source_sha)
     identities = {b.name: {
         'gallery': feature_identity(b.references, config, teacher_sha, 'gallery_teacher'),
         'query': feature_identity(b.queries, config, checkpoint_sha, 'query_student'),
@@ -402,18 +412,22 @@ def main():
                        precision='float32', tf32=False, search='exact chunked inner product, deterministic index ties',
                        datasets={})
         for step, b in enumerate(benches, 1):
-            if b.name in legacy:
-                refs, _ = legacy_msls_reference(config, b, identities[b.name]['gallery'], args.legacy_msls_cache)
-            else:
-                refs = np.load(cache / b.name / 'gallery.npy', mmap_mode='r')
-            queries = np.load(cache / b.name / 'query.npy', mmap_mode='r')
-            start = time.monotonic()
-            search_info = {}
-            predictions, scores = exact_topk(refs, queries, min(10, len(refs)), args.query_chunk,
-                                             args.reference_chunk, args.device,
-                                             lambda done, total: print(f'{b.name}/search: {done}/{total}', flush=True),
-                                             reference_bank=args.reference_bank,
-                                             cuda_reserve_gib=args.cuda_reserve_gib, search_info=search_info)
+            with ExitStack() as readers:
+                if b.name in legacy:
+                    refs, _ = legacy_msls_reference(config, b, identities[b.name]['gallery'], args.legacy_msls_cache)
+                elif args.bounded_host_search:
+                    from reproduction.feature_io import BoundedFeatureRows
+                    refs = readers.enter_context(BoundedFeatureRows(cache / b.name / 'gallery.npy'))
+                else:
+                    refs = np.load(cache / b.name / 'gallery.npy', mmap_mode='r')
+                queries = np.load(cache / b.name / 'query.npy', mmap_mode='r')
+                start = time.monotonic()
+                search_info = {}
+                predictions, scores = exact_topk(refs, queries, min(10, len(refs)), args.query_chunk,
+                                                 args.reference_chunk, args.device,
+                                                 lambda done, total: print(f'{b.name}/search: {done}/{total}', flush=True),
+                                                 reference_bank=args.reference_bank,
+                                                 cuda_reserve_gib=args.cuda_reserve_gib, search_info=search_info)
             ks = tuple(k for k in (1, 5, 10) if k <= predictions.shape[1])
             metrics = recall_at_k(predictions, b.positives, ks)
             np.save(output / f'{b.name}_top10.npy', predictions)

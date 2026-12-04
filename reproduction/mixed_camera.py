@@ -12,17 +12,17 @@ def validate_config(config):
     from reproduction.mixed_reference import validate_reference_inputs
     if (config.get('query_domain') != 'mixed'
             or not config.get('camera_profile')
-            or config.get('selection_policy') != 'svox_night_r1_with_msls_guard'
+            or config.get('selection_policy') != 'svox_night_r1'
             or config.get('night_target') != 'teacher_daynight_mix'
             or config.get('camera_student_branch') != 'night_only'
             or config.get('batch_size') != config.get('night_batch_size', 0) + config.get('replay_batch_size', 0)
             or config.get('precision') != 'float32'):
-        raise ValueError('Mixed-camera requires mixed queries, the original fusion/day guard and night-only perturbations')
+        raise ValueError('Mixed-camera requires mixed queries, SVOX night selection, the original fusion and night-only perturbations')
     validate_reference_inputs(config)
     comparison = _read_sealed(config['mixed_reference_comparison'])
     original = comparison['training_config']
     controls = ('batch_size', 'night_batch_size', 'replay_batch_size', 'gate_cos_min', 'gate_cos_span',
-        'max_night_weight', 'max_msls_drop_pp', 'image_size', 'student_name', 'descriptor_dim',
+        'max_night_weight', 'image_size', 'student_name', 'descriptor_dim',
         'proj_channels', 'num_queries', 'num_layers', 'weight_decay', 'bank_chunk_size', 'precision',
         'eval_cache_dir', 'msls_gallery_cache')
     for key in controls:
@@ -44,7 +44,7 @@ def validate_config(config):
     provenance = camera_identity(config)
     provenance.update(student_branches='degraded night + unchanged day replay in one forward',
         teacher_target='unchanged gated fusion of clean T(night) and clean T(source_day); clean T(replay_day)',
-        selection='SVOX night dev R@1 with the original 1pp MSLS guard',
+        selection='SVOX night dev R@1',
         mixed_reference_summary_sha256=config['mixed_reference_summary_sha256'],
         mixed_reference_comparison_sha256=config['mixed_reference_comparison_sha256'])
     return provenance
@@ -73,7 +73,7 @@ def report_completed(config, result):
     a, b = details['svox_dev']['mixed_percent'], details['svox_dev']['selected_percent']
     lines = ['# 混合训练＋夜间退化：直接对照', '',
         '每批 32 night + 32 day。只对学生夜图在原尺寸加七类退化，再执行 ToTensor → Resize → ImageNet Normalize。',
-        '白天回放、日夜教师融合、损失权重及 MSLS 下降不超过 1pp 的选模门槛保持原样。教师和最终测试不附加人工退化。', '',
+        '最优权重按 SVOX 真实夜间开发集 R@1 选择。', '',
         f"同一起点、夜图划分和 10 epochs / 9,080 updates；本次选中 epoch {body['comparison']['selected']['epoch']}。", '',
         f"SVOX night dev R@1：混合无退化 {a['R@1']:.4f}% → 混合有退化 {b['R@1']:.4f}%（{b['R@1']-a['R@1']:+.4f} pp）。", '',
         '| 固定测试 R@1 (%) | 混合无退化 | 混合有退化 | Δ (pp) |', '|---|---:|---:|---:|']

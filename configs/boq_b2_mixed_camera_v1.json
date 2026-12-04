@@ -50,7 +50,6 @@
   "gate_cos_min": 0.2,
   "gate_cos_span": 0.5,
   "max_night_weight": 0.5,
-  "max_msls_drop_pp": 1.0,
   "mixed_reference_summary": "runs/boq_b2_night_v1/final_evaluation/summary.json",
   "mixed_reference_summary_sha256": "a02e43d3f0c5b44aa235f7299145d850f2100d759e773d7ccd9337dbe79b243c",
   "mixed_reference_comparison": "runs/boq_b2_night_v1/final_evaluation/comparison.json",
@@ -62,7 +61,7 @@
   "camera_teacher_target": "clean_night",
   "total_optimizer_steps": 9080,
   "query_domain": "mixed",
-  "selection_policy": "svox_night_r1_with_msls_guard",
+  "selection_policy": "svox_night_r1",
   "night_target": "teacher_daynight_mix",
   "camera_student_branch": "night_only",
   "train_num_workers": 8

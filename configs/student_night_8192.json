@@ -47,7 +47,6 @@
   "gate_cos_min": 0.2,
   "gate_cos_span": 0.5,
   "max_night_weight": 0.5,
-  "max_msls_drop_pp": 1.0,
   "initial_evaluation_summary": "runs/student_day_8192_v1/evaluation/summary.json",
   "initial_evaluation_cache": "runs/student_day_8192_v1/evaluation_cache"
 }

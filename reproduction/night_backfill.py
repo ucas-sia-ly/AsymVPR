@@ -76,7 +76,7 @@ def report(out, summary):
     atomic_json(out / 'summary.json', summary)
     labels = list(summary['models'])
     names = [summary['models'][key]['name'] for key in labels]
-    lines = ['# 三种保留方法：夜间评测补全', '',
+    lines = [summary.get('title', '# 三种保留方法：夜间评测补全'), '',
         '固定已选 best 权重，测试不再选模；无新训练。每格为 R@1 / R@5 / R@10（%）。', '',
         '| 协议 | Query | ' + ' | '.join(names) + ' |',
         '| --- | ---: | ' + ' | '.join('---:' for _ in labels) + ' |']
@@ -91,7 +91,7 @@ def report(out, summary):
     lines += ['', 'Night 与 Night-rain 为两个独立条件；Gardens 的两行使用同一批夜间查询、不同白天图库。',
         'RobotCar GPS、RobotCar-Seasons public-train、DarkDriving 均为明确命名的诊断协议，不冒充官方定位 test。',
         'SPED 为补充的混合光照诊断，没有验证过的逐图夜间标签，不计入严格夜间数据集总数。',
-        '同一协议下三方法共享同一冻结教师图库、原始测试图片、FP32 与关闭 TF32 的精确检索。',
+        '同一协议下各方法共享同一冻结教师图库、原始测试图片、FP32 与关闭 TF32 的精确检索。',
         '已有结果仅在权重、输入顺序、真值、缓存完整字节和预测命中核验后复用。', '',
         '未能给出 Recall 的项目及原因：']
     for name, why in summary['coverage']['unavailable'].items():
@@ -132,13 +132,26 @@ def main():
     if args.batch_size <= 0 or args.teacher_batch_size <= 0 or args.workers < 0:
         p.error('Extraction batches must be positive and workers must be nonnegative')
     registry = json.loads(Path(args.registry).read_text())
-    if set(registry['models']) != {'original', 'mixed', 'mixed_camera'}:
+    seven = registry.get('protocol') == 'seven_operation_ablation'
+    paired = seven or registry.get('protocol') == 'camera_guard_pair'
+    expected = {'v1', 'guard'} if paired else {'original', 'mixed', 'mixed_camera'}
+    if seven:
+        expected = {'full', 'gain', 'white_balance', 'defocus', 'resolution', 'motion_blur', 'noise', 'jpeg'}
+    if set(registry['models']) != expected:
         raise ValueError('This requested backfill is restricted to the three retained methods')
     out, cache = Path(registry['output']), Path(registry['cache'])
     out.mkdir(parents=True, exist_ok=True)
     lock = (out / '.evaluation.lock').open('a')
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    benches = [fn() for fn in [*BUILDERS.values(), *EXTRA_BUILDERS.values()]]
+    benches, unavailable = [], {}
+    for name, build in {**BUILDERS, **EXTRA_BUILDERS}.items():
+        try:
+            benches.append(build())
+        except FileNotFoundError as error:
+            if not paired:
+                raise
+            unavailable[name] = str(error)
+
     descriptions = {b.name: b.describe() for b in benches}
     coverage = dict(included=list(descriptions) + ['tokyo105_night'],
         supplementary=['sped_mixed_illumination_diagnostic'],
@@ -149,7 +162,10 @@ def main():
             'SVOX val': 'Local validation queries are Mapillary daytime views, with no verified night-query subset',
             'NCLT / 17Places': 'No complete local image/ground-truth bundle',
             'Boreas / Nordland': 'No verified night-query labels in the available local traversals'},
-        training='Mixed+camera already completed 10 epochs / 9080 updates; retain its selected epoch 8, no duplicate training')
+        training='Paired v1 and highlight guard, 8780 updates each' if paired else 'Mixed+camera already completed 10 epochs / 9080 updates; retain its selected epoch 8, no duplicate training')
+    if seven:
+        coverage['training'] = 'Eight matched 10-epoch student runs; seven leave-one-out comparisons'
+    coverage['unavailable'].update(unavailable)
     atomic_json(out / 'manifests.json', descriptions)
     atomic_json(out / 'coverage.json', coverage)
     for name, row in descriptions.items():
@@ -208,7 +224,12 @@ def main():
         coverage=coverage, resources=dict(student_batch=args.batch_size, teacher_batch=args.teacher_batch_size,
             workers=args.workers, cuda_allocator_budget_bytes=budget))
     tokyo = build_benchmark('tokyo247')
-    tokyo_ref = Path(models['original']['source_summary']).parent / 'tokyo247_top10.npy'
+    if paired:
+        summary['title'] = '# 原 v1 与高光保护的配对夜间检索评测'
+    if seven:
+        summary['title'] = '# 七项学生退化逐项消融'
+    tokyo_ref = (Path('results/evaluation') if paired else
+                 Path(models['original']['source_summary']).parent) / 'tokyo247_top10.npy'
     summary['protocols']['tokyo105_night'] = dict(queries={'count': 105},
         protocol='trusted N labels in the original NetVLAD 315-query subset, full gallery')
     pairs, total_pairs = 0, (len(benches) + 1) * len(models)

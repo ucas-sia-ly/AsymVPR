@@ -13,6 +13,25 @@ from pathlib import Path
 import numpy as np
 
 
+def training_features(path, config):
+    """Opt-in bounded reads preserve FP32 targets without a resident file map."""
+    if config.get('bounded_training_features', False):
+        return BoundedFeatureRows(path)
+    return np.load(path, mmap_mode='r')
+
+
+def release_feature_pages(array, config):
+    """Release only this already-flushed mapping's resident pages, not its bytes."""
+    if config.get('bounded_training_features', False):
+        import mmap
+        mapping = getattr(array, '_mmap', None)
+        if mapping is not None and hasattr(mapping, 'madvise'):
+            try:
+                mapping.madvise(mmap.MADV_DONTNEED)
+            except (OSError, ValueError):
+                pass  # Memory advice is optional; durable writes are checked by callers.
+
+
 class BoundedFeatureRows:
     """Read rows of a C-contiguous, two-dimensional FP32 ``.npy`` file.
 

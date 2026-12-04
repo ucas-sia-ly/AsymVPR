@@ -121,7 +121,7 @@ class FinalizationTests(unittest.TestCase):
         config = dict(output_dir=str(train), input_dir=str(inputs), teacher_weights=str(teacher),
                       init_checkpoint=str(initial_weights), svox_dev_manifest=str(development / 'manifest.json'),
                       student_name='toy', descriptor_dim=3, proj_channels=3, num_queries=1,
-                      num_layers=1, image_size=8, precision='float32', epochs=10, max_msls_drop_pp=1.)
+                      num_layers=1, image_size=8, precision='float32', epochs=10)
         if configurable:
             config.update(initial_evaluation_summary=str(root / 'original/summary.json'),
                           initial_evaluation_cache=str(root / 'original_cache'))

@@ -37,8 +37,8 @@ def night_objective(q_night, q_replay, *, teacher_night, teacher_source_day,
                     teacher_replay_day, night_place_ids, replay_place_ids,
                     centroids, variances, temperature=.05, gamma=15.,
                     chunk_size=4096, gate_cos_min=.2, gate_cos_span=.5,
-                    max_night_weight=.5):
-    """Average night and day-replay Eq. (8) losses with detached diagnostics.
+                    max_night_weight=.5, night_loss_weight=.5):
+    """Weight night and day-replay Eq. (8) losses with detached diagnostics.
 
     Both ID vectors index the original global GSV bank. The night ID is the
     exact source day's place ID; it is never renumbered within a night subset.
@@ -58,9 +58,11 @@ def night_objective(q_night, q_replay, *, teacher_night, teacher_source_day,
         raise ValueError('Temperature must be positive and gamma nonnegative')
     if type(chunk_size) is not int or chunk_size <= 0:
         raise ValueError('Bank chunk size must be a positive integer')
+    if not 0 <= night_loss_weight <= 1:
+        raise ValueError('Night loss weight must be between zero and one')
     target, weight, agreement = mix_night_target(teacher_night, teacher_source_day,
         gate_cos_min=gate_cos_min, gate_cos_span=gate_cos_span, max_night_weight=max_night_weight)
-    # One global-bank pass for the real mixed batch; group means retain equal
+    # One global-bank pass for the real mixed batch; group means retain configured
     # night/replay weighting even when the two branch lengths differ.
     losses = asym_loss(torch.cat((q_night, q_replay)),
         torch.cat((target, teacher_replay_day.detach())),
@@ -68,7 +70,7 @@ def night_objective(q_night, q_replay, *, teacher_night, teacher_source_day,
         temperature, gamma, chunk_size, reduction='none')
     night_loss = losses[:len(q_night)].mean()
     replay_loss = losses[len(q_night):].mean()
-    loss = .5 * (night_loss + replay_loss)
+    loss = night_loss_weight * night_loss + (1 - night_loss_weight) * replay_loss
     with torch.no_grad():
         metrics = dict(
             night_asym=night_loss.detach(), replay_asym=replay_loss.detach(),

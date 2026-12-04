@@ -97,18 +97,19 @@ def test_zero_night_weight_still_supervises_all_night_queries():
     assert torch.isfinite(gradient).all() and gradient.norm() > 0
 
 
-def test_one_bank_pass_matches_two_branches_for_unequal_batch_sizes():
+@pytest.mark.parametrize('weight', [.25, .5, .75])
+def test_one_bank_pass_matches_two_branches_for_unequal_batch_sizes(weight):
     q_night, full_replay, kwargs = objective_fixture()
     q_replay = full_replay[:2]
     kwargs['teacher_replay_day'] = kwargs['teacher_replay_day'][:2]
     kwargs['replay_place_ids'] = kwargs['replay_place_ids'][:2]
-    actual, metrics = night_objective(q_night, q_replay, **kwargs)
+    actual, metrics = night_objective(q_night, q_replay, night_loss_weight=weight, **kwargs)
     target, _, _ = mix_night_target(kwargs['teacher_night'], kwargs['teacher_source_day'])
     direct_night = asym_loss(q_night, target, kwargs['night_place_ids'],
                              kwargs['centroids'], kwargs['variances'], chunk_size=2)
     direct_replay = asym_loss(q_replay, kwargs['teacher_replay_day'].detach(),
         kwargs['replay_place_ids'], kwargs['centroids'], kwargs['variances'], chunk_size=2)
-    expected = .5 * (direct_night + direct_replay)
+    expected = weight * direct_night + (1 - weight) * direct_replay
     torch.testing.assert_close(actual, expected)
     torch.testing.assert_close(metrics['night_asym'], direct_night.detach())
     torch.testing.assert_close(metrics['replay_asym'], direct_replay.detach())

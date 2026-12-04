@@ -35,8 +35,25 @@ RANGES = {
 }
 
 
+SEVEN_OPS = ('gain', 'white_balance', 'defocus', 'resolution', 'motion_blur', 'noise', 'jpeg')
+
+
 def identity(config):
     mode = config['gsv_camera']
+    if mode == 'conditional':
+        from reproduction.conditional_camera import BRANCHES, PROBABILITIES
+        return dict(mode=mode, probabilities=dict(zip(BRANCHES, PROBABILITIES)),
+                    implementation_sha256=sha256(Path(__file__).with_name('conditional_camera.py')),
+                    legacy_profile_sha256=sha256(LEGACY), student_branch='night_only',
+                    teacher_target='clean day/night fusion')
+    if mode == 'seven':
+        omit = config.get('seven_omit')
+        if omit is not None and omit not in SEVEN_OPS:
+            raise ValueError(f'Unknown seven-operation ablation: {omit}')
+        return dict(mode=mode, operations=list(SEVEN_OPS), omitted=omit,
+                    count_probabilities=[.20, .40, .40], moderate_probability=.25,
+                    implementation_sha256=sha256(__file__), order='model resolution before normalize',
+                    student_branch='night_only', teacher_target='clean day/night fusion')
     if not config.get('night_release_root') or mode not in ('legacy', 'adjusted'):
         raise ValueError('GSV camera policy requires the published dataset and a known mode')
     threshold = config.get('gsv_edge_threshold')
@@ -75,6 +92,8 @@ class GSVCamera:
         self.transform = transform
         self.resize_steps = transform.transforms[:-1]
         self.normalize = transform.transforms[-1]
+        self.mode = config['gsv_camera']
+        self.omit = config.get('seven_omit')
         self.threshold = config.get('gsv_edge_threshold')
         self.legacy = None
         if config['gsv_camera'] == 'legacy':
@@ -109,8 +128,36 @@ class GSVCamera:
             linear *= np.exp2(field[..., None])
         return _pil(_linear_to_srgb(np.clip(linear, 0, 1)))
 
+    def seven(self, image, key):
+        rng = np.random.default_rng(key)
+        draw = rng.random()
+        count = 0 if draw < .2 else (1 if draw < .6 else 2)
+        chosen = rng.choice(SEVEN_OPS, size=count, replace=False)
+        flags = np.zeros(2 + len(SEVEN_OPS), dtype=np.uint8)
+        selected = [op for op in SEVEN_OPS if op in chosen and op != self.omit]
+        if not selected:
+            return self.transform(image), flags
+        clean = image
+        for step in self.resize_steps:
+            clean = step(clean)
+        result = _pil(clean.permute(1, 2, 0).numpy())
+        for op in selected:
+            local = np.random.default_rng(camera_seed(key, op))
+            moderate = int(local.random() < .25)
+            if op == 'gain':
+                limits = RANGES['gain_gamma'][moderate]['gain']
+                result = _pil(np.asarray(result, dtype=np.float32) / 255 * local.uniform(*limits))
+            else:
+                result = self.operation(result, op, moderate, local)
+            flags[2 + SEVEN_OPS.index(op)] = 1
+        flags[0] = 1
+        rgb = torch.from_numpy(np.asarray(result, dtype=np.float32) / 255).permute(2, 0, 1)
+        return self.normalize(rgb), flags
+
     def apply(self, image, row):
         key = camera_seed(self.seed, self.epoch, row['night_sha256'], row['source_index'])
+        if self.mode == 'seven':
+            return self.seven(image, key)
         flags = np.zeros(2 + len(OP_NAMES), dtype=np.uint8)
         if self.legacy is not None:
             result = self.legacy.apply(image, seed=key, condition='night')

@@ -5,7 +5,8 @@
 | 内容 | 数据/协议 | 结果位置与状态 |
 | --- | --- | --- |
 | 原始轻量 AsymVPR 复现 | 12,288 维；529,506 张 GSV 白天图 | [REPORT.md](REPORT.md)、[evaluation/summary.json](evaluation/summary.json)；已完成 |
-| 历史夜间学生及相机对照 | 30,579 对；29,050 train / 1,529 holdout | [RETAINED_RESULTS.md](RETAINED_RESULTS.md)、[夜间补测](night_backfill_v2/REPORT.md)；已完成 |
+| 历史夜间学生及相机对照 | 30,579 对；29,050 train / 1,529 holdout | [RETAINED_RESULTS.md](RETAINED_RESULTS.md)、[夜间补测](night_backfill_v2/REPORT.md)；已弃用，仅供历史追溯 |
+| 旧可用子集高光保护与新七项 | 29,560 对；28,091 train / 1,469 holdout | 已停止并弃用，见 `runs/camera_guard_pair/`、`runs/camera_seven/` |
 | 61,984 对输入快照 | 58,885 train / 3,099 holdout | `runs/boq_b2_gsv_night_final/inputs/summary.json`；已冻结，不按历史审核分数筛选 |
 | 新版轻量学生 A/B/C | 新版数据；无退化/原退化/调整退化 | `runs/gsv_night_comparison/`、`runs/gsv_night_transfer/`；保留模型及已有结果 |
 | 本地官方源码 BoQ 教师 | 8,192 维、224 训练、322 验证 | `runs/boq_dinob_official_real_memory_v2/real/`；已完成，历史差异见 [BoQ 审计](../docs/BOQ_RESULT_AUDIT.md) |

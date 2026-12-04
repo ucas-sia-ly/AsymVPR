@@ -78,14 +78,13 @@ def test_replay_fallback_val_manifest_also_excludes_heldout_places(replay_inputs
     assert not np.isin(labels[dataset.replay], [7]).any()
 
 
-@pytest.mark.parametrize('current_day, eligible', [(92., True), (91., True), (90.9999, False)])
-def test_checkpoint_selection_applies_day_guard_at_inclusive_floor(current_day, eligible):
+@pytest.mark.parametrize('current_day', [92., 91., 0.])
+def test_checkpoint_selection_score_depends_only_on_svox(current_day):
     baseline = {'msls': {'metrics_percent': {'R@1': 92.}}}
     metrics = {'msls': {'metrics_percent': {'R@1': current_day}},
                'svox_dev': {'metrics_percent': {'R@1': 48.5}},
                'synthetic': {'metrics_percent': {'R@1': 99.}}}
-    actual_eligible, score, delta = night_train.eligible_selection(metrics, baseline, 1.)
-    assert actual_eligible is eligible
+    score, delta = night_train.selection_metrics(metrics, baseline)
     assert score == 48.5  # Real-night development, not synthetic R@1, selects weights.
     assert delta == pytest.approx(current_day - 92.)
 

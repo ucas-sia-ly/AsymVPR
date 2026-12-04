@@ -235,16 +235,17 @@ def resume_epoch(path, identity, steps_per_epoch):
     return step//steps_per_epoch
 
 
-def run(config, data, identity, out, logger):
+def run(config, data, identity, out, logger, *, benchmarks=None, monitor="msls-val/R@1"):
     # Same seeding, 16-mixed Lightning trainer, optimizer and checkpoint criterion as upstream.
     L.seed_everything(config['seed'], workers=True)
-    benchmarks = validation_sets(config)
+    if benchmarks is None:
+        benchmarks = validation_sets(config)
     model = MixedBoQ(config)
     if config.get('init_checkpoint'):
         model.load_state_dict(load_teacher_weights(config['init_checkpoint']), strict=True)
     module = BoQTrainingModule(model, config, identity, benchmarks, logger)
-    checkpointing = ModelCheckpoint(dirpath=out/'checkpoints', monitor='msls-val/R@1',
-        filename='epoch[{epoch:02d}]_R@1[{msls-val/R@1:.4f}]_R@5[{msls-val/R@5:.4f}]',
+    checkpointing = ModelCheckpoint(dirpath=out/'checkpoints', monitor=monitor,
+        filename='epoch[{epoch:02d}]' if monitor != 'msls-val/R@1' else 'epoch[{epoch:02d}]_R@1[{msls-val/R@1:.4f}]_R@5[{msls-val/R@5:.4f}]',
         auto_insert_metric_name=False, save_weights_only=False, save_top_k=3,
         mode='max', save_last=True)
     trainer = Trainer(accelerator='gpu', devices=[0], precision=config['precision'],
@@ -270,9 +271,9 @@ def run(config, data, identity, out, logger):
     weights = {key.removeprefix('model.'): value for key, value in state['state_dict'].items()}
     atomic_torch_save(out/'best.pt', dict(model=weights, identity=identity,
                       epoch=state['epoch']+1, step=state['global_step'],
-                      selection='msls-val/R@1', score=float(checkpointing.best_model_score)))
+                      selection=monitor, score=float(checkpointing.best_model_score)))
     atomic_json(out/'completed.json', dict(steps=int(trainer.global_step), identity=identity,
-                best_checkpoint=checkpointing.best_model_path, selection='msls-val/R@1'))
+                best_checkpoint=checkpointing.best_model_path, selection=monitor))
 
 
 def main():

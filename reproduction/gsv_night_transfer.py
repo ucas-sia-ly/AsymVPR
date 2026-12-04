@@ -68,49 +68,69 @@ def protocols():
     return [(by_name[name], sources[name]) for name in ordered if name not in unavailable], unavailable
 
 
-def report(summary):
-    evaluate.atomic_json(OUT/'summary.json', summary)
+def report(summary, out, labels):
+    evaluate.atomic_json(out/'summary.json', summary)
     lines = ['# GSV 最终版夜间跨域评测', '',
-        '固定最佳权重。每格为 R@1 / R@5 / R@10（%）。',
+        '冻结评测权重，每格为 R@1 / R@5 / R@10（%）。',
         'Gardens Point 两行共享查询。SPED 是混合光照诊断。', '',
-        '| 协议 | 查询数 | A 无退化 | B 旧七项 | C 新版 | C 去掉细节族 |',
-        '| --- | ---: | ---: | ---: | ---: | ---: |']
+        '| 协议 | 查询数 | ' + ' | '.join(labels.values()) + ' |',
+        '| --- | ---: | ' + ' | '.join('---:' for _ in labels) + ' |']
     for name, definition in summary['protocols'].items():
-        scores = [summary['results'].get(name, {}).get(label, {}).get('metrics_percent') for label in RUNS]
+        scores = [summary['results'].get(name, {}).get(label, {}).get('metrics_percent') for label in labels]
         values = [' / '.join(f'{m[f"R@{k}"]:.2f}' for k in (1,5,10)) if m else '待完成' for m in scores]
         lines.append(f'| {name} | {definition["queries"]["count"]} | ' + ' | '.join(values) + ' |')
     lines += ['', f"状态：{summary['status']}。"]
     for name, missing in summary['unavailable'].items():
         lines.append(f'- {name} 缺少本地源文件 `{missing}`。')
-    (OUT/'REPORT.md').write_text('\n'.join(lines)+'\n')
+    (out/'REPORT.md').write_text('\n'.join(lines)+'\n')
+
+
+def checkpoint_for_evaluation(directory, done, final_epoch):
+    if done['status'] != 'completed':
+        raise ValueError(f'Training is incomplete: {directory}')
+    if final_epoch:
+        epoch, step = done['epochs'], done['steps']
+        metrics = json.loads((directory/f'epoch_{epoch:02d}_metrics.json').read_text())
+        if metrics['epoch'] != epoch or metrics['step'] != step:
+            raise ValueError('Final epoch metrics disagree with training completion')
+        # The inference export contains the same model weights as the completed last.pt.
+        return directory/f'epoch_{epoch:02d}.pt', epoch, step, metrics['score']
+    best = done['best']
+    return directory/'best.pt', best['epoch'], best['step'], best['score']
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--batch-size', type=int, default=128)
     parser.add_argument('--workers', type=int, default=4)
+    parser.add_argument('--conditional', action='store_true', help='Compare the conditional student to full-release v1')
     args = parser.parse_args()
-    OUT.mkdir(parents=True, exist_ok=True)
-    lock = (OUT/'.evaluation.lock').open('a')
+    out, runs = OUT, RUNS
+    labels = dict(A='A 无退化', B='B 旧七项', C='C 新版', C_minus_detail='C 去掉细节族')
+    if args.conditional:
+        root = Path('runs/gsv_conditional_night_v1')
+        out = root/'night_transfer'
+        runs = {'B': RUNS['B'], 'conditional': root/'train', 'conditional_last': root/'train'}
+        labels = dict(B='旧 v1 最优', conditional='条件退化 最优', conditional_last='条件退化 最终轮')
+    out.mkdir(parents=True, exist_ok=True)
+    lock = (out/'.evaluation.lock').open('a')
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     config = json.loads(Path('configs/boq_b2.json').read_text())
     teacher = sha256(config['teacher_weights'])
     specs = {}
     states = {}
-    for label, directory in RUNS.items():
-        path = directory/'best.pt'
+    for label, directory in runs.items():
         done_path = directory/'completed.json'
         done = json.loads(done_path.read_text())
+        path, epoch, step, score = checkpoint_for_evaluation(directory, done, label == 'conditional_last')
         state = evaluate.load_inference_checkpoint(path)
         evaluate.validate_inference_checkpoint(state, config, teacher)
-        selected = done['best']
-        if (done['status'] != 'completed' or not selected['adapted']
-                or any(state[k] != selected[k] for k in ('step','epoch'))
-                or state['metrics']['svox_dev']['metrics_percent']['R@1'] != selected['score']
+        if (state['epoch'] != epoch or state['step'] != step
+                or state['metrics']['svox_dev']['metrics_percent']['R@1'] != score
                 or state['config'] != done['config'] or state['adaptation_lineage'] != done['lineage']):
             raise ValueError(f'Checkpoint differs from recorded selection: {label}')
         specs[label] = dict(path=str(path), sha256=sha256(path), completion_sha256=sha256(done_path),
-                            epoch=selected['epoch'], step=selected['step'])
+                            epoch=epoch, step=step)
         states[label] = state
     benches, unavailable = protocols()
     descriptions = {b.name: b.describe() for b, _ in benches}
@@ -118,13 +138,13 @@ def main():
                     gallery_sources={b.name: s for b,s in benches}, unavailable=unavailable)
     identity = snapshot_identity(registry, descriptions)
     identity['implementation_sha256'][__file__] = sha256(__file__)
-    identity_path = OUT/'identity.json'
+    identity_path = out/'identity.json'
     if identity_path.exists() and json.loads(identity_path.read_text()) != identity:
         raise ValueError('Evaluation identity changed')
     evaluate.atomic_json(identity_path, identity)
-    if (OUT/'complete.json').is_file():
-        receipt = json.loads((OUT/'complete.json').read_text())
-        if receipt['summary_sha256'] != sha256(OUT/'summary.json'):
+    if (out/'complete.json').is_file():
+        receipt = json.loads((out/'complete.json').read_text())
+        if receipt['summary_sha256'] != sha256(out/'summary.json'):
             raise ValueError('Completed summary changed')
         return
     signal.signal(signal.SIGINT, evaluate.request_stop)
@@ -143,7 +163,7 @@ def main():
     del state, states
     summary = dict(status='running', models=specs, teacher_sha256=teacher,
                    precision='float32', tf32=False, protocols=descriptions, unavailable=unavailable, results={})
-    report(summary)
+    report(summary, out, labels)
     verified = {}
     pairs, total = 0, len(benches)*len(models)
     with TrainingLogger(config=registry, total_steps=total) as logger:
@@ -155,14 +175,14 @@ def main():
                 verified[key] = verify_cache(gallery, gi)
             if verified[key] != source['feature_sha256']:
                 raise ValueError(f'Gallery bytes differ from historical receipt: {b.name}')
-            dest = OUT/b.name
+            dest = out/b.name
             dest.mkdir(exist_ok=True)
             hits_by_label = {}
             for label, model in models.items():
                 if evaluate.STOP:
                     raise SystemExit(130)
                 qi = evaluate.feature_identity(b.queries, config, specs[label]['sha256'], 'query_student')
-                query = OUT/'cache'/json_sha256(qi)/'features.npy'
+                query = out/'cache'/json_sha256(qi)/'features.npy'
                 if not evaluate.cache_complete(query, qi):
                     evaluate.extract_features(model, b.queries, query, qi, config, 'cuda',
                         args.batch_size,args.workers,ExtractionLogger(logger,pairs),f'{b.name}/{label}')
@@ -188,13 +208,13 @@ def main():
                 pairs += 1
                 logger.log(pairs, **{f'eval/{b.name}/{label}/{k}':v for k,v in metrics.items()},
                            **{'eval/completed_pairs':pairs})
-                report(summary)
+                report(summary, out, labels)
                 print(f'{pairs}/{total} {b.name} {label}: {metrics}',flush=True)
                 torch.cuda.empty_cache()
     summary['status'] = 'complete'
-    report(summary)
-    evaluate.atomic_json(OUT/'complete.json',dict(pairs=pairs,summary_sha256=sha256(OUT/'summary.json'),
-                         report_sha256=sha256(OUT/'REPORT.md'),identity_sha256=json_sha256(identity)))
+    report(summary, out, labels)
+    evaluate.atomic_json(out/'complete.json',dict(pairs=pairs,summary_sha256=sha256(out/'summary.json'),
+                         report_sha256=sha256(out/'REPORT.md'),identity_sha256=json_sha256(identity)))
 
 
 if __name__ == '__main__':

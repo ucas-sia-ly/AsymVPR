@@ -28,7 +28,7 @@ class EfficientViTBoQ(nn.Module):
         import timm
         self.backbone = timm.create_model(
             config['student_name'], pretrained=pretrained,
-            features_only=True, out_indices=(3,),
+            features_only=True, out_indices=(config.get('student_feature_index', 3),),
         )
         self.aggregator = BoQ(in_channels=self.backbone.feature_info.channels()[-1],
                               **aggregation_config(config))

@@ -44,11 +44,11 @@ class MixedStudent(TinyStudent):
         return F.normalize(self.aggregator(self.backbone(images)),dim=-1)
 
 
-def test_actual_mixed_camera_loop_resumes_exactly_keeps_balanced_loss_and_day_guard(cpu_loop,tmp_path,monkeypatch):
+def test_actual_mixed_camera_loop_resumes_exactly_and_selects_by_night_score(cpu_loop,tmp_path,monkeypatch):
     config,all_rows,calls=cpu_loop
     records=list(reversed(all_rows))
     config=with_camera(dict(config,replay_batch_size=3,batch_size=6,
-        gate_cos_min=.2,gate_cos_span=.5,max_night_weight=.5,max_msls_drop_pp=1.),tmp_path)
+        gate_cos_min=.2,gate_cos_span=.5,max_night_weight=.5),tmp_path)
     cache=Path(config['base_cache']);days=tmp_path/'days';days.mkdir()
     names=[f'day{i}.png' for i in range(8)]
     for name in names:Image.new('RGB',(8,8),(150,120,90)).save(days/name)
@@ -75,21 +75,21 @@ def test_actual_mixed_camera_loop_resumes_exactly_keeps_balanced_loss_and_day_gu
         if 'train/loss' in row:
             assert row['train/loss']==pytest.approx(.5*(row['train/night_asym']+row['train/replay_asym']),rel=1e-6,abs=1e-6)
             assert 0<=row['train/camera_applied_fraction']<=1
-    # The fixture deliberately collapses MSLS by 20pp/epoch: original guard must veto.
-    assert resumed['best']['epoch']==0 and not resumed['best']['adapted']
-    assert json.loads((tmp_path/'mixed_resume/epoch_02_metrics.json').read_text())['eligible_for_selection'] is False
+    # MSLS falls 20pp/epoch while the night score improves.
+    assert resumed['best']['epoch']==2 and resumed['best']['adapted']
+    assert json.loads((tmp_path/'mixed_resume/epoch_02_metrics.json').read_text())['eligible_for_selection'] is True
 
 
 @pytest.mark.parametrize('change',[{'query_domain':'night_only'},{'camera_student_branch':'day'},
-    {'selection_policy':'svox_night_r1'},{'batch_size':32}])
+    {'selection_policy':'unknown'},{'batch_size':32}])
 def test_invalid_mixed_camera_contract_fails_before_reference_io(change):
     config=json.loads(Path('configs/boq_b2_mixed_camera_v1.json').read_text())
     with pytest.raises(ValueError,match='Mixed-camera requires'):
         validate_config(dict(config,**change))
 
 
-@pytest.mark.parametrize('key,value',[('gate_cos_min',.1),('max_night_weight',1.),('max_msls_drop_pp',None)])
-def test_original_positive_mix_and_day_guard_cannot_change(key,value):
+@pytest.mark.parametrize('key,value',[('gate_cos_min',.1),('max_night_weight',1.)])
+def test_original_positive_mix_cannot_change(key,value):
     config=json.loads(Path('configs/boq_b2_mixed_camera_v1.json').read_text())
     original=json.loads(Path('configs/boq_b2_night_v1.json').read_text())
     with patch('reproduction.mixed_reference.validate_reference_inputs',return_value={}), \
@@ -104,7 +104,8 @@ def test_finalize_extra_report_is_only_used_for_mixed_camera():
          patch('torch.cuda.is_initialized',return_value=False):
         night_train.finalize_completed({'camera_profile':'fixture','query_domain':'night_only'})
         report.assert_not_called()
-        night_train.finalize_completed({'camera_profile':'fixture','query_domain':'mixed'})
+        night_train.finalize_completed({'camera_profile':'fixture','query_domain':'mixed',
+                                        'mixed_reference_summary':'fixture'})
         report.assert_called_once()
 
 
@@ -125,7 +126,7 @@ def test_mixed_camera_report_uses_verified_comparison_and_checks_seal(tmp_path):
         report=root/'MIXED_CAMERA_REPORT.md'
         text=report.read_text()
         assert '32 night + 32 day' in text and 'ToTensor → Resize' in text
-        assert 'MSLS' in text and '0.6000 pp' in text
+        assert 'msls' in text.lower() and '0.6000 pp' in text
         report.write_text('corrupt')
         with pytest.raises(ValueError,match='sealed outputs changed'):
             report_completed(config,result)
