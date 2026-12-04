@@ -36,14 +36,41 @@ class HistoricalStudent(EfficientViTBoQ):
         return self.aggregator(self.backbone(images)[-1], return_attention=True)[0]
 
 
-def protocols():
-    tokyo = build_benchmark('tokyo247')
-    layout = tokyo_night_layout(tokyo)
+def tokyo105(tokyo, layout):
     if not layout['available'] or len(layout['indices']) != 105:
         raise ValueError('Verified Tokyo105 labels are required')
-    night = Benchmark('tokyo105_night', tokyo.root, tokyo.references,
+    return Benchmark('tokyo105_night', tokyo.root, tokyo.references,
         [tokyo.queries[i] for i in layout['indices']], layout['positives'],
         layout['definition'], tokyo.source_files)
+
+
+def standalone_night_protocols(config):
+    from reproduction.benchmarks import DEFAULT_DATA, SALAD_METADATA
+    from reproduction.extra_night_benchmarks import load_protocol
+    from reproduction.night_benchmarks import msls, svox
+    data = Path(config.get('evaluation_dataset_root', DEFAULT_DATA))
+    metadata = Path(config.get('evaluation_metadata_root', SALAD_METADATA))
+    sources = Path('configs/evaluation_sources')
+    tokyo = build_benchmark('tokyo247', data, metadata)
+    layout = tokyo_night_layout(tokyo, sources/'tokyo247/tokyo247_netvlad_v100.source.json',
+                                sources/'tokyo247/tokyo247_netvlad_v100.mat')
+    locations = {
+        '/home/admin123/github/WeatherVPR/src/weather_vpr/inference/robotcar.py':
+            sources / 'robotcar_public/parser.py.txt',
+        '/home/admin123/github/AsymVPR': Path.cwd(),
+        '/home/admin123/github/WORKSPACE/dataset/RobotCar-Seasons':
+            config.get('robotcar_root', '/home/admin123/github/WORKSPACE/dataset/RobotCar-Seasons'),
+    }
+    receipts = ['robotcar_public/night.json', 'robotcar_public/night-rain.json',
+                'gardenspoint/night_day_right.json', 'gardenspoint/night_day_left.json']
+    return [tokyo105(tokyo, layout), svox(data),
+            *(load_protocol(sources / name, locations) for name in receipts),
+            msls('test', data), msls('val', data)]
+
+
+def protocols():
+    tokyo = build_benchmark('tokyo247')
+    night = tokyo105(tokyo, tokyo_night_layout(tokyo))
     old = json.loads(Path('results/night_backfill_v2/summary.json').read_text())
     original = json.loads(Path('results/evaluation/summary.json').read_text())
     sources = {name: next(iter(rows.values()))['gallery_cache']

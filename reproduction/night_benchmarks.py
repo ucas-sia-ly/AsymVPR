@@ -30,8 +30,8 @@ def positives(refcoords, qcoords):
     return [np.asarray(sorted(x), np.int64) for x in cKDTree(r).query_ball_point(q, 25.)]
 
 
-def msls(split):
-    root = ROOT / f'msls_{split}'
+def msls(split, dataset_root=None):
+    root = Path(dataset_root or ROOT) / f'msls_{split}'
     cities = ['cph', 'sf'] if split == 'val' else ['miami', 'athens', 'buenosaires', 'stockholm', 'bengaluru', 'kampala']
     refs, queries, gt, sources = [], [], [], {}
     excluded = 0
@@ -65,8 +65,8 @@ def msls(split):
              positive='same-city UTM Euclidean <=25m',excluded_no_positive=excluded),sources)
 
 
-def svox():
-    root = ROOT / 'svox/images/test'
+def svox(dataset_root=None):
+    root = Path(dataset_root or ROOT) / 'svox/images/test'
     refs, queries = sorted((root/'gallery').glob('*.jpg')), sorted((root/'queries_night').glob('*.jpg'))
     def xy(p):
         fields = p.name.split('@')

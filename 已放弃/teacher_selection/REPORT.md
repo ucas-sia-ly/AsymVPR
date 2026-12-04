@@ -24,3 +24,11 @@
 | ratio_1to8_epoch04_night_backfill_v1 | 13 |
 | student_ratio_teachers_nightselect_v2 | 21 |
 | student_ratio_teachers_v1 | 53 |
+
+2026-12-05 将以下已退役运行的本机文件迁入本目录的 `runs/`，与上表中的 JSON 快照对应。两组比例搜索的 1∶8 均复用其他运行保存的模型。
+
+- `boq_checkpoint_ratios_v1`
+- `boq_ratio_ablation_v1`
+- `boq_dinob_gsv_ratio_full10`
+- `boq_checkpoint_night_only_v1`
+- `boq_generated_only_v1`

@@ -1,0 +1,38 @@
+{
+ "domains": [
+  "night",
+  "rain",
+  "snow",
+  "sun",
+  "overcast"
+ ],
+ "dropped_per_domain": {
+  "night": 61,
+  "overcast": 67,
+  "rain": 65,
+  "snow": 69,
+  "sun": 68
+ },
+ "exclusion": "drop queries within 50 m of any SVOX test/val gallery or query image",
+ "gallery_images": 22232,
+ "gallery_within_buffer_of_test": 308,
+ "limitations": [
+  "Same city (Oxford) and camera as SVOX test: a validation for this target, not an unseen-domain test.",
+  "Domain queries are ~700 each: one query is ~0.15 pp; read paired counts, not small R@1 gaps."
+ ],
+ "manifest": "/home/admin123/github/WORKSPACE/outputs/qwen_curriculum/state/weather_validation/svox_train_weather.json",
+ "manifest_sha256": "e0277b43947ede70a8fe8062c5e0a4077c98417d185b2bb4574d2412ae6051ad",
+ "positive_rule": "UTM distance <= 25 m to train gallery",
+ "queries_per_domain": {
+  "night": 641,
+  "overcast": 638,
+  "rain": 685,
+  "snow": 645,
+  "sun": 644
+ },
+ "queries_without_positive": 0,
+ "role": "natural_weather_validation",
+ "root": "/home/admin123/github/WORKSPACE/dataset/svox",
+ "source": "official SVOX train split",
+ "version": 1
+}

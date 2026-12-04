@@ -17,3 +17,9 @@ Git 仅收录这些紧凑结果及必要报告，本机的详细维护清单仍�
 
 纯真实、不筛选、全生成与比例模型继续留在主项目 `runs/`。已停止的比例队列结果没有被归为已放弃，也没有冒充完成。旧 P64 对照推理权重继续保存在 `checkpoints/p64_reference_controls/`。
 全量未筛选成员表与 SF-XL 协议已独立保存至 `runs/shared/`，原三个兼容软链接已移除。
+
+## 2026-12-05 归档
+
+- [旧 1∶1、1∶8 教师独立学生](retired_student_teachers/REPORT.md)
+- [29,560 对子集退化实验](camera_subset_29560/REPORT.md)
+- [旧教师比例搜索、4∶1 训练与纯生成夜图实验](teacher_selection/REPORT.md)

@@ -461,11 +461,23 @@ def load_records(config, split):
     directory = Path(config["input_dir"]).expanduser().resolve()
     summary = _json(directory / "summary.json")
     _validate_frozen(config, directory, summary)
+    selected = None
+    if split == "train" and "train_selection" in config:
+        selection_path = Path(config["train_selection"])
+        if _sha256(selection_path) != config["train_selection_sha256"]:
+            raise NightDataIntegrityError("Training membership checksum changed")
+        selection = _json(selection_path)
+        selected = set(selection["allowed_sample_ids"])
+        if (len(selected) != len(selection["allowed_sample_ids"]) or
+                selection["source_snapshot_sha256"] != summary["manifest_sha256"]):
+            raise NightDataIntegrityError("Training membership differs from frozen snapshot")
     records = []
     with (directory / "records.jsonl").open(encoding="utf-8") as stream:
         for line in stream:
             row = json.loads(line)
             if split != "all" and row["split"] != split:
+                continue
+            if selected is not None and row["sample_id"] not in selected:
                 continue
             for role in ("source", "night"):
                 path = Path(row[f"{role}_path"])
@@ -475,4 +487,6 @@ def load_records(config, split):
                 if (stat.st_size, stat.st_mtime_ns) != (row[f"{role}_size"], row[f"{role}_mtime_ns"]):
                     raise NightDataIntegrityError(f"Frozen {role} image changed since the SHA/decode audit: {path}")
             records.append(row)
+    if selected is not None and {row["sample_id"] for row in records} != selected:
+        raise NightDataIntegrityError("Training membership includes samples outside the train split")
     return records

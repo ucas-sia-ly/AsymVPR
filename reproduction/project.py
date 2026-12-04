@@ -21,6 +21,8 @@ def path_status(path):
 
 def inspect(config_path=None):
     configs = ([Path(config_path)] if config_path else [
+        ROOT / "configs/mobilevitv2/day.json",
+        ROOT / "configs/mobilevitv2/night.json",
         ROOT / "configs/teacher.json",
         ROOT / "configs/student_day_8192.json",
         ROOT / "configs/student_night_8192.json",

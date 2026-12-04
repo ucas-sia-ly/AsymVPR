@@ -29,5 +29,13 @@ transforms and training setup from the same pinned BoQ `train.py`, `src/model.py
 and `src/dataloaders/datamodule.py`. Copyright and MIT terms remain in
 `LICENSE.boq`. The local runner adds indexed-data adapters, exact generated-view
 quotas and Trainroom logging. The AdaptVPR [training protocol and Table IX](https://arxiv.org/html/2609.04369v1#S4.T9)
-inform fixed-pool, equal-step real/synthetic comparisons; no AdaptVPR generation
-or verification code is vendored.
+inform fixed-pool, equal-step real/synthetic comparisons.
+
+The night audit adapts the user's WORKSPACE geometry and CLIP checks from
+AdaptVPR, and retains the original byte-bound v4.1 signal and v4.2 decision
+modules. The audit runtime archive contains unmodified source files and original licenses
+from DINOv2 (Meta), VisMatch and LightGlue for the calibrated runtime. Its DINOv2,
+LightGlue, SuperPoint and CLIP model weights are external dependencies. Their identities and the calibration controls are recorded in
+[audit/README.md](audit/README.md). The RobotCar parser snapshot comes from the
+user's WeatherVPR project. The Tokyo metadata receipt identifies the NetVLAD
+dataset source and archive member.

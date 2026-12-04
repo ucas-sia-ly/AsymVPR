@@ -7,25 +7,33 @@ import numpy as np
 from reproduction.benchmarks import Benchmark, checked_positives, json_sha256, sha256
 
 
-def load_protocol(path):
+def load_protocol(path, locations=None):
     path = Path(path)
     record = json.loads(path.read_text())
     body = {k: v for k, v in record.items() if k != 'record_sha256'}
     if record.get('record_sha256') != json_sha256(body):
         raise ValueError(f'Protocol receipt checksum mismatch: {path}')
-    for source, checksum in body['source_files'].items():
+    def local(value):
+        target = Path(value)
+        for old_root, new_root in (locations or {}).items():
+            if target.is_relative_to(old_root):
+                return Path(new_root) / target.relative_to(old_root)
+        return target
+
+    sources = {str(local(source)): checksum for source, checksum in body['source_files'].items()}
+    for source, checksum in sources.items():
         if sha256(source) != checksum:
             raise ValueError(f'Night ground-truth source changed: {source}')
     for image, checksum in body.get('image_sha256', {}).items():
-        if sha256(image) != checksum:
+        if sha256(local(image)) != checksum:
             raise ValueError(f'Gardens original-image mapping bytes changed: {image}')
-    refs = [Path(p).resolve(strict=True) for p in body['references']]
-    queries = [Path(p).resolve(strict=True) for p in body['queries']]
+    refs = [local(p).resolve(strict=True) for p in body['references']]
+    queries = [local(p).resolve(strict=True) for p in body['queries']]
     if set(refs) & set(queries):
         raise ValueError('Additional night protocol has overlapping query/gallery files')
     gt = checked_positives([np.asarray(row) for row in body['positives']], len(refs), len(queries))
-    return Benchmark(body['name'], Path(body['root']), refs, queries, gt, body['protocol'],
-                     {str(path.resolve()): sha256(path), **body['source_files']})
+    return Benchmark(body['name'], local(body['root']), refs, queries, gt, body['protocol'],
+                     {str(path.resolve()): sha256(path), **sources})
 
 
 def sped():

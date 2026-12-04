@@ -10,7 +10,7 @@ from reproduction import evaluate
 from reproduction.asym_model import GalleryBoQ
 from reproduction.benchmarks import json_sha256, sha256
 from reproduction.feature_io import BoundedFeatureRows
-from reproduction.gsv_night_transfer import HistoricalStudent, checkpoint_for_evaluation, protocols
+from reproduction.gsv_night_transfer import HistoricalStudent, checkpoint_for_evaluation, protocols, standalone_night_protocols
 from reproduction.monitoring import TrainingLogger
 from reproduction.night_backfill import checked_metrics, ExtractionLogger
 from reproduction.run import configure_cuda
@@ -33,11 +33,15 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('stage', choices=['teacher','student'])
     parser.add_argument('--root', type=Path, default=ROOT)
+    parser.add_argument('--config', type=Path, help='defaults to ROOT/night.json')
+    parser.add_argument('--standalone', action='store_true', help='student best and last on eight night protocols')
     parser.add_argument('--previous-teacher', type=Path, default=OLD)
     parser.add_argument('--night-only', action='store_true', help='Evaluate the night-query protocols, excluding diagnostics')
     args = parser.parse_args()
     stage = args.stage
-    config = json.loads((args.root/'night.json').read_text())
+    if args.standalone and stage != 'student':
+        parser.error('--standalone requires the student stage')
+    config = json.loads((args.config or args.root/'night.json').read_text())
     teacher = Path(config['teacher_weights'])
     models = {'previous_final': args.previous_teacher/'final.pt',
               'previous_best': args.previous_teacher/'best_night_mean.pt', 'new_best': teacher}
@@ -46,16 +50,27 @@ def main():
         done = json.loads((directory/'completed.json').read_text())
         models = {name: checkpoint_for_evaluation(directory,done,last)[0]
                   for name,last in [('new_best',False),('new_last',True)]}
-    previous = json.loads((PREVIOUS/'summary.json').read_text())
-    benches, unavailable = protocols()
+    if args.standalone:
+        previous = None
+        benches = [(bench, None) for bench in standalone_night_protocols(config)]
+        unavailable = {}
+    else:
+        previous = json.loads((PREVIOUS/'summary.json').read_text())
+        benches, unavailable = protocols()
     if args.night_only:
         benches = [(b, source) for b, source in benches if not b.name.endswith('_diagnostic')]
     out = args.root/(stage+'_transfer')
+    existing = out/'summary.json'
+    if existing.exists():
+        saved = json.loads(existing.read_text())
+        if saved.get('standalone', False) != args.standalone:
+            raise ValueError(f'Output already contains a different evaluation mode: {out}')
     out.mkdir(parents=True,exist_ok=True)
     configure_cuda()
     torch.set_num_threads(4)
     torch.backends.cuda.matmul.allow_tf32 = torch.backends.cudnn.allow_tf32 = False
     torch.set_float32_matmul_precision('highest')
+    descriptions = {bench.name: bench.describe() for bench, _ in benches}
     rows = {}
     hashes = {name:sha256(path) for name,path in models.items()}
     with TrainingLogger(config=dict(stage=stage,models=hashes), total_steps=len(benches)*len(models)) as logger:
@@ -83,9 +98,10 @@ def main():
                 np.save(dest/(label+'_hits.npy'),hits)
                 np.save(dest/(label+'_top10.npy'),pred)
                 row = dict(metrics_percent=metric, checkpoint_sha256=hashes[label],teacher_sha256=gallery_sha)
-                desc = bench.describe()
-                if stage == 'student':
-                    if previous['protocols'][name] != desc:
+                if args.standalone:
+                    controls = {}
+                elif stage == 'student':
+                    if previous['protocols'][name] != descriptions[name]:
                         raise ValueError('Historical evaluation protocol changed: '+name)
                     controls = {'current_student':PREVIOUS/name/'conditional_hits.npy'}
                     if sha256(controls['current_student']) != previous['results'][name]['conditional']['hits_sha256']:
@@ -100,7 +116,7 @@ def main():
                 rows.setdefault(name,{})[label] = row
                 step+=1
                 logger.log(step,**{f'{name}/{label}/{k}':v for k,v in metric.items()})
-                evaluate.atomic_json(out/'summary.json',dict(results=rows,unavailable=unavailable,
+                evaluate.atomic_json(out/'summary.json',dict(results=rows,unavailable=unavailable,protocols=descriptions,standalone=args.standalone,
                     models=hashes,status='complete' if step==len(benches)*len(models) else 'running'))
             del gallery_model,query_model
             torch.cuda.empty_cache()

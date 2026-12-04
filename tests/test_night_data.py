@@ -165,3 +165,27 @@ def test_published_release_uses_local_pairs_and_preserves_quality_status(tmp_pat
         load_records(config, "all")
     with pytest.raises(NightDataIntegrityError, match="Invalid night release completion receipt"):
         build_snapshot({**config, "input_dir": str(tmp_path / "second_snapshot")})
+
+
+def test_train_membership_preserves_gallery_order_and_holdout(tmp_path):
+    config, _, _ = fixture(tmp_path)
+    snapshot = build_snapshot(config)
+    original = load_records(config, "all")
+    valid = load_records(config, "val")
+    train = load_records(config, "train")
+    selected = train[::2]
+    path = tmp_path / "selection.json"
+    selection = dict(source_snapshot_sha256=snapshot["manifest_sha256"],
+                     allowed_sample_ids=[r["sample_id"] for r in reversed(selected)])
+    write_json(path, selection)
+    config.update(train_selection=str(path), train_selection_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+    assert load_records(config, "train") == selected
+    assert load_records(config, "all") == original
+    assert load_records(config, "val") == valid
+    selection["allowed_sample_ids"].append(valid[0]["sample_id"])
+    write_json(path, selection)
+    with pytest.raises(NightDataIntegrityError, match="checksum"):
+        load_records(config, "train")
+    config["train_selection_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    with pytest.raises(NightDataIntegrityError, match="outside the train split"):
+        load_records(config, "train")
