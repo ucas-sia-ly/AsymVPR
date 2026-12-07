@@ -27,7 +27,7 @@ def replay_inputs(tmp_path):
         path = tmp_path / f'night_{index}.png'
         Image.new('RGB', (8, 8), (80, 10 + index, 20)).save(path)
         source = [0, 1, 4, 5][index % 4]
-        records.append(dict(night_path=str(path), source_index=source,
+        records.append(dict(night_path=str(path), night_sha256=f'{index:064x}', source_index=source,
                             label=int(labels[source]), split='train'))
     val = dict(night_path=str(tmp_path / 'heldout.png'), source_index=2, label=7, split='val')
     # The all-record order deliberately differs from the train-record order.
@@ -54,8 +54,9 @@ def test_replay_item_keeps_global_labels_and_all_snapshot_teacher_row(replay_inp
     records, all_records, config, labels = replay_inputs
     dataset = night_train.PairedReplay(records, all_records, config, epoch=0)
     for index in range(len(dataset)):
-        night, day, teacher_row, source, label, replay_row = dataset[index]
+        night, day, teacher_row, source, label, replay_row, flags = dataset[index]
         expected = records[int(dataset.order[index])]
+        assert sum(flags[2:7]) == 1
         assert night.shape == day.shape == (3, 8, 8)
         assert all_records[teacher_row]['night_path'] == expected['night_path']
         assert (source, label) == (expected['source_index'], expected['label'])
@@ -165,3 +166,11 @@ def test_resume_refuses_different_experiment_or_input_lineage(cpu_checkpoint, fi
     with pytest.raises(RuntimeError, match='config or immutable input lineage'):
         restore_cpu(state, config, lineage)
     assert cuda_calls == []
+
+
+def test_snapshot_config_requires_audit_selection_before_training(monkeypatch):
+    import sys
+    monkeypatch.setattr(sys, 'argv', ['night_train', '--config', 'configs/mobilevitv2/night.json',
+                                      '--stage', 'train'])
+    with pytest.raises(ValueError, match='audit select'):
+        night_train.main()

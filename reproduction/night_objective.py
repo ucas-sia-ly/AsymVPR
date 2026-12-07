@@ -8,7 +8,7 @@ from reproduction.asym_model import asym_loss
 
 
 def mix_night_target(teacher_night, teacher_source_day, *, gate_cos_min=.2,
-                     gate_cos_span=.5, max_night_weight=.5):
+                     gate_cos_span=.5, max_night_weight=.5, fixed_night_teacher_weight=None):
     """Return detached unit targets, night weights and teacher cosine agreement.
 
     The agreement is a soft weighting signal, not an image-quality label. With
@@ -29,6 +29,10 @@ def mix_night_target(teacher_night, teacher_source_day, *, gate_cos_min=.2,
         night = F.normalize(teacher_night.detach(), dim=-1)
         agreement = (day * night).sum(-1).clamp(-1., 1.)
         weight = max_night_weight * ((agreement - gate_cos_min) / gate_cos_span).clamp(0., 1.)
+        if fixed_night_teacher_weight is not None:
+            if not 0 <= fixed_night_teacher_weight <= 1:
+                raise ValueError("Fixed night teacher weight must be in [0, 1]")
+            weight = torch.full_like(weight, fixed_night_teacher_weight)
         target = F.normalize((1. - weight[:, None]) * day + weight[:, None] * night, dim=-1)
     return target, weight, agreement
 
@@ -37,13 +41,14 @@ def night_objective(q_night, q_replay, *, teacher_night, teacher_source_day,
                     teacher_replay_day, night_place_ids, replay_place_ids,
                     centroids, variances, temperature=.05, gamma=15.,
                     chunk_size=4096, gate_cos_min=.2, gate_cos_span=.5,
-                    max_night_weight=.5, night_loss_weight=.5):
+                    max_night_weight=.5, night_loss_weight=.5,
+                    fixed_night_teacher_weight=None):
     """Weight night and day-replay Eq. (8) losses with detached diagnostics.
 
     Both ID vectors index the original global GSV bank. The night ID is the
     exact source day's place ID; it is never renumbered within a night subset.
     The original daytime covariance remains fixed on both branches.
-    Students are unit descriptors from EfficientViTBoQ. Teachers and bank
+    Students are unit descriptors from StudentBoQ. Teachers and bank
     arrays are precomputed/frozen. A caller can make one student forward over
     a concatenated night/day batch, then split its output for this objective.
     """
@@ -61,7 +66,8 @@ def night_objective(q_night, q_replay, *, teacher_night, teacher_source_day,
     if not 0 <= night_loss_weight <= 1:
         raise ValueError('Night loss weight must be between zero and one')
     target, weight, agreement = mix_night_target(teacher_night, teacher_source_day,
-        gate_cos_min=gate_cos_min, gate_cos_span=gate_cos_span, max_night_weight=max_night_weight)
+        gate_cos_min=gate_cos_min, gate_cos_span=gate_cos_span, max_night_weight=max_night_weight,
+        fixed_night_teacher_weight=fixed_night_teacher_weight)
     # One global-bank pass for the real mixed batch; group means retain configured
     # night/replay weighting even when the two branch lengths differ.
     losses = asym_loss(torch.cat((q_night, q_replay)),

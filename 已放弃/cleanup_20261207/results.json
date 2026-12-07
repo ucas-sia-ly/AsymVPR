@@ -1,0 +1,276 @@
+{
+  "removed_runs": [
+    {
+      "path": "runs/dinov2_boq_drop_reject",
+      "files": 41,
+      "bytes": 1419618386
+    },
+    {
+      "path": "runs/paired_boq_drop_reject",
+      "files": 47,
+      "bytes": 1126874289
+    },
+    {
+      "path": "runs/boq_b2_mixed_camera_v1",
+      "files": 144,
+      "bytes": 1911199745
+    },
+    {
+      "path": "runs/boq_b2_night_v1",
+      "files": 884,
+      "bytes": 5015672143
+    },
+    {
+      "path": "runs/boq_dinob_gsv_night_clean",
+      "files": 16,
+      "bytes": 944591607
+    },
+    {
+      "path": "runs/boq_dinob_gsv_night_degraded",
+      "files": 16,
+      "bytes": 944591600
+    },
+    {
+      "path": "runs/boq_dinob_official_ratios_v1",
+      "files": 5,
+      "bytes": 14249
+    },
+    {
+      "path": "runs/boq_dinob_official_real_memory_v2",
+      "files": 51,
+      "bytes": 2920519085
+    },
+    {
+      "path": "runs/boq_no_degradation_control_v1",
+      "files": 29,
+      "bytes": 2291090297
+    },
+    {
+      "path": "runs/boq_official_checkpoint_quality_plan_v3",
+      "files": 5,
+      "bytes": 22713900
+    },
+    {
+      "path": "runs/boq_official_quality_ablation_v1",
+      "files": 304,
+      "bytes": 838302249
+    },
+    {
+      "path": "runs/boq_official_quality_nightmean_v2",
+      "files": 1068,
+      "bytes": 875304786
+    },
+    {
+      "path": "runs/boq_real_vs_generated_day_v1",
+      "files": 149,
+      "bytes": 18900109119
+    },
+    {
+      "path": "runs/gsv_conditional_night_v1",
+      "files": 289,
+      "bytes": 3100022582
+    },
+    {
+      "path": "runs/gsv_night_comparison",
+      "files": 304,
+      "bytes": 3766293233
+    },
+    {
+      "path": "runs/gsv_night_transfer",
+      "files": 234,
+      "bytes": 2373604827
+    },
+    {
+      "path": "runs/mobilevitv2_100_conditional",
+      "files": 14,
+      "bytes": 33460636574
+    },
+    {
+      "path": "runs/mobilevitv2_distilled_loss_ablation",
+      "files": 650,
+      "bytes": 30662604984
+    },
+    {
+      "path": "runs/ratio_1to8_epoch04_night_backfill_v1",
+      "files": 22,
+      "bytes": 1184039629
+    },
+    {
+      "path": "checkpoints/p64_reference_controls",
+      "files": 6,
+      "bytes": 1611527479
+    },
+    {
+      "path": "已放弃/camera_subset_29560/runs",
+      "files": 723,
+      "bytes": 15975672642
+    },
+    {
+      "path": "已放弃/retired_student_teachers/runs",
+      "files": 194,
+      "bytes": 51601831243
+    },
+    {
+      "path": "已放弃/teacher_selection/runs",
+      "files": 2177,
+      "bytes": 53879110517
+    },
+    {
+      "path": "runs/conditional_teacher_1to8/day",
+      "files": 23,
+      "bytes": 1161656288
+    },
+    {
+      "path": "runs/conditional_teacher_1to8/day_cache",
+      "files": 14,
+      "bytes": 33460636574
+    },
+    {
+      "path": "runs/conditional_teacher_1to8/day.json",
+      "files": 1,
+      "bytes": 937
+    },
+    {
+      "path": "runs/conditional_teacher_1to8/initial_cache",
+      "files": 30,
+      "bytes": 10860437958
+    },
+    {
+      "path": "runs/conditional_teacher_1to8/initial_evaluation",
+      "files": 17,
+      "bytes": 1649695
+    },
+    {
+      "path": "runs/conditional_teacher_1to8/inputs",
+      "files": 7,
+      "bytes": 518594297
+    },
+    {
+      "path": "runs/conditional_teacher_1to8/night",
+      "files": 139,
+      "bytes": 1912221450
+    },
+    {
+      "path": "runs/conditional_teacher_1to8/night_cache",
+      "files": 9,
+      "bytes": 4170893860
+    },
+    {
+      "path": "runs/conditional_teacher_1to8/night.json",
+      "files": 1,
+      "bytes": 2472
+    },
+    {
+      "path": "runs/conditional_teacher_1to8/student_teacher.json",
+      "files": 1,
+      "bytes": 278
+    },
+    {
+      "path": "runs/conditional_teacher_1to8/student_transfer",
+      "files": 41,
+      "bytes": 2059620
+    },
+    {
+      "path": "runs/conditional_teacher_1to8/transfer_cache",
+      "files": 231,
+      "bytes": 37305647982
+    },
+    {
+      "path": "runs/conditional_teacher_1to8/teacher_launch.json",
+      "files": 1,
+      "bytes": 1011
+    },
+    {
+      "path": "runs/conditional_teacher_1to8/stages.json",
+      "files": 1,
+      "bytes": 327
+    },
+    {
+      "path": "runs/conditional_teacher_1to8/__pycache__",
+      "files": 0,
+      "bytes": 0
+    },
+    {
+      "path": "runs/conditional_teacher_1to8_drop_reject/runtime",
+      "files": 67,
+      "bytes": 700266
+    },
+    {
+      "path": "runs/mobilevitv2_drop_reject/audit_runtime",
+      "files": 5,
+      "bytes": 68150
+    },
+    {
+      "path": "results/night_backfill_v2/evaluation_source",
+      "files": 16,
+      "bytes": 153424
+    },
+    {
+      "path": "results/mixed_night_suite_v1/evaluation_source",
+      "files": 10,
+      "bytes": 79812
+    }
+  ],
+  "removed_source_files": [
+    "runs/mobilevitv2_drop_reject/rebuild.sh",
+    "runs/mobilevitv2_drop_reject/pipeline.py",
+    "runs/mobilevitv2_drop_reject/build_selection.py",
+    "runs/mobilevitv2_drop_reject/night/source_snapshot/reproduction/camera_augmentation.py",
+    "runs/mobilevitv2_drop_reject/night/source_snapshot/reproduction/asym_model.py",
+    "runs/mobilevitv2_drop_reject/night/source_snapshot/reproduction/night_train.py",
+    "runs/mobilevitv2_drop_reject/night/source_snapshot/reproduction/run.py",
+    "runs/mobilevitv2_drop_reject/night/source_snapshot/reproduction/benchmarks.py",
+    "runs/mobilevitv2_drop_reject/night/source_snapshot/reproduction/conditional_camera.py",
+    "runs/mobilevitv2_drop_reject/night/source_snapshot/reproduction/evaluate.py",
+    "runs/mobilevitv2_drop_reject/night/source_snapshot/reproduction/monitoring.py",
+    "runs/mobilevitv2_drop_reject/night/source_snapshot/reproduction/feature_io.py",
+    "runs/mobilevitv2_drop_reject/night/source_snapshot/reproduction/data.py",
+    "runs/mobilevitv2_drop_reject/night/source_snapshot/reproduction/gsv_night_camera.py",
+    "runs/mobilevitv2_drop_reject/night/source_snapshot/reproduction/path_resolver.py",
+    "runs/mobilevitv2_drop_reject/night/source_snapshot/reproduction/night_data.py",
+    "runs/mobilevitv2_drop_reject/night/source_snapshot/reproduction/night_objective.py",
+    "runs/mobilevitv2_drop_reject/night/source_snapshot/reproduction/night_eval.py",
+    "runs/mobilevitv2_drop_reject/night/source_snapshot/src/backbones.py",
+    "runs/mobilevitv2_drop_reject/night/source_snapshot/src/boq.py",
+    "runs/conditional_teacher_1to8/evaluate_last_night.py",
+    "runs/efficientvit_b2_drop_reject/night/source_snapshot/reproduction/camera_augmentation.py",
+    "runs/efficientvit_b2_drop_reject/night/source_snapshot/reproduction/asym_model.py",
+    "runs/efficientvit_b2_drop_reject/night/source_snapshot/reproduction/night_train.py",
+    "runs/efficientvit_b2_drop_reject/night/source_snapshot/reproduction/run.py",
+    "runs/efficientvit_b2_drop_reject/night/source_snapshot/reproduction/benchmarks.py",
+    "runs/efficientvit_b2_drop_reject/night/source_snapshot/reproduction/conditional_camera.py",
+    "runs/efficientvit_b2_drop_reject/night/source_snapshot/reproduction/evaluate.py",
+    "runs/efficientvit_b2_drop_reject/night/source_snapshot/reproduction/monitoring.py",
+    "runs/efficientvit_b2_drop_reject/night/source_snapshot/reproduction/feature_io.py",
+    "runs/efficientvit_b2_drop_reject/night/source_snapshot/reproduction/data.py",
+    "runs/efficientvit_b2_drop_reject/night/source_snapshot/reproduction/path_resolver.py",
+    "runs/efficientvit_b2_drop_reject/night/source_snapshot/reproduction/night_data.py",
+    "runs/efficientvit_b2_drop_reject/night/source_snapshot/reproduction/night_objective.py",
+    "runs/efficientvit_b2_drop_reject/night/source_snapshot/reproduction/night_eval.py",
+    "runs/efficientvit_b2_drop_reject/night/source_snapshot/src/backbones.py",
+    "runs/efficientvit_b2_drop_reject/night/source_snapshot/src/boq.py",
+    "runs/conditional_teacher_1to8_drop_reject/launch.sh",
+    "runs/conditional_teacher_1to8_drop_reject/evaluate_teacher.py",
+    "runs/mobilevitv2_target_ablation/C_mean/night/source_snapshot/reproduction/camera_augmentation.py",
+    "runs/mobilevitv2_target_ablation/C_mean/night/source_snapshot/reproduction/asym_model.py",
+    "runs/mobilevitv2_target_ablation/C_mean/night/source_snapshot/reproduction/night_train.py",
+    "runs/mobilevitv2_target_ablation/C_mean/night/source_snapshot/reproduction/run.py",
+    "runs/mobilevitv2_target_ablation/C_mean/night/source_snapshot/reproduction/benchmarks.py",
+    "runs/mobilevitv2_target_ablation/C_mean/night/source_snapshot/reproduction/conditional_camera.py",
+    "runs/mobilevitv2_target_ablation/C_mean/night/source_snapshot/reproduction/evaluate.py",
+    "runs/mobilevitv2_target_ablation/C_mean/night/source_snapshot/reproduction/monitoring.py",
+    "runs/mobilevitv2_target_ablation/C_mean/night/source_snapshot/reproduction/feature_io.py",
+    "runs/mobilevitv2_target_ablation/C_mean/night/source_snapshot/reproduction/data.py",
+    "runs/mobilevitv2_target_ablation/C_mean/night/source_snapshot/reproduction/path_resolver.py",
+    "runs/mobilevitv2_target_ablation/C_mean/night/source_snapshot/reproduction/night_data.py",
+    "runs/mobilevitv2_target_ablation/C_mean/night/source_snapshot/reproduction/night_objective.py",
+    "runs/mobilevitv2_target_ablation/C_mean/night/source_snapshot/reproduction/night_eval.py",
+    "runs/mobilevitv2_target_ablation/C_mean/night/source_snapshot/src/backbones.py",
+    "runs/mobilevitv2_target_ablation/C_mean/night/source_snapshot/src/boq.py",
+    "reproduction/paired_boq.py",
+    "reproduction/train_dino_night.py",
+    "reproduction/train_paired_boq.py",
+    "output/pdf/night_ablation_zh/make_figure.py"
+  ],
+  "result_records": 7026
+}

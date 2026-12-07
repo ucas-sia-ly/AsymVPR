@@ -1,6 +1,6 @@
 """FP32 asymmetric VPR evaluation with bounded-memory, resumable feature caches.
 
-python -m reproduction.evaluate --dataset msls --checkpoint checkpoints/boq_b2_best.pt
+python -m reproduction.evaluate --dataset msls --checkpoint runs/reproduce_mobilevitv2/day/train/best.pt
 Use --manifest-only to validate all paths/protocols without loading a model.
 """
 import argparse
@@ -288,42 +288,10 @@ def recall_at_k(predictions, positives, ks=(1, 5, 10)):
              for row, gt in zip(predictions, positives)])) for k in ks}
 
 
-def legacy_msls_reference(config, benchmark, identity, path):
-    """Explicit legacy reuse: reconstruct original extraction order and disclose limits."""
-    from reproduction.data import msls
-    path = Path(path)
-    parent = path.parent
-    source_identity = json.loads((parent / 'provenance.json').read_text())
-    for key in ('teacher_sha256', 'image_size', 'descriptor_dim', 'transform', 'precision'):
-        expected = identity['model_sha256'] if key == 'teacher_sha256' else identity[key]
-        if source_identity.get(key) != expected:
-            raise RuntimeError(f'Legacy MSLS provenance mismatch: {key}')
-    progress = json.loads(path.with_suffix('.progress.json').read_text())
-    original_config = dict(config, msls_root=str(benchmark.root))
-    paths, nrefs, positives = msls(original_config)
-    original_paths = [(benchmark.root / str(p)).resolve() for p in paths[:nrefs]]
-    if original_paths != benchmark.references or any(not np.array_equal(a, b) for a, b in zip(positives, benchmark.positives)):
-        raise ValueError('Legacy MSLS manifest/positive order differs from evaluation')
-    features = np.load(path, mmap_mode='r')
-    if features.dtype != np.float32 or features.shape != (len(paths), identity['descriptor_dim']):
-        raise ValueError('Legacy MSLS feature shape/dtype mismatch')
-    if progress != dict(rows=len(paths), total=len(paths)):
-        raise ValueError('Legacy MSLS extraction is incomplete')
-    metadata_files = [Path(p) for p in benchmark.source_files]
-    if any(p.stat().st_mtime_ns > path.stat().st_mtime_ns for p in metadata_files):
-        raise ValueError('Legacy MSLS metadata newer than feature cache; order cannot be verified')
-    note = dict(source=str(path.resolve()), feature_sha256=sha256(path),
-                verified=['teacher checksum', 'transform/precision/dimension', 'completion',
-                          'reconstructed original msls() manifest and positive order', 'metadata predates cache'],
-                limitations=['legacy provenance did not record input-order hash or TF32 setting'],
-                provenance=source_identity)
-    return features[:nrefs], note
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--config', default='configs/boq_b2.json')
-    parser.add_argument('--checkpoint', default='checkpoints/boq_b2_best.pt')
+    parser.add_argument('--config', default='configs/mobilevitv2/day.json')
+    parser.add_argument('--checkpoint', default='runs/reproduce_mobilevitv2/day/train/best.pt')
     parser.add_argument('--dataset', nargs='+', choices=(*DATASETS, 'all'), default=['msls'])
     parser.add_argument('--dataset-root', default='/home/admin123/github/datasets')
     parser.add_argument('--metadata-root', default='/home/admin123/third_party/salad/datasets')
@@ -331,7 +299,6 @@ def main():
     parser.add_argument('--nordland-protocol', choices=['paper', 'salad'], default='paper')
     parser.add_argument('--cache-dir', default='artifacts/evaluation_cache')
     parser.add_argument('--output-dir', default='runs/evaluation')
-    parser.add_argument('--legacy-msls-cache', help='Explicitly reuse old teacher cache, with disclosed provenance limits')
     parser.add_argument('--manifest-only', action='store_true')
     parser.add_argument('--batch-size', type=int, default=64)
     parser.add_argument('--workers', type=int, default=6)
@@ -358,7 +325,7 @@ def main():
     if args.manifest_only:
         return
     import torch
-    from reproduction.asym_model import EfficientViTBoQ, GalleryBoQ
+    from reproduction.asym_model import StudentBoQ, GalleryBoQ
     from reproduction.monitoring import TrainingLogger
     torch.set_num_threads(args.cpu_threads)
     torch.set_float32_matmul_precision('highest')
@@ -378,19 +345,12 @@ def main():
         'gallery': feature_identity(b.references, config, teacher_sha, 'gallery_teacher'),
         'query': feature_identity(b.queries, config, checkpoint_sha, 'query_student'),
     } for b in benches}
-    legacy = {}
-    if args.legacy_msls_cache:
-        if 'msls' not in names:
-            raise ValueError('--legacy-msls-cache requires MSLS in --dataset')
-        b = next(b for b in benches if b.name == 'msls')
-        _, legacy['msls'] = legacy_msls_reference(config, b, identities['msls']['gallery'], args.legacy_msls_cache)
     log_dir = Path(os.environ.get('TRAIN_TERMINAL_RUN_DIR', str(output)))
     with TrainingLogger(run_dir=log_dir, config=dict(vars(args), precision='float32', tf32=False)) as logger:
         # Each phase owns exactly one model; no teacher/student coexistence.
         for role, constructor in [('gallery', lambda: GalleryBoQ(config)),
-                                  ('query', lambda: EfficientViTBoQ(config, pretrained=False))]:
-            needed = [b for b in benches if not (role == 'gallery' and b.name in legacy)
-                      and not cache_complete(cache / b.name / f'{role}.npy', identities[b.name][role])]
+                                  ('query', lambda: StudentBoQ(config, pretrained=False))]:
+            needed = [b for b in benches if not cache_complete(cache / b.name / f'{role}.npy', identities[b.name][role])]
             if not needed:
                 continue
             model = constructor()
@@ -413,9 +373,7 @@ def main():
                        datasets={})
         for step, b in enumerate(benches, 1):
             with ExitStack() as readers:
-                if b.name in legacy:
-                    refs, _ = legacy_msls_reference(config, b, identities[b.name]['gallery'], args.legacy_msls_cache)
-                elif args.bounded_host_search:
+                if args.bounded_host_search:
                     from reproduction.feature_io import BoundedFeatureRows
                     refs = readers.enter_context(BoundedFeatureRows(cache / b.name / 'gallery.npy'))
                 else:
@@ -438,7 +396,7 @@ def main():
                           difference_percentage_points={key: metrics[key] - val for key, val in paper.items()},
                           search_seconds=time.monotonic() - start,
                           search_memory=search_info,
-                          gallery_cache=legacy.get(b.name) or dict(path=str((cache / b.name / 'gallery.npy').resolve()),
+                          gallery_cache=dict(path=str((cache / b.name / 'gallery.npy').resolve()),
                             feature_sha256=sha256(cache / b.name / 'gallery.npy'), provenance=identities[b.name]['gallery']),
                           query_cache=dict(path=str((cache / b.name / 'query.npy').resolve()),
                             feature_sha256=sha256(cache / b.name / 'query.npy'), provenance=identities[b.name]['query']),

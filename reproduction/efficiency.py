@@ -10,7 +10,7 @@ import time
 
 import torch
 
-from reproduction.asym_model import EfficientViTBoQ, GalleryBoQ
+from reproduction.asym_model import StudentBoQ, GalleryBoQ
 from reproduction.data import atomic_json
 from reproduction.monitoring import TrainingLogger
 from reproduction.evaluate import load_inference_checkpoint, validate_inference_checkpoint
@@ -26,9 +26,9 @@ def digest(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--config', default='configs/boq_b2.json')
-    parser.add_argument('--checkpoint', default='checkpoints/boq_b2_best.pt')
-    parser.add_argument('--output', default='results/efficiency.json')
+    parser.add_argument('--config', default='runs/reproduce_mobilevitv2/drop_reject/night.json')
+    parser.add_argument('--checkpoint', default='runs/reproduce_mobilevitv2/drop_reject/night/train/best.pt')
+    parser.add_argument('--output', default='runs/reproduce_mobilevitv2/drop_reject/efficiency.json')
     parser.add_argument('--warmup', type=int, default=10)
     parser.add_argument('--iterations', type=int, default=50)
     args = parser.parse_args()
@@ -57,7 +57,7 @@ def main():
             if name == 'gallery':
                 model = GalleryBoQ(c)
             else:
-                model = EfficientViTBoQ(c, pretrained=False)
+                model = StudentBoQ(c, pretrained=False)
                 model.load_state_dict(checkpoint_state['model'], strict=True)
                 del checkpoint_state
             params = sum(p.numel() for p in model.parameters())

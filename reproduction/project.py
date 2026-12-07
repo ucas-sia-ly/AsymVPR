@@ -23,10 +23,6 @@ def inspect(config_path=None):
     configs = ([Path(config_path)] if config_path else [
         ROOT / "configs/mobilevitv2/day.json",
         ROOT / "configs/mobilevitv2/night.json",
-        ROOT / "configs/teacher.json",
-        ROOT / "configs/student_day_8192.json",
-        ROOT / "configs/student_night_8192.json",
-        ROOT / "configs/boq_b2_gsv_night_final.json",
     ])
     entries = []
     for path in configs:
@@ -35,13 +31,6 @@ def inspect(config_path=None):
         config = read_json(path)
         entry = {"config": path_status(path)}
         if config is not None:
-            if "base_config" in config:
-                base = Path(config["base_config"])
-                inherited = read_json(base if base.is_absolute() else ROOT / base)
-                keys = ('gsv_root', 'msls_root', 'base_cache', 'input_dir',
-                        'night_release_root', 'dino_source')
-                config = {**{key: value for key, value in (inherited or {}).items()
-                             if key in keys}, **config}
             entry["descriptor_dim"] = config.get("descriptor_dim")
             entry["proj_channels"] = config.get("proj_channels")
             entry["paths"] = {key: path_status(value) for key, value in config.items()
@@ -52,7 +41,7 @@ def inspect(config_path=None):
         entries.append(entry)
 
     receipt = read_json(ROOT / "generation/recipes/receipt.json")
-    snapshot = read_json(ROOT / "runs/boq_b2_gsv_night_final/inputs/summary.json")
+    snapshot = read_json(ROOT / "runs/reproduce_mobilevitv2/inputs/summary.json")
     results = []
     for path in sorted((ROOT / "results").glob("*/summary.json")):
         value = read_json(path)
@@ -63,12 +52,8 @@ def inspect(config_path=None):
                         "models": list(value.get("models", {}))})
     return {
         "project": str(ROOT),
-        "protocols": {
-            "teacher_official": {"descriptor_dim": 8192, "proj_channels": 512},
-            "student_historical": {"descriptor_dim": 12288, "proj_channels": 384},
-            "compatibility": "教师与学生可按配置使用8192或12288维；维度、投影通道、教师权重、"
-                             "初始化学生、特征缓存与地点统计必须来自同一协议，不能交叉复用。",
-        },
+        "protocols": {"teacher": "DINOv2-B + BoQ", "student": "MobileViTv2-1.0 + BoQ",
+                      "descriptor_dim": 12288, "selection": "drop_reject"},
         "configs": entries,
         "frozen_generation": ({key: receipt.get(key) for key in
                                ("count", "jobs_sha256", "original_manifest_sha256")}

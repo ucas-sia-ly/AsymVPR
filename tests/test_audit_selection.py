@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from audit.selection import file_sha, select
+from audit.selection import RECEIPT, file_sha, select
 
 
 def dataset(tmp_path):
@@ -16,6 +16,8 @@ def dataset(tmp_path):
     ):
         records.append(dict(sample_id=sid, split=split, source_sha256=sid*64, night_sha256='0'*64))
         scores.append(dict(sample_id=sid, geometry=geom, weather=weather, content=content,
+                           content_version='content_safety_dino_v2',
+                           content_calibration_sha256=RECEIPT['calibration_sha256'],
                            source_sha256=sid*64, output_sha256='0'*64))
     snapshot = tmp_path / 'records.jsonl'
     snapshot.write_text(''.join(json.dumps(r)+'\n' for r in records))
@@ -63,5 +65,15 @@ def test_bad_evidence_never_publishes_selection(tmp_path, defect):
         with (tmp_path/'records.jsonl').open('a') as stream:
             stream.write(' ')
     with pytest.raises(ValueError):
+        select(cfg, score_file(tmp_path/'scores.gz', scores), tmp_path/'study')
+    assert not (tmp_path/'study/night.json').exists()
+
+
+@pytest.mark.parametrize('field,value', [('content_version', 'content_safety_v4.2'),
+                                         ('content_calibration_sha256', '0'*64)])
+def test_historical_scores_are_rejected(tmp_path, field, value):
+    cfg, scores = dataset(tmp_path)
+    scores[0][field] = value
+    with pytest.raises(ValueError, match='DINO-only v2'):
         select(cfg, score_file(tmp_path/'scores.gz', scores), tmp_path/'study')
     assert not (tmp_path/'study/night.json').exists()

@@ -1,0 +1,81 @@
+{
+  "version": "content_safety_dino_v2",
+  "threshold_source": "user_fixed",
+  "thresholds": {
+    "pass_at_most": 0.64,
+    "reject_above": 0.8,
+    "min_valid_fraction": 0.8
+  },
+  "minimum_valid_patches_at_32x32": 820,
+  "heldout": {
+    "old": {
+      "benign": {
+        "pass": 25,
+        "unknown": 4
+      },
+      "controlled_negative": {
+        "reject": 22,
+        "unknown": 7
+      }
+    },
+    "new": {
+      "benign": {
+        "pass": 24,
+        "unknown": 5
+      },
+      "controlled_negative": {
+        "reject": 19,
+        "unknown": 10
+      }
+    }
+  },
+  "changes": [
+    {
+      "place": "Brussels/2598",
+      "sample_id": "ctrl4_689323d4c67f0c95_controlled_negative",
+      "label": "controlled_negative",
+      "before": "reject",
+      "after": "unknown",
+      "score": 0.9057339429855347,
+      "valid_patches": 812,
+      "coverage": 0.79296875
+    },
+    {
+      "place": "Madrid/1329",
+      "sample_id": "ctrl4_cd889f2c1447eaf6_controlled_negative",
+      "label": "controlled_negative",
+      "before": "reject",
+      "after": "unknown",
+      "score": 0.7996105216443539,
+      "valid_patches": 870,
+      "coverage": 0.849609375
+    },
+    {
+      "place": "PRG/2239",
+      "sample_id": "ctrl4_4014dc9cfa5ede34_benign",
+      "label": "benign",
+      "before": "pass",
+      "after": "unknown",
+      "score": 0.46294184401631355,
+      "valid_patches": 812,
+      "coverage": 0.79296875
+    },
+    {
+      "place": "PRG/2239",
+      "sample_id": "ctrl4_4014dc9cfa5ede34_controlled_negative",
+      "label": "controlled_negative",
+      "before": "reject",
+      "after": "unknown",
+      "score": 0.8499663285911083,
+      "valid_patches": 812,
+      "coverage": 0.79296875
+    }
+  ],
+  "cpu_tests": 53,
+  "subtests": 17,
+  "gpu_used": false,
+  "training_started": false,
+  "generation_started": false,
+  "dataset_modified": false,
+  "old_results_modified": false
+}

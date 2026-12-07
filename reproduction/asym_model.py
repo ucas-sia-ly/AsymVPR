@@ -7,7 +7,7 @@ from src.boq import BoQ
 
 
 def load_teacher_weights(path):
-    """Read published raw weights or our teacher trainer's inference export."""
+    """Read a frozen gallery state dictionary."""
     state = torch.load(path, map_location='cpu', weights_only=True)
     return state.get('model', state)
 
@@ -22,7 +22,7 @@ def aggregation_config(config):
                 num_layers=config['num_layers'], row_dim=dimension // channels)
 
 
-class EfficientViTBoQ(nn.Module):
+class StudentBoQ(nn.Module):
     def __init__(self, config, pretrained=True):
         super().__init__()
         import timm

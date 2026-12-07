@@ -1,4 +1,4 @@
-"""Usage: python -m reproduction.run --config configs/boq_b2.json"""
+"""Usage: python -m reproduction.run --config configs/mobilevitv2/day.json"""
 import argparse
 import fcntl
 import gc
@@ -15,7 +15,7 @@ import time
 import numpy as np
 import torch
 
-from reproduction.asym_model import EfficientViTBoQ, GalleryBoQ, asym_loss
+from reproduction.asym_model import StudentBoQ, GalleryBoQ, asym_loss
 from reproduction.data import Images, atomic_json, loader, manifest, msls, place_statistics
 from reproduction.monitoring import TrainingLogger
 from reproduction.feature_io import training_features, release_feature_pages
@@ -325,7 +325,7 @@ def train(c, meta, logger, val_data, smoke_steps=0):
     features = training_features(cache / 'train_features.npy', c)
     labels = np.load(cache / 'labels.npy', mmap_mode='r')
     paths = np.load(cache / 'paths.npy', mmap_mode='r')
-    model = EfficientViTBoQ(c, pretrained=not (out / 'last.pt').exists()).cuda()
+    model = StudentBoQ(c, pretrained=not (out / 'last.pt').exists()).cuda()
     print(f'Query model: {sum(p.numel() for p in model.parameters()):,} trainable parameters', flush=True)
     optimizer = torch.optim.AdamW(model.parameters(), lr=c['lr'], weight_decay=c['weight_decay'])
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer,
@@ -402,7 +402,7 @@ def train(c, meta, logger, val_data, smoke_steps=0):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--config', default='configs/boq_b2.json')
+    parser.add_argument('--config', default='configs/mobilevitv2/day.json')
     parser.add_argument('--stage', choices=['all', 'prepare', 'train', 'manifest'], default='all')
     args = parser.parse_args()
     c = json.loads(Path(args.config).read_text())

@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image
 import torch
 
-from .frozen import features, policy
+from . import features, policy
 from .quality import NightQualityVerifier
 from .selection import HERE, RECEIPT, file_sha
 
@@ -51,13 +51,14 @@ def score_pair(row, verifier, cal, provider):
     if base['passed']:
         pipeline = cal['feature_pipeline']
         signals = features.pair_signals(bound, provider, pipeline['side'], pipeline['search_radius'])
-    decision = policy.audit_pair_v42(bound, signals, cal, quarantine_variants=())
+    decision = policy.audit_pair(bound, signals, cal)
     if any(reason.startswith('invalid_required_evidence') for reason in decision['reasons']):
         raise ValueError(f'Malformed detector evidence for {sid}: {decision["reasons"]}')
     return dict(sample_id=sid, city=row['city'], place_id=row['place_id'], style_id=row['style_id'],
                 source_sha256=row['source_sha256'], output_sha256=row['night_sha256'],
                 geometry='pass' if base['geometry_ok'] else 'reject',
                 weather='pass' if base['weather_ok'] else 'reject', content=decision['decision'],
+                content_version=policy.VERSION, content_calibration_sha256=file_sha(HERE/'calibration.json'),
                 evidence_origin='rescored', base_reasons=base['rejection_reasons'],
                 content_reasons=decision['reasons'])
 

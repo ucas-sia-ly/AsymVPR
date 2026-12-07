@@ -1,5 +1,7 @@
 """Five mutually exclusive camera conditions for generated GSV night queries."""
 
+from pathlib import Path
+
 import numpy as np
 from PIL import ImageFilter, ImageEnhance
 import torch
@@ -7,21 +9,28 @@ import torch
 from reproduction.camera_augmentation import (
     CameraAugmentation, camera_seed, _directional_blur, _linear_to_srgb, _pil, _srgb_to_linear,
 )
-from reproduction.gsv_night_camera import LEGACY, RANGES
+from reproduction.benchmarks import sha256
+
+PROFILE = Path('configs/mobilevitv2/camera_operations.json')
 
 BRANCHES = ('clean', 'legacy', 'bright_warm', 'dark_shadows', 'low_color')
 PROBABILITIES = (.20, .40, .20, .10, .10)
 METRICS = (*BRANCHES, 'motion', 'shadow_protected', 'noise', 'gray', 'defocus')
 
 
+def identity():
+    return dict(mode='conditional', probabilities=dict(zip(BRANCHES, PROBABILITIES)),
+                implementation_sha256=sha256(__file__), legacy_profile_sha256=sha256(PROFILE),
+                student_branch='night_only', teacher_target='clean day/night fusion')
+
+
 class ConditionalCamera:
     def __init__(self, config, epoch, transform):
         self.seed, self.epoch = config['seed'], epoch
         self.transform = transform
-        self.legacy = CameraAugmentation.from_json(LEGACY)
-        self.legacy.profile['probability'] = 1.
+        self.camera_operations = CameraAugmentation.from_json(PROFILE)
         self.noise = CameraAugmentation(dict(version=1, status='exploratory',
-            conditions=['night'], operations={'noise': RANGES['noise'][0]}))
+            conditions=['night'], operations={'noise': {'shot_peak': [1500, 4000], 'read_std': [0., .002]}}))
 
     def apply(self, image, row):
         key = camera_seed(self.seed, self.epoch, row['night_sha256'], row['source_index'])
@@ -38,7 +47,7 @@ class ConditionalCamera:
             return self.transform(image), flags
         flags[0] = 1
         if branch == 'legacy':
-            result = self.legacy.apply(image, seed=key, condition='night')
+            result = self.camera_operations.apply(image, seed=key, condition='night')
             return self.transform(result), flags
 
         if branch == 'bright_warm':

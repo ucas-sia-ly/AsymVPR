@@ -1,25 +1,21 @@
 {
-  "total": 61984,
-  "content": {
-    "unknown": 22589,
-    "pass": 38293,
-    "reject": 1102
-  },
-  "scores_sha256": "7926b3c36dff1a5359d82f4eb138a9e41958b27e6db31f9c975f2e6ac8c5ab5d",
-  "release_manifest_sha256": "40776d4d880f708de8ee655703818207d074533bf157f263204d9b241927665f",
-  "category_quarantine": false,
-  "reused": 61499,
-  "calibration_sha256": "184719767ce3c9a8f0605023553a202418b0b581c8d1e956cb88f057fc1cc167",
-  "membership_sha256": "28dd7839b34761594364aabf9e8b53043de55420075509cf25c3ea8e6410f260",
-  "historical_selection_sha256": "7687df895f2ef3c59abc447a66646c503147a001dbeb050b566a76c22ba5efcc",
-  "feature_implementation_sha256": "65342e5a535df859aca3b4149d5143d1e7f3fb9c07e0fc8af4f212a365fcf9c4",
+  "calibration_sha256": "c105e872df65de389d6dc3823ee0abd59e485cb08874e42692e47939afaa441c",
+  "feature_implementation_sha256": "b36bdd1de5b3a3a312b295d11dbc1e91886aa4a40e12c72c31d6e7d57046d903",
   "vismatch_workspace_revision": "217c5b60eddd5de7ee069d63b17ae3a0117608c5",
   "clip_revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
   "matcher_weights": {
     "superpoint_v1.pth": "52b6708629640ca883673b5d5c097c4ddad37d8048b33f09c8ca0d69db12c40e",
     "superpoint_lightglue_v0-1_arxiv.pth": "6ff7040d0a497fc6639337946d7538dae07428c18f77a067a0b5a960e7cc551a"
   },
-  "rescored_at_release": 485,
   "runtime_sources_sha256": "ae4965d9564b26eb3fdb3f4bb83d89691d2f42fee689e76ce6cf01d092a16c2a",
-  "split_sha256": "0f6bc89b06b558a0643a04ab4f86cecc90485d699581cda3724c995449825f33"
+  "policy_version": "content_safety_dino_v2",
+  "threshold_source": "user_fixed",
+  "thresholds": {
+    "pass_at_most": 0.64,
+    "reject_above": 0.8,
+    "min_valid_fraction": 0.8
+  },
+  "full_release_scores_available": false,
+  "policy_implementation_sha256": "13f74747688dbf5958011fb5238d93475e0071c701f9b78d2a0638e44f8db21b",
+  "controls_sha256": "e38777391fe06aab2c2e6c9c6174ff28c985a9c95a0b6fa02dafc5fbe1894204"
 }

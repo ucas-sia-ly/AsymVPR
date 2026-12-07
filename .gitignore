@@ -54,5 +54,7 @@ __pycache__/
 third_party/
 
 !/已放弃/teacher_selection/historical_results.jsonl.gz
-!/已放弃/retired_student_teachers/*.py.txt
-!/已放弃/camera_subset_29560/*.py.txt
+
+!/已放弃/cleanup_20261207/historical_results.jsonl.gz
+!/已放弃/obsolete_audit_20261207/*.json
+!/已放弃/obsolete_audit_20261207/*.jsonl.gz

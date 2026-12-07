@@ -62,13 +62,8 @@ def _write_rows(path, rows):
 
 
 def _config(config):
-    roots = sorted({str(Path(p).expanduser().resolve()) for p in config.get("night_roots", [])})
-    release = config.get("night_release_root")
-    if bool(roots) == bool(release):
-        raise ValueError("Configure either night_release_root or one or more night_roots")
-    source = ({"night_release_root": str(Path(release).expanduser().resolve())}
-              if release else {"night_roots": roots})
-    return {"schema_version": SCHEMA_VERSION, **source,
+    return {"schema_version": SCHEMA_VERSION,
+            "night_release_root": str(Path(config["night_release_root"]).expanduser().resolve()),
             "base_cache": str(Path(config.get("base_cache", "artifacts/gallery_cache")).resolve()),
             "split_seed": SPLIT_SEED, "validation_fraction": VAL_FRACTION,
             "pending_review_policy": "user_authorized; preserve upstream review fields"}
@@ -87,40 +82,8 @@ def _base_identity(cache):
 
 
 def _immutable_metadata(config):
-    if "night_release_root" in config:
-        root = Path(config["night_release_root"])
-        return {str(root / name): _sha256(root / name) for name in ("complete.json", "manifest.jsonl")}
-    names = ("state/cohort_config.json", "state/sources.jsonl", "state/night_prompts.jsonl",
-             "state/prompts_complete.json", "cluster.json")
-    return {str(path): _sha256(path) for root in config["night_roots"] for name in names
-            if (path := Path(root) / name).is_file()}
-
-
-def _ledgers(roots):
-    found = set()
-    for root in map(Path, roots):
-        if not root.is_dir():
-            raise FileNotFoundError(f"Night generation directory is missing: {root}")
-        # incoming/ is a duplicate transport staging area, never a published view.
-        for pattern in ("shards/*/state/results.jsonl", "nodes/*/shards/*/state/results.jsonl",
-                        "state/results.jsonl", "results.jsonl"):
-            found.update(path.resolve() for path in root.glob(pattern))
-    if not found:
-        raise FileNotFoundError("No committed night-generation results.jsonl ledgers found")
-    return sorted(found)
-
-
-def _ledger_metadata(roots, ledgers):
-    paths = set(ledgers)
-    root_names = ("cluster.json", "ownership.json", "status.json", "state/cohort_config.json",
-                 "state/sources.jsonl", "state/night_prompts.jsonl", "state/prompts_complete.json",
-                 "state/cluster_ownership.json", "nodes/local/queue.json", "nodes/gpu2/queue.json")
-    for root in map(Path, roots):
-        paths.update(root / name for name in root_names if (root / name).is_file())
-    for ledger in ledgers:
-        paths.update(ledger.parent / name for name in ("plan_config.json", "summary.json")
-                     if (ledger.parent / name).is_file())
-    return paths
+    root = Path(config["night_release_root"])
+    return {str(root / name): _sha256(root / name) for name in ("complete.json", "manifest.jsonl")}
 
 
 def _copy_metadata(stage, paths):
@@ -139,40 +102,6 @@ def _copy_metadata(stage, paths):
         copied[path] = stage / relative
     _write_json(output / "index.json", index)
     return copied, index
-
-
-def _read_receipts(copied, ledgers, excluded):
-    records = []
-    by_sample = {}
-    for original in ledgers:
-        lines = copied[original].read_bytes().splitlines()
-        for number, line in enumerate(lines, 1):
-            if not line.strip():
-                continue
-            origin = {"ledger": str(original), "ledger_line": number}
-            try:
-                row = json.loads(line)
-            except (json.JSONDecodeError, UnicodeDecodeError):
-                if number != len(lines):
-                    raise NightDataIntegrityError(f"Malformed committed ledger line: {original}:{number}")
-                excluded.append({**origin, "reason": "incomplete_ledger_tail"})
-                continue
-            if any(not row.get(key) for key in PAIR_FIELDS if key != "place_id") or "place_id" not in row:
-                excluded.append({**origin, "sample_id": row.get("sample_id"),
-                                 "reason": "incomplete_generation_result"})
-                continue
-            if "result_sha256" in row and row["result_sha256"] != _fingerprint(
-                    {key: value for key, value in row.items() if key != "result_sha256"}):
-                raise NightDataIntegrityError(f"Committed result seal differs: {original}:{number}")
-            previous = by_sample.get(row["sample_id"])
-            if previous is not None:
-                if previous != row:
-                    raise NightDataIntegrityError(f"Conflicting receipts for sample {row['sample_id']}")
-                excluded.append({**origin, "sample_id": row["sample_id"], "reason": "duplicate_ledger_entry"})
-                continue
-            by_sample[row["sample_id"]] = row
-            records.append((row, origin))
-    return records
 
 
 def _read_release(root, copied, hashes):
@@ -386,27 +315,18 @@ def build_snapshot(config):
         started = time.monotonic()
         base_identity = _base_identity(requested["base_cache"])
         immutable = _immutable_metadata(requested)
-        release = requested.get("night_release_root")
-        if release:
-            paths = set(map(Path, immutable))
-            print(f"night snapshot: freezing published release {release}", flush=True)
-        else:
-            roots = requested["night_roots"]
-            ledgers = _ledgers(roots)
-            paths = _ledger_metadata(roots, ledgers)
-            print(f"night snapshot: freezing {len(ledgers)} completed-result ledgers", flush=True)
+        release = requested["night_release_root"]
+        paths = set(map(Path, immutable))
+        print(f"night snapshot: freezing published release {release}", flush=True)
         with tempfile.TemporaryDirectory(prefix="." + directory.name + "-", dir=directory.parent) as temporary:
             stage = Path(temporary) / "snapshot"
             stage.mkdir()
             copied, metadata = _copy_metadata(stage, paths)
             excluded = []
-            if release:
-                hashes = {row["source_path"]: row["sha256"] for row in metadata}
-                if hashes != immutable:
-                    raise NightDataIntegrityError("Night release metadata changed during copy")
-                receipts = _read_release(Path(release), copied, hashes)
-            else:
-                receipts = _read_receipts(copied, ledgers, excluded)
+            hashes = {row["source_path"]: row["sha256"] for row in metadata}
+            if hashes != immutable:
+                raise NightDataIntegrityError("Night release metadata changed during copy")
+            receipts = _read_release(Path(release), copied, hashes)
             candidates = _join_cache(receipts, requested, excluded)
             records = []
             with ThreadPoolExecutor(max_workers=4) as workers:

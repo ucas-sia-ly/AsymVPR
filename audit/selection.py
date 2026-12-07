@@ -9,7 +9,6 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 HERE = Path(__file__).resolve().parent
-SCORES = HERE / 'scores.jsonl.gz'
 RECEIPT = json.loads((HERE / 'receipt.json').read_text())
 
 
@@ -52,6 +51,9 @@ def select(config, scores, output_dir):
         for line in stream:
             score_hash.update(line)
             row = json.loads(line)
+            if (row.get('content_version') != 'content_safety_dino_v2'
+                    or row.get('content_calibration_sha256') != RECEIPT['calibration_sha256']):
+                raise ValueError('Current DINO-only v2 audit scores and rule receipt are required')
             key = row['sample_id']
             if key in decisions or not key:
                 raise ValueError(f'Duplicate or empty audit ID: {key}')
@@ -60,11 +62,8 @@ def select(config, scores, output_dir):
                 raise ValueError(f'Invalid audit decision: {key}')
             decisions[key] = row
     scores_sha = score_hash.hexdigest()
-    if scores.resolve() == SCORES and scores_sha != RECEIPT['scores_sha256']:
-        raise ValueError('Frozen audit checksum mismatch')
     snapshot_hash = hashlib.sha256()
     splits, content = Counter(), Counter()
-    membership = []
     allowed = []
     with snapshot.open('rb') as stream:
         for line in stream:
@@ -78,7 +77,6 @@ def select(config, scores, output_dir):
             split = row['split']
             if split not in ('train', 'val'):
                 raise ValueError(f'Invalid split for {key}: {split}')
-            membership.append((key, split))
             splits[split] += 1
             if (split == 'train' and audit['geometry'] == audit['weather'] == 'pass'
                     and audit['content'] != 'reject'):
@@ -90,14 +88,9 @@ def select(config, scores, output_dir):
         raise ValueError('Snapshot does not match its receipt')
     allowed.sort()
     result = dict(allowed_sample_ids=allowed, content_status=content,
-                  source_snapshot_sha256=snapshot_hash.hexdigest(), scores_sha256=scores_sha)
-    if scores_sha == RECEIPT['scores_sha256']:
-        split_bytes = json.dumps(sorted(membership), separators=(',', ':')).encode()
-        if hashlib.sha256(split_bytes).hexdigest() != RECEIPT['split_sha256']:
-            raise ValueError('Snapshot split differs from the original release split')
-        if hashlib.sha256('\n'.join(allowed).encode()).hexdigest() != RECEIPT['membership_sha256']:
-            raise ValueError('Training membership differs from historical drop_reject')
-        result['historical_selection_sha256'] = RECEIPT['historical_selection_sha256']
+                  source_snapshot_sha256=snapshot_hash.hexdigest(), scores_sha256=scores_sha,
+                  content_version='content_safety_dino_v2',
+                  content_calibration_sha256=RECEIPT['calibration_sha256'])
     data = json_bytes(result)
     selection = output_dir / 'train_selection.json'
     steps = math.ceil(len(allowed) / cfg['night_batch_size']) * cfg['epochs']

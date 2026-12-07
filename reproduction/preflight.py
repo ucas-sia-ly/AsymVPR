@@ -8,7 +8,7 @@ import sys
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--config', default='configs/boq_b2.json')
+    parser.add_argument('--config', default='configs/mobilevitv2/day.json')
     args = parser.parse_args()
     c = json.loads(Path(args.config).read_text())
     import torch
@@ -30,9 +30,6 @@ def main():
     if p.exists():
         report['available_ram_gib'] = round(int(next(line.split()[1] for line in
             p.read_text().splitlines() if line.startswith('MemAvailable:'))) / 1024**2, 2)
-    history = Path('results/training_history.json')
-    if history.exists():
-        report['existing_training'] = json.loads(history.read_text())['training']
     print(json.dumps(report, indent=2, ensure_ascii=False))
     if not report['cuda_available'] or not all(p['exists'] for p in report['paths'].values()):
         raise SystemExit(1)

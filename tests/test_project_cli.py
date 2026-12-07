@@ -16,7 +16,7 @@ def config(tmp_path, **values):
     return str(path)
 
 
-@pytest.mark.parametrize("command", [[], ["teacher"], ["student"], ["baseline"], ["evaluate"]])
+@pytest.mark.parametrize("command", [[], ["student"], ["baseline"], ["evaluate"]])
 def test_help_never_imports_ml_libraries(command):
     code = ("import sys; from reproduction.__main__ import main; "
             f"sys.argv=['reproduction',*{command!r},'--help']; "
@@ -28,14 +28,14 @@ def test_help_never_imports_ml_libraries(command):
 
 def test_default_plan_has_no_side_effects(tmp_path, monkeypatch, capsys):
     output = tmp_path / "new run"
-    path = config(tmp_path, root=str(output), descriptor_dim=8192)
+    path = config(tmp_path, output_dir=str(output), descriptor_dim=12288)
     monkeypatch.setattr(cli.subprocess, "run", lambda *a, **k: pytest.fail("must not launch"))
-    assert cli.main(["teacher", "--config", path, "--ratio", "8:1", "--preflight"]) == 0
+    assert cli.main(["student", "--config", path, "--stage", "snapshot"]) == 0
     result = json.loads(capsys.readouterr().out)
     assert result["mode"] == "plan_only"
-    assert result["output"] == str(output / "8to1")
-    assert "MemorySwapMax=0" in result["trainroom_command"]
-    assert "--preflight" in result["trainroom_command"]
+    assert result["output"] == str(output)
+    assert "night_launch.sh" in result["trainroom_command"]
+    assert "--stage snapshot" in result["trainroom_command"]
     assert not output.exists()
 
 
@@ -79,8 +79,7 @@ def test_inspect_reports_missing_paths_without_creating_them(tmp_path, monkeypat
     path = config(tmp_path, descriptor_dim=8192, proj_channels=512, base_cache=str(missing))
     report = project.inspect(path)
     assert report["configs"][0]["paths"]["base_cache"]["exists"] is False
-    assert report["protocols"]["teacher_official"]["descriptor_dim"] == 8192
-    assert report["protocols"]["student_historical"]["descriptor_dim"] == 12288
+    assert report["protocols"]["descriptor_dim"] == 12288
     assert report["frozen_generation"] is None
     assert report["student_snapshot"] is None
     assert report["results"] == []
@@ -104,20 +103,8 @@ def test_resume_allows_backend_to_validate_its_existing_state(tmp_path, monkeypa
 
 
 def test_python_command_name_resolves_from_path(tmp_path):
-    path = config(tmp_path, root=str(tmp_path / 'teacher'))
-    args, extra = cli.parser().parse_known_args(['teacher', '--config', path,
-                                               '--ratio', 'real', '--python', 'python'])
+    path = config(tmp_path, output_dir=str(tmp_path / 'day'))
+    args, extra = cli.parser().parse_known_args(['baseline', '--config', path, '--python', 'python'])
     _, command, _ = cli.plan(args, extra)
     assert str((cli.ROOT / 'python').resolve()) not in command
-    assert str(Path(cli.shutil.which('python')).resolve()) in command
-
-
-def test_teacher_inspection_does_not_inherit_student_model_paths(tmp_path, monkeypatch):
-    monkeypatch.setattr(project, 'ROOT', tmp_path)
-    base = tmp_path / 'student.json'
-    base.write_text(json.dumps(dict(gsv_root='gsv', teacher_weights='old_teacher',
-                                   init_checkpoint='old_student', output_dir='old_run')))
-    path = config(tmp_path, base_config=str(base), descriptor_dim=8192, root='new_teacher')
-    entry = project.inspect(path)['configs'][0]
-    assert 'gsv_root' in entry['paths']
-    assert not {'teacher_weights', 'init_checkpoint', 'output_dir'} & entry['paths'].keys()
+    assert f"ASYMVPR_PYTHON={Path(cli.shutil.which('python')).resolve()}" in command

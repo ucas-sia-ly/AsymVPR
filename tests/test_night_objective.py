@@ -149,3 +149,14 @@ def test_mismatched_teacher_batch_is_rejected():
     kwargs['teacher_source_day'] = kwargs['teacher_source_day'][:2]
     with pytest.raises(ValueError, match='shapes'):
         night_objective(q_night, q_replay, **kwargs)
+
+
+def test_fixed_teacher_target_controls():
+    day = torch.tensor([[1., 0.], [0., 1.]])
+    night = torch.tensor([[0., 1.], [0., 1.]])
+    for fraction in (0., .375, 1.):
+        target, weight, agreement = mix_night_target(night, day, fixed_night_teacher_weight=fraction)
+        torch.testing.assert_close(weight, torch.full((2,), fraction))
+        torch.testing.assert_close(agreement, torch.tensor([0., 1.]))
+        expected = torch.nn.functional.normalize((1-fraction)*day + fraction*night)
+        torch.testing.assert_close(target, expected)
