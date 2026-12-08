@@ -2,9 +2,16 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-*.pyc
+*.py[cod]
 .venv/
+venv/
+env/
 *.egg-info/
+.coverage
+.coverage.*
+htmlcov/
+/build/
+/dist/
 
 # Local datasets, checkpoints, experiments and regenerable feature caches.
 /data/
@@ -31,8 +38,21 @@ __pycache__/
 /results/evaluation_cache/
 /results/**/cache/
 /results/**/logs/
+# Per-query predictions and scores are regenerable; retain metric JSON and reports.
+/results/**/*_top*.npy
+/results/**/*_scores.npy
+/results/**/*_hits.npy
 /output/
 /tmp/
+cache/
+.cache/
+logs/
+lightning_logs/
+tensorboard/
+wandb/
+.wandb/
+mlruns/
+events.out.tfevents.*
 *.pt
 *.pth
 *.ckpt
@@ -42,14 +62,24 @@ __pycache__/
 # Machine-specific settings, local secrets and downloaded papers.
 /.marscode/
 /.vscode/
+.idea/
 .DS_Store
 .env
 .env.*
 !.env.example
+!**/.env.example
+# The generation backend uses an unprefixed env file.
+/generation/backend/env
+/generation/backend/env.*
+!/generation/backend/env.example
 *.pem
 *.key
 *.log
 *.pdf
+*.swp
+*.swo
+*~
+/123.md
 
 third_party/
 
@@ -59,6 +89,10 @@ third_party/
 !/已放弃/obsolete_audit_20261207/*.json
 !/已放弃/obsolete_audit_20261207/*.jsonl.gz
 
-!/已放弃/fusion_20261208/*.json
-!/已放弃/fusion_20261208/*.md
+# Publish retired results, not obsolete training configurations or instructions.
+!/已放弃/fusion_20261208/adaptive_comparison.md
+!/已放弃/fusion_20261208/weight_comparison.md
+!/已放弃/fusion_20261208/weight_comparison.json
+!/已放弃/fusion_20261208/mobilevitv2_drop_reject_night.json
+!/已放弃/fusion_20261208/mobilevitv2_unfiltered_night.json
 !/已放弃/fusion_20261208/historical_results.jsonl.gz
