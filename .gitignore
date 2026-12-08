@@ -58,3 +58,7 @@ third_party/
 !/已放弃/cleanup_20261207/historical_results.jsonl.gz
 !/已放弃/obsolete_audit_20261207/*.json
 !/已放弃/obsolete_audit_20261207/*.jsonl.gz
+
+!/已放弃/fusion_20261208/*.json
+!/已放弃/fusion_20261208/*.md
+!/已放弃/fusion_20261208/historical_results.jsonl.gz

@@ -23,6 +23,8 @@ def inspect(config_path=None):
     configs = ([Path(config_path)] if config_path else [
         ROOT / "configs/mobilevitv2/day.json",
         ROOT / "configs/mobilevitv2/night.json",
+        ROOT / "configs/efficientvit_b2/day.json",
+        ROOT / "configs/efficientvit_b2/night.json",
     ])
     entries = []
     for path in configs:
@@ -52,8 +54,9 @@ def inspect(config_path=None):
                         "models": list(value.get("models", {}))})
     return {
         "project": str(ROOT),
-        "protocols": {"teacher": "DINOv2-B + BoQ", "student": "MobileViTv2-1.0 + BoQ",
-                      "descriptor_dim": 12288, "selection": "drop_reject"},
+        "protocols": {"teacher": "DINOv2-B + BoQ", "student": "EfficientViT-B2 / MobileViTv2-1.0 + BoQ",
+                      "descriptor_dim": 12288, "selection": "drop_reject",
+                      "night_teacher_weight": 0.7, "night_loss_weight": 0.5},
         "configs": entries,
         "frozen_generation": ({key: receipt.get(key) for key in
                                ("count", "jobs_sha256", "original_manifest_sha256")}

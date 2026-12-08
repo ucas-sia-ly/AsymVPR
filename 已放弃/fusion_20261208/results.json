@@ -1,0 +1,153 @@
+{
+  "selected": "weight_070",
+  "retired": [
+    {
+      "path": "runs/mobilevitv2_drop_reject",
+      "files": 190,
+      "bytes": 1223894984
+    },
+    {
+      "path": "runs/mobilevitv2_target_ablation",
+      "files": 523,
+      "bytes": 2436510584
+    },
+    {
+      "path": "runs/efficientvit_b2_drop_reject",
+      "files": 154,
+      "bytes": 1349904404
+    },
+    {
+      "path": "runs/audit_dino_v2_smoke",
+      "files": 4,
+      "bytes": 3928
+    },
+    {
+      "path": "runs/default",
+      "files": 2,
+      "bytes": 1145
+    },
+    {
+      "path": "runs/mobilevitv2_fixed_weight_dino_v2/weight_000",
+      "files": 192,
+      "bytes": 874917252
+    },
+    {
+      "path": "runs/mobilevitv2_fixed_weight_dino_v2/weight_020",
+      "files": 191,
+      "bytes": 874915907
+    },
+    {
+      "path": "runs/mobilevitv2_fixed_weight_dino_v2/weight_040",
+      "files": 191,
+      "bytes": 874915808
+    },
+    {
+      "path": "runs/mobilevitv2_fixed_weight_dino_v2/weight_050",
+      "files": 192,
+      "bytes": 874917284
+    },
+    {
+      "path": "runs/mobilevitv2_fixed_weight_dino_v2/weight_060",
+      "files": 191,
+      "bytes": 874915894
+    },
+    {
+      "path": "runs/mobilevitv2_fixed_weight_dino_v2/weight_080",
+      "files": 191,
+      "bytes": 874915877
+    },
+    {
+      "path": "runs/mobilevitv2_fixed_weight_dino_v2/weight_100",
+      "files": 192,
+      "bytes": 874917260
+    },
+    {
+      "path": "runs/mobilevitv2_100_distilled/night",
+      "files": 139,
+      "bytes": 1342987497
+    },
+    {
+      "path": "runs/mobilevitv2_100_distilled/night.json",
+      "files": 1,
+      "bytes": 2252
+    },
+    {
+      "path": "runs/mobilevitv2_100_distilled/student_transfer",
+      "files": 41,
+      "bytes": 2059662
+    },
+    {
+      "path": "runs/mobilevitv2_100_distilled/transfer_cache",
+      "files": 54,
+      "bytes": 9427467435
+    },
+    {
+      "path": "runs/mobilevitv2_100_distilled/stages.json",
+      "files": 1,
+      "bytes": 234
+    },
+    {
+      "path": "runs/mobilevitv2_fixed_weight_dino_v2/weight_070/night/source_snapshot",
+      "files": 17,
+      "bytes": 179525
+    },
+    {
+      "path": "runs/mobilevitv2_fixed_weight_dino_v2/weight_070/night/train/epoch_02.pt",
+      "files": 1,
+      "bytes": 48729900
+    },
+    {
+      "path": "runs/mobilevitv2_fixed_weight_dino_v2/weight_070/night/train/epoch_08.pt",
+      "files": 1,
+      "bytes": 48729900
+    },
+    {
+      "path": "runs/mobilevitv2_fixed_weight_dino_v2/weight_070/night/train/epoch_03.pt",
+      "files": 1,
+      "bytes": 48729900
+    },
+    {
+      "path": "runs/mobilevitv2_fixed_weight_dino_v2/weight_070/night/train/epoch_01.pt",
+      "files": 1,
+      "bytes": 48729900
+    },
+    {
+      "path": "runs/mobilevitv2_fixed_weight_dino_v2/weight_070/night/train/epoch_09.pt",
+      "files": 1,
+      "bytes": 48729900
+    },
+    {
+      "path": "runs/mobilevitv2_fixed_weight_dino_v2/weight_070/night/train/epoch_07.pt",
+      "files": 1,
+      "bytes": 48729900
+    },
+    {
+      "path": "runs/mobilevitv2_fixed_weight_dino_v2/weight_070/night/train/epoch_06.pt",
+      "files": 1,
+      "bytes": 48729900
+    },
+    {
+      "path": "runs/mobilevitv2_fixed_weight_dino_v2/weight_070/night/train/epoch_05.pt",
+      "files": 1,
+      "bytes": 48729900
+    },
+    {
+      "path": "runs/mobilevitv2_fixed_weight_dino_v2/weight_070/night/train/epoch_04.pt",
+      "files": 1,
+      "bytes": 48729900
+    }
+  ],
+  "preserved_records": 746,
+  "selected_models": {
+    "new_best": "ecce27dd6a603d47df71edafd3eea2166540b181461a0e48c75b4ecb498693e3",
+    "new_last": "0bfd5dddbd27843bea277dd291e3190159833f54a579dcbe379bd95187ae2f35"
+  },
+  "verification": {
+    "cpu_tests_passed": 183,
+    "selected_model_strict_load": true,
+    "historical_fixed_070_outputs_bitwise_equal": true,
+    "selection_pairs": 54632,
+    "train_selection_sha256": "4e9ecbc87d215d5d0ee31c7c63774bfb94916951df675ffb2427398bab317279",
+    "retired_archive_has_executable_or_model_files": false
+  }
+}

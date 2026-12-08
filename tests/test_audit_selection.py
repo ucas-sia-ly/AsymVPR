@@ -23,7 +23,8 @@ def dataset(tmp_path):
     snapshot.write_text(''.join(json.dumps(r)+'\n' for r in records))
     (tmp_path/'summary.json').write_text(json.dumps(dict(manifest_sha256=file_sha(snapshot), train=5, val=1)))
     config = tmp_path/'base.json'
-    config.write_text(json.dumps(dict(input_dir=str(tmp_path), night_batch_size=2, epochs=3)))
+    config.write_text(json.dumps(dict(input_dir=str(tmp_path), night_batch_size=2, epochs=3,
+                                     gate_cos_min=.2, gate_cos_span=.5, max_night_weight=.5)))
     return config, scores
 
 
@@ -46,6 +47,8 @@ def test_replay_preserves_unknown_and_validation(tmp_path):
     assert file_sha(selection) == config['train_selection_sha256']
     assert json.loads(selection.read_text())['allowed_sample_ids'] == ['a', 'b']
     assert config['night_loss_weight'] == .5
+    assert config['fixed_night_teacher_weight'] == .7
+    assert not {'gate_cos_min', 'gate_cos_span', 'max_night_weight'} & config.keys()
 
 
 @pytest.mark.parametrize('defect', ['duplicate', 'missing_val', 'different_pair', 'extra', 'invalid', 'snapshot'])

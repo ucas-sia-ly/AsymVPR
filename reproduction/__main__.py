@@ -20,7 +20,7 @@ LABELS = {"student": "轻量学生夜间蒸馏",
 
 def parser():
     p = argparse.ArgumentParser(prog="python -m reproduction",
-        description="AsymVPR：冻结白天教师与 MobileViTv2 学生蒸馏。")
+        description="AsymVPR：冻结白天教师与 EfficientViT-B2 / MobileViTv2 学生蒸馏。")
     commands = p.add_subparsers(dest="command")
     check = commands.add_parser("inspect", help="只读查看协议、路径、冻结数据与已有结果")
     check.add_argument("--config", help="可选：检查指定JSON配置")

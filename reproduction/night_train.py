@@ -25,7 +25,7 @@ from reproduction.evaluate import (TRANSFORM, atomic_json, cache_complete,
 from reproduction.monitoring import TrainingLogger
 from reproduction.feature_io import training_features
 from reproduction.night_data import build_snapshot, load_records
-from reproduction.night_objective import night_objective
+from reproduction.night_objective import NIGHT_TEACHER_WEIGHT, night_objective
 from reproduction.run import atomic_torch_save, configure_cuda
 
 STOP = False
@@ -119,7 +119,10 @@ class PairedReplay(Dataset):
         self.replay = rng.choice(eligible, size=len(records), replace=True)
         self.all_index = {r['night_path']: i for i, r in enumerate(all_records)}
         self.transform = transform(config['image_size'])
-        self.camera = ConditionalCamera(config, epoch, self.transform)
+        camera_mode = config.get('gsv_camera', 'conditional')
+        if camera_mode not in ('conditional', 'none'):
+            raise ValueError('Night camera must be conditional or none')
+        self.camera = ConditionalCamera(config, epoch, self.transform) if camera_mode == 'conditional' else None
 
     def __len__(self):
         return len(self.order)
@@ -129,7 +132,12 @@ class PairedReplay(Dataset):
         replay_index = int(self.replay[index])
         name = self.paths[replay_index].decode()
         with Image.open(row['night_path']) as image:
-            night, applied = self.camera.apply(image.convert('RGB'), row)
+            if self.camera is None:
+                night = self.transform(image.convert('RGB'))
+                applied = np.zeros(2 + len(METRICS), dtype=np.uint8)
+                applied[2 + METRICS.index('clean')] = 1
+            else:
+                night, applied = self.camera.apply(image.convert('RGB'), row)
         with Image.open(Path(self.config['gsv_root']) / name) as image:
             day = self.transform(image.convert('RGB'))
         result = (night, day, self.all_index[row['night_path']], row['source_index'], row['label'], replay_index)
@@ -291,10 +299,7 @@ def train(config, all_records, lineage, logger, max_steps=None):
                 replay_place_ids=torch.from_numpy(np.asarray(labels[replay_idx.numpy()], dtype=np.int64)).cuda(),
                 centroids=centroids, variances=variances,
                 temperature=config['temperature'], gamma=config['gamma'], chunk_size=config['bank_chunk_size'],
-                gate_cos_min=config['gate_cos_min'], gate_cos_span=config['gate_cos_span'],
-                max_night_weight=config['max_night_weight'],
-                fixed_night_teacher_weight=config.get('fixed_night_teacher_weight'),
-                night_loss_weight=config.get('night_loss_weight', .5))
+                replay_loss_enabled=config.get('replay_loss_enabled', True))
             loss, details = night_objective(features[:count], features[count:], **kwargs)
             if not torch.isfinite(loss):
                 raise FloatingPointError(f'Nonfinite night adaptation loss at step {step}')
@@ -324,7 +329,8 @@ def train(config, all_records, lineage, logger, max_steps=None):
                                for name, n in zip(METRICS, gsv_counts[2:])})
                 logger.log(step, **values)
                 print(f'epoch={epoch+1}/{config["epochs"]} step={step} loss={values["train/loss"]:.5f} '
-                      f'night={values["train/night_asym"]:.5f} day={values["train/replay_asym"]:.5f} '
+                      f'night={values["train/night_asym"]:.5f} day_raw={values["train/replay_asym"]:.5f} '
+                      f'replay_term={values["train/replay_contribution"]:.5f} '
                       f'images/s={values["train/images_per_second"]:.1f}', flush=True)
                 accumulator, observations, samples, night_samples, camera_samples = {}, 0, 0, 0, 0
                 gsv_counts.fill(0)
@@ -372,8 +378,13 @@ def main():
     if args.max_steps is not None and args.max_steps <= 0:
         parser.error('--max-steps must be positive')
     config = json.loads(Path(args.config).read_text())
-    if config.get('gsv_camera') != 'conditional' or config.get('night_loss_weight') != 0.5:
-        raise ValueError('This recipe uses conditional night degradation and equal night/day loss weights')
+    if (config.get('fixed_night_teacher_weight') != NIGHT_TEACHER_WEIGHT
+            or any(key in config for key in ('gate_cos_min', 'gate_cos_span', 'max_night_weight'))):
+        raise ValueError('Use the current configuration with fixed night teacher weight 0.7')
+    if config.get('gsv_camera') not in ('conditional', 'none') or config.get('night_loss_weight') != 0.5:
+        raise ValueError('Use conditional/none night degradation and fixed night/day loss weights of 0.5')
+    if type(config.get('replay_loss_enabled', True)) is not bool:
+        raise ValueError('Replay loss switch must be a boolean')
     if args.stage in ('all', 'train') and not config.get('train_selection'):
         raise ValueError('Run python -m audit select and train with its generated night.json')
     if config.get('initial_evaluation_summary') and args.stage != 'snapshot':
@@ -387,6 +398,10 @@ def main():
     if config['precision'] != 'float32' or config['night_batch_size'] != config['replay_batch_size']:
         raise ValueError('This experiment uses FP32 and equally sized night/day replay batches')
     camera_provenance = identity()
+    if config['gsv_camera'] == 'none':
+        camera_provenance = dict(mode='none', probabilities={'clean': 1.},
+            implementation_sha256=sha256(__file__), student_branch='night_only',
+            teacher_target='clean day/night fusion')
     out = Path(config['output_dir'])
     out.mkdir(parents=True, exist_ok=True)
     lock = (out / '.train.lock').open('a')

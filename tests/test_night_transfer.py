@@ -61,6 +61,142 @@ def test_actual_predictions_define_recall_and_invalid_indices_are_rejected(tmp_p
         checked_metrics(pred, b)
 
 
+def test_teacher_evaluation_pairs_each_checkpoint_with_its_own_gallery(tmp_path, monkeypatch):
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+    import torch
+    from reproduction import conditional_chain_eval as chain
+
+    directory = tmp_path/'train'
+    directory.mkdir()
+    config = dict(output_dir=str(directory), precision='16-mixed', image_size=322,
+                  descriptor_dim=10, transfer_cache_dir=str(tmp_path/'shared_cache'))
+    identity = dict(config=config)
+    (directory/'completed.json').write_text(json.dumps(dict(steps=20, identity=identity)))
+    for label, step in [('best', 10), ('last', 20)]:
+        torch.save(dict(model={'fixture': torch.tensor(step)}, identity=identity, step=step),
+                   directory/(label+'.pt'))
+    benchmark = tiny_benchmark(tmp_path)
+    calls = []
+
+    class FixtureTeacher:
+        def __init__(self, evaluation_config):
+            self.path = Path(evaluation_config['teacher_weights'])
+
+        def cuda(self):
+            return self
+
+        def eval(self):
+            return self
+
+    def fixture_features(root, paths, cfg, digest, role, model, logger, index):
+        assert sha256(model.path) == digest
+        assert cfg['teacher_weights'] == str(model.path) and cfg['precision'] == 'float32'
+        calls.append((model.path.stem, role))
+        if role == 'gallery_teacher':
+            values = np.eye(10, dtype=np.float32)
+        else:
+            values = np.eye(10, dtype=np.float32)[[0 if model.path.stem == 'best' else 1]]
+        target = tmp_path/(model.path.stem+'_'+role+'.npy')
+        np.save(target, values)
+        return target
+
+    def cpu_topk(reference, query, k, *_args, **_kwargs):
+        scores = query[:] @ reference[:].T
+        return np.argsort(-scores, axis=1, kind='stable')[:, :k], None
+
+    monkeypatch.setattr(chain, 'night_protocols', lambda _: [benchmark])
+    monkeypatch.setattr(chain, 'configure_cuda', lambda: None)
+    monkeypatch.setattr(chain, 'RetrievalTeacher', FixtureTeacher)
+    monkeypatch.setattr(chain, 'TrainingLogger',
+                        lambda **_: nullcontext(SimpleNamespace(log=lambda *_a, **_k: None)))
+    monkeypatch.setattr(chain, 'features', fixture_features)
+    monkeypatch.setattr(chain.evaluate, 'exact_topk', cpu_topk)
+    chain.evaluate_teacher(dict(config, selection_config='selection/night.json'), tmp_path)
+    summary = json.loads((tmp_path/'teacher_transfer/summary.json').read_text())
+    assert summary['status'] == 'complete'
+    assert summary['results']['tiny_night']['new_best']['metrics_percent']['R@1'] == 100.
+    assert summary['results']['tiny_night']['new_last']['metrics_percent']['R@1'] == 0.
+    assert calls == [('best', 'gallery_teacher'), ('best', 'teacher_query'),
+                     ('last', 'gallery_teacher'), ('last', 'teacher_query')]
+
+
+@pytest.mark.parametrize('student,index', [('efficientvit_b2.r224_in1k', 3),
+                                         ('mobilevitv2_100.cvnets_in1k', 4)])
+def test_daytime_baseline_uses_initial_student_and_frozen_teacher_without_training(
+        tmp_path, monkeypatch, student, index):
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+    import torch
+    from reproduction import conditional_chain_eval as chain
+
+    teacher = tmp_path/'day_teacher.pt'
+    teacher.write_bytes(b'frozen daytime gallery checkpoint')
+    initial = tmp_path/'day_initial.pt'
+    config = dict(output_dir=str(tmp_path/'unstarted_night/train'), init_checkpoint=str(initial),
+                  teacher_weights=str(teacher), precision='float32', image_size=8,
+                  descriptor_dim=10, proj_channels=5, num_queries=2, num_layers=1,
+                  student_name=student, student_feature_index=index)
+    provenance = dict(teacher_sha256=sha256(teacher), image_size=8, descriptor_dim=10,
+                      transform=chain.evaluate.TRANSFORM, precision='float32')
+    torch.save(dict(model={'initial_only': torch.tensor(123)}, config=config,
+                    provenance=provenance), initial)
+    benchmark = tiny_benchmark(tmp_path)
+    calls = []
+
+    class FixtureGallery:
+        def __init__(self, cfg):
+            assert cfg['teacher_weights'] == str(teacher)
+
+        def cuda(self):
+            return self
+
+        def eval(self):
+            return self
+
+    class FixtureStudent(FixtureGallery):
+        def __init__(self, cfg, pretrained):
+            assert not pretrained and cfg['student_name'] == student
+
+        def load_state_dict(self, state, strict):
+            assert strict and list(state) == ['initial_only']
+            assert state['initial_only'].item() == 123
+
+    def fixture_features(root, paths, cfg, digest, role, model, logger, step):
+        if role == 'gallery_teacher':
+            assert type(model) is FixtureGallery and digest == sha256(teacher)
+            values = np.eye(10, dtype=np.float32)
+        else:
+            assert role == 'student_query' and type(model) is FixtureStudent
+            assert digest == sha256(initial)
+            values = np.eye(10, dtype=np.float32)[[0]]
+        calls.append(role)
+        target = tmp_path/(role+'.npy')
+        np.save(target, values)
+        return target
+
+    def cpu_topk(reference, query, k, *_args, **_kwargs):
+        return np.argsort(-(query[:] @ reference[:].T), axis=1, kind='stable')[:, :k], None
+
+    monkeypatch.setattr(chain, 'night_protocols', lambda _: [benchmark])
+    monkeypatch.setattr(chain, 'configure_cuda', lambda: None)
+    monkeypatch.setattr(chain, 'GalleryBoQ', FixtureGallery)
+    monkeypatch.setattr(chain, 'RetrievalStudent', FixtureStudent)
+    monkeypatch.setattr(chain, 'TrainingLogger',
+                        lambda **_: nullcontext(SimpleNamespace(log=lambda *_a, **_k: None)))
+    monkeypatch.setattr(chain, 'features', fixture_features)
+    monkeypatch.setattr(chain.evaluate, 'exact_topk', cpu_topk)
+    chain.evaluate_baseline(config, tmp_path)
+    summary = json.loads((tmp_path/'baseline_transfer/summary.json').read_text())
+    assert summary['status'] == 'complete' and summary['stage'] == 'baseline'
+    assert summary['models'] == {'day_initial': sha256(initial)}
+    assert summary['checkpoint_paths'] == {'day_initial': str(initial)}
+    assert summary['teacher_sha256'] == sha256(teacher)
+    assert summary['results']['tiny_night']['day_initial']['metrics_percent']['R@1'] == 100.
+    assert calls == ['gallery_teacher', 'student_query']
+    assert not Path(config['output_dir']).exists() and not (tmp_path/'student_transfer').exists()
+
+
 class TokyoNightTests(unittest.TestCase):
     def test_csv_labels_and_official_mat_ids_map_reordered_prediction_rows(self):
         from scipy.io import savemat

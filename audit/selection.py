@@ -94,9 +94,12 @@ def select(config, scores, output_dir):
     data = json_bytes(result)
     selection = output_dir / 'train_selection.json'
     steps = math.ceil(len(allowed) / cfg['night_batch_size']) * cfg['epochs']
-    cfg.update(experiment='mobilevitv2_drop_reject', output_dir=str(output_dir / 'night/train'),
+    for key in ('gate_cos_min', 'gate_cos_span', 'max_night_weight'):
+        cfg.pop(key, None)
+    student = cfg.get('student_name', 'mobilevitv2_100').split('.')[0]
+    cfg.update(experiment=f'{student}_fixed_070', output_dir=str(output_dir / 'night/train'),
                train_selection=str(selection), train_selection_sha256=hashlib.sha256(data).hexdigest(),
-               total_optimizer_steps=steps, night_loss_weight=0.5)
+               total_optimizer_steps=steps, night_loss_weight=0.5, fixed_night_teacher_weight=0.7)
     publish(selection, data)
     publish(output_dir / 'night.json', json_bytes(cfg))
     return dict(train=len(allowed), content=content, val=splits['val'], steps=steps,

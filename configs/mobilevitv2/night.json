@@ -44,9 +44,6 @@
   "lr_backbone": 1e-05,
   "lr_aggregator": 5e-05,
   "min_lr_ratio": 0.2,
-  "gate_cos_min": 0.2,
-  "gate_cos_span": 0.5,
-  "max_night_weight": 0.5,
   "gsv_camera": "conditional",
   "bounded_training_features": true,
   "train_num_workers": 3,
@@ -55,5 +52,7 @@
   "eval_batch_size": 32,
   "eval_reference_chunk": 1024,
   "student_feature_index": 4,
-  "night_loss_weight": 0.5
+  "night_loss_weight": 0.5,
+  "fixed_night_teacher_weight": 0.7,
+  "replay_loss_enabled": true
 }

@@ -41,6 +41,12 @@
 
 命令对封存的 DINO-only 控制信号验证规则，并逐字节校验当前收据。它使用 CPU。
 
-## 已完成实验的数据身份
+## 当前发布集与训练名单
 
-目前的 53,702 对训练名单来自旧联合审核。这是已有过滤学生、1∶8 教师及正在运行的目标融合消融的冻结输入。旧结果和来源身份已存入 [旧审核结果归档](../已放弃/obsolete_audit_20261207/REPORT.md)。这次整理更新当前审核代码，尚未对 61,984 对发布集生成新版完整评分表。新版规则筛后的数量需要以实际评分结果为准。
+完整 61,984 对发布集已按当前 DINO-only v2 重审。评分表为 [scores.jsonl.gz](scores.jsonl.gz)，每行绑定图像哈希和当前内容规则身份。
+
+当前训练名单含 54,632 对，其中 47,643 对为 pass、6,989 对为 unknown；合成留出集为 3,099 对。重建选用的固定 0.7 训练配置可使用冻结评分表。
+
+    python -m audit select --config configs/mobilevitv2/night.json --scores audit/scores.jsonl.gz --output-dir runs/reproduce_mobilevitv2/drop_reject
+
+旧联合审核的 53,702 对名单和对应实验结果见 [旧审核归档](../已放弃/obsolete_audit_20261207/REPORT.md)。旧自适应目标和固定权重消融结果见 [融合归档](../已放弃/fusion_20261208/REPORT.md)。

@@ -1,10 +1,10 @@
 # AsymVPR 夜间视觉位置检索
 
-当前主线用纯白天训练的 DINOv2-B + BoQ 作为固定图库教师，输出 12,288 维描述子。MobileViTv2-1.0 + BoQ 先在白天图上蒸馏，再用生成夜图与真实白天回放联合蒸馏。
+当前主线用纯白天训练的 DINOv2-B + BoQ 作为冻结图库教师，输出 12,288 维描述子。EfficientViT-B2 + BoQ 和 MobileViTv2-1.0 + BoQ 先做白天蒸馏，再进行夜间适配。
 
-后续生成夜图训练统一使用筛选名单，保留通过几何、天气审核的内容 pass 与 unknown。当前审核只用 DINO 局部距离，固定覆盖率 0.8、Pass ≤0.64、Reject >0.80。
+夜图的教师目标固定为归一化后的 0.3 倍源白天教师特征与 0.7 倍夜间教师特征之和。两侧教师特征先分别归一化。夜图蒸馏损失与白天回放损失各占0.5，每批32夜图+32白天图。条件退化作用于学生夜图，教师使用原配对图像。
 
-已有过滤实验和正在运行的融合消融使用同一份 53,702 对历史名单，其中 36,399 对 pass、17,303 对 unknown。该名单来自旧联合审核，结果身份记录于[旧审核归档](已放弃/obsolete_audit_20261207/REPORT.md)。当前规则的完整发布集评分表尚待生成，后续新实验按新表生成筛选名单。
+当前 DINO-only 审核名单包含54,632对训练图，47,643对为pass、6,989对为unknown；3,099对合成留出保持冻结。完整评分表位于 [audit/scores.jsonl.gz](audit/scores.jsonl.gz)。自适应融合和其他权重的运行结果见[已放弃](已放弃/fusion_20261208/REPORT.md)。
 
 ## 代码结构
 
@@ -14,7 +14,7 @@
 | `audit/` | DINO-only 固定规则审核、控制验证与训练名单构建 |
 | `reproduction/` | 冻结教师特征、白天学生蒸馏、夜间适配、缓存与评测 |
 | `src/` | BoQ 与 DINOv2 骨干，保留上游许可 |
-| `configs/` | MobileViTv2 配置、条件退化参数和评测协议 |
+| `configs/` | 两个学生的配置、1∶8教师配置、条件退化参数和评测协议 |
 | `results/` | 已有评测及[实验索引](results/EXPERIMENTS.md) |
 | `paper/` | [中文论文草稿](paper/中文论文草稿.md)，待补结果保持空缺 |
 | `已放弃/` | 已停止方向的结果、配置身份与清理记录 |
@@ -60,109 +60,72 @@ python -m generation generate --city Chicago --place-id 5496
 
 当前条件退化只作用于学生的夜图。每张图随机进入五条分支之一：原图 20%、七项相机退化 40%、偏亮暖色 20%、暗部 10%、低色彩 10%。[分支实现](reproduction/conditional_camera.py)
 
-## 2. 复现 MobileViTv2 学生
+## 2. 复现固定0.7学生
 
-使用仓库中的[白天配置](configs/mobilevitv2/day.json)和[夜间配置](configs/mobilevitv2/night.json)。默认输出统一位于 `runs/reproduce_mobilevitv2/`，可从空目录开始。仓库随附当前审核实现、选模用 SVOX 开发集清单、夜间评测协议与[未过滤基线的历史 Recall](results/mobilevitv2_unfiltered_night.json)。
+使用 [白天配置](configs/mobilevitv2/day.json) 和 [夜间配置](configs/mobilevitv2/night.json)，按本机布局调整数据、权重与DINO源码路径。默认输出位于 runs/reproduce_mobilevitv2/。
 
-准备 GSV-Cities 原图和 Dataframes、GSV_cities_night 完整发布目录、基准图片与各自检索元数据。两份配置中的数据根目录、DINO 源码与教师权重路径按机器填写。审核说明里的源码包也可解出训练所需的 DINOv2，两个配置的 `dino_source` 均指向解出的 `dinov2/`。教师文件 SHA256 为 `d72ee0ce899e2790be6cf6d1d57f75dfad0c76475bd2198e6dc0c3f0221b3583`。学生骨干使用 timm 的 `mobilevitv2_100.cvnets_in1k`，本机初始权重修订为 `8d5eb1ea9e84a61f28fce38ea79043e7d9a75a9c`。[BoQ 权重来源](THIRD_PARTY_NOTICES.md)
+EfficientViT-B2使用同一套训练代码，对应[白天配置](configs/efficientvit_b2/day.json)和[夜间配置](configs/efficientvit_b2/night.json)，默认输出位于runs/reproduce_efficientvit_b2/。两个模型的骨干名称和特征层分别由`student_name`与`student_feature_index`指定，不能互换初始权重。
 
-训练快照会核对发布包 `pairs/<city>/<place>/source.jpg` 的链接目标与原清单，并在 GSV 白天图库中核对源图身份。迁移发布包要保留符号链接，原始 GSV 绝对路径也须能解析到相同文件（可使用挂载或目录链接）。白天评测用 MSLS-val、Pitts250k、Tokyo247、Nordland、AmsterTime。按本机布局部署相应的 SALAD .npy 清单，Nordland 使用论文评测协议。
+教师文件SHA256为 d72ee0ce899e2790be6cf6d1d57f75dfad0c76475bd2198e6dc0c3f0221b3583。学生骨干为 timm 的 mobilevitv2_100.cvnets_in1k，学生BoQ配置输出12,288维。[权重来源](THIRD_PARTY_NOTICES.md)
 
-从项目根目录运行以下阶段，每条训练或评测命令完成后再执行下一条。本机用 `--execute` 提交 Trainroom；省略时只打印计划。没有本地 Trainroom 的机器可用训练环境直接运行等价模块 `reproduction.run`、`reproduction.evaluate`、`reproduction.night_train`，传相同的阶段参数和配置。
+训练快照核对源图、发布夜图与GSV地点身份。发布包迁移时应保留source.jpg链接的有效指向。白天阶段的评测需要MSLS-val、Pitts250k、Tokyo247、Nordland、AmsterTime对应图像和元数据。
 
-```bash
-DAY=configs/mobilevitv2/day.json
-NIGHT=configs/mobilevitv2/night.json
-RUN=runs/reproduce_mobilevitv2
+从项目根目录逐阶段运行，前一阶段完成后执行下一条。训练和评测通过Trainroom提交。
 
-python -m reproduction baseline --config "$DAY" --stage prepare --execute
-python -m reproduction baseline --config "$DAY" --stage train --resume --execute
-python -m reproduction evaluate --config "$NIGHT" --execute -- \
-  --checkpoint "$RUN/day/train/best.pt" --dataset all --cache-dir "$RUN/initial_cache" \
-  --output-dir "$RUN/initial_evaluation" --batch-size 32 --workers 1 \
-  --reference-chunk 1024 --bounded-host-search
-python -m reproduction student --config "$NIGHT" --stage snapshot --execute
-python -m audit select --config "$NIGHT" --scores runs/audit_dino_v2/scores.jsonl --output-dir "$RUN/drop_reject"
-```
+    DAY=configs/mobilevitv2/day.json
+    NIGHT=configs/mobilevitv2/night.json
+    RUN=runs/reproduce_mobilevitv2
 
-筛选前按[审核步骤](audit/README.md)生成新版完整评分表。生成配置每批 32 张夜图、32 张白天图，两项损失各占 0.5，训练 10 轮，步数根据实际名单长度计算。已有 53,702 对实验的预算为 16,790 步。
+    python -m reproduction baseline --config "$DAY" --stage prepare --execute
+    python -m reproduction baseline --config "$DAY" --stage train --resume --execute
+    python -m reproduction evaluate --config "$NIGHT" --execute -- \
+      --checkpoint "$RUN/day/train/best.pt" --dataset all --cache-dir "$RUN/initial_cache" \
+      --output-dir "$RUN/initial_evaluation" --batch-size 32 --workers 1 \
+      --reference-chunk 1024 --bounded-host-search
+    python -m reproduction student --config "$NIGHT" --stage snapshot --execute
+    python -m audit select --config "$NIGHT" --scores audit/scores.jsonl.gz --output-dir "$RUN/drop_reject"
+    python -m reproduction student --config "$RUN/drop_reject/night.json" --stage train --execute -- --skip-final-evaluation
 
-```bash
-python -m reproduction student --config "$RUN/drop_reject/night.json" --stage train --execute -- --skip-final-evaluation
-```
+筛选入口生成固定夜间教师权重0.7的配置，10轮共17,080步。训练入口核对固定权重与当前参数。新实验使用新的输出目录。[审核及评分重建](audit/README.md)
 
 ## 3. 评测最优与末轮
 
-训练用 SVOX train-night 的 641 张开发查询按 R@1 选最优；八个夜间测试协议均使用冻结教师图库。下面的命令一次评测最优与末轮两个 checkpoint，结果写入 `$RUN/drop_reject/student_transfer/summary.json`，包含 R@1、R@5、R@10、模型哈希与协议身份。
+SVOX train-night的641张开发查询按R@1选择最优。八项夜间协议使用冻结白天教师编码图库、学生编码查询，报告R@1/5/10、模型哈希和协议身份。
 
-```bash
-"$ASYMVPR_PYTHON" -m reproduction.conditional_chain_eval --root "$RUN/drop_reject"
-```
+    "$ASYMVPR_PYTHON" -m reproduction.conditional_chain_eval --root "$RUN/drop_reject"
 
-八个协议为 Tokyo105、SVOX test-night、RobotCar Seasons 夜晚/雨夜、Gardens Point 夜到右侧/左侧白天、MSLS test/val 夜到白天。独立入口直接从数据与协议建图库。跨机器时，可在夜间配置设置 `evaluation_dataset_root`、`evaluation_metadata_root`、`robotcar_root`；初始五集评测的对应命令行参数为 `--dataset-root`、`--metadata-root`、`--roots-json`。RobotCar 需发布的 COLMAP 位姿及清单；Gardens Point 原 ZIP 置于 `artifacts/benchmark_sources/GardensPointWalking.zip`，三个原始序列按 `gardens_original/{night_right,day_left,day_right}/Image000.jpg` 的布局解压在同一父目录下。[夜间协议来源](configs/evaluation_sources)
+八项协议为Tokyo105、SVOX test-night、RobotCar Seasons夜晚/雨夜、Gardens Point夜到右侧/左侧白天、MSLS test/val夜到白天。协议来源见 [configs/evaluation_sources](configs/evaluation_sources)。跨机器布局可通过配置设置evaluation_dataset_root、evaluation_metadata_root、robotcar_root。
 
-## 结果与验证
+本机选中的现成模型位于 runs/mobilevitv2_fixed_weight_dino_v2/weight_070/，保留第8轮最优、第10轮末轮及原始训练收据。重新读取其评测缓存时运行：
 
-当前过滤实验已完成 10 轮。八个夜间协议等权平均 R@1 为 **82.75%**（开发集选出的第 4 轮）和 **83.15%**（第 10 轮）。未过滤对照的两者均为 **82.72%**。[过滤实验逐集结果](results/mobilevitv2_drop_reject_night.json) · [未过滤对照](results/mobilevitv2_unfiltered_night.json)
+    "$ASYMVPR_PYTHON" -m reproduction.conditional_chain_eval --root runs/mobilevitv2_fixed_weight_dino_v2/weight_070
 
-原论文独立复现的 12,288 维学生 MSLS-val R@1 为 **92.1622%**；旧版 30,579 对夜图的日夜混合与相机退化结果见[历史结果](已放弃/cleanup_20261207/results/RETAINED_RESULTS.md)。这些历史结果不填入新版 61,984 对论文主表。
+其八集等权平均R@1为83.01%（开发集最优）与83.01%（末轮）。逐集结果及模型身份见 [选用模型记录](results/mobilevitv2_fixed_070_night.json)。完整权重消融结果已存入[结果归档](已放弃/fusion_20261208/weight_comparison.md)。
 
-旧教师比例探索已归档，1∶9 记录至 4,890 步，第十轮评测未完成。旧子集退化实验与独立教师学生队列的记录见[已放弃索引](已放弃/README.md)。
+## 4. 1∶8条件退化教师对照
 
-```bash
-OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=2 \
-  $ASYMVPR_PYTHON -B -m pytest -q tests
-```
-
-清理范围、保留内容和旧实验恢复边界见[维护说明](docs/PROJECT_MAINTENANCE.md)。BoQ 代码归属见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
-
-### MobileViTv2 教师目标消融
-
-用已完成的自适应融合实验 D 作为对照，从同一份历史冻结训练名单和教师特征构建 A（只用源白天教师）、B（只用夜间教师）、C（夜间教师权重固定为训练集均值）。三组只替换学生夜图的监督目标。白天回放和昼夜两项损失的等权设置沿用 D。
-
-```bash
-ROOT=runs/mobilevitv2_target_ablation
-python -m reproduction.prepare_target_ablation --baseline runs/mobilevitv2_drop_reject/night.json --output "$ROOT"
-for arm in C_mean A_day B_night; do
-  python -m reproduction.night_train --config "$ROOT/$arm/night.json" --stage train || break
-done
-```
-
-每组按 SVOX 夜间开发集 R@1 选最优，并评测最优和第 10 轮。八项夜间协议分别报告 R@1、R@5、R@10，跨协议平均等权计算。
-
-### 选用的 1∶8 条件退化教师对照
-
-教师对照的配置为 [teacher_1to8.json](configs/teacher_1to8.json)。由同一纯白天完整 DINOv2-BoQ 权重初始化，保留全部 62,514 个白天地点，只替换夜图候选池。每轮 27,784 张次生成夜图、222,272 张次白天图，训练 10 轮共 4,890 步，SVOX 夜间开发集选最优，导出最优与末轮权重。
-
-安装 requirements-training.txt。使用新版审核生成的筛选配置做 CPU 预检后，经 Trainroom 提交同一命令去掉 --preflight 即可训练。
+[teacher_1to8.json](configs/teacher_1to8.json) 保留选用的教师对照配方。每轮27,784张次夜图、222,272张次白天图，10轮共4,890步，按SVOX夜间开发集选模。两个学生的图库教师继续采用纯白天DINOv2-BoQ。
 
     python -m reproduction.teacher_train --selection-config runs/reproduce_mobilevitv2/drop_reject/night.json --preflight
 
-两个学生的图库教师继续使用纯白天 DINOv2-BoQ。此对照训练出的教师单独记录结果。
+训练依赖见 requirements-training.txt。该对照以模型自身编码查询和图库，结果单独记录。
 
-### 固定夜间教师权重 0.2 / 0.4 / 0.6 / 0.8
+## 5. 当前三模型重训
 
-四组使用当前 DINO-only v2 全量评分生成同一份筛选名单。两项损失各占0.5，每批32夜+32昼，使用相同初始化、seed和条件退化，训练10轮。最优按SVOX开发集R@1选择，各组另测末轮。
+2026-12-08提交的独立重训位于`runs/retrain_filtered_fixed070_20261208/`。同一份DINO-only筛选名单包含54,632对训练图，保留unknown、排除reject；两位学生从各自白天蒸馏权重开始夜间训练，教师1∶8对照从历史白天DINOv2-BoQ初始化，均使用条件退化。
 
-可以复用精确图像哈希对应的几何和天气证据，重新计算当前内容分数。该入口支持断点与完整覆盖验证，完整结束才发布最终评分表。
+学生继续使用纯白天教师，完整方案的两个损失各0.5。`request.json`保存本次设置，`pipeline_state.json`记录实际任务ID和阶段；进行中的实验不提供最终分数。
 
-    python -m audit.review_cached_pairs --help
+本次扩展为统一16阶段队列：两个学生的白天初始夜间基线、1∶8教师训练与评测、两个学生各三组训练与评测。每个学生的三组为完整方案、`gsv_camera="none"`关闭额外退化、`replay_loss_enabled=false`关闭白天回放损失，均固定夜间教师目标权重0.7、相同筛选成员与17,080步预算。无回放损失组仍保留32夜+32昼的前向与BatchNorm输入，夜间项系数仍为0.5，其结果不代表完全没有白天输入。
 
-完整评分发布后准备四组配置并汇总结果。
+白天初始模型只做评测，不重新训练：
 
-    python -m reproduction.prepare_weight_ablation prepare --config runs/mobilevitv2_drop_reject/night.json --scores runs/audit_dino_v2/scores.jsonl --output runs/mobilevitv2_fixed_weight_dino_v2
-    python -m reproduction.prepare_weight_ablation report --output runs/mobilevitv2_fixed_weight_dino_v2
+    "$ASYMVPR_PYTHON" -m reproduction.conditional_chain_eval baseline --root "$RUN/drop_reject"
 
-本机统一队列为 runs/mobilevitv2_fixed_weight_dino_v2/pipeline.py，依次执行当前审核、恢复已暂停的旧名单B组、四组新名单训练与最优/末轮评测。pipeline_state.json 记录各阶段对应的Trainroom任务。comparison.md 为四组结果表，旧名单结果单独保留。
+该命令直接读取`init_checkpoint`，结果写入`baseline_transfer/summary.json`。统一队列在`checks/`中的CPU测试、真实首批/尾批与断点检查、评测检查均通过后才能启动。`comparison.md`和`comparison.json`自动汇总基线、完整方案与两组消融的逐集和八协议平均R@1/5/10，教师自身图库结果单独报告。
 
-端点对照可在已有四组计划上追加，复用同一份冻结筛选名单。
+## 验证与历史结果
 
-    python -m reproduction.prepare_weight_ablation add-endpoints --output runs/mobilevitv2_fixed_weight_dino_v2
+    OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=2 "$ASYMVPR_PYTHON" -m pytest -q tests
 
-该操作生成 weight_000 和 weight_100 配置，并将最优/末轮结果加入同一张六组表。已有四组配置与成绩继续按原身份读取。
-
-追加其他固定权重时，用同一份筛选计划生成配置，例如补做 0.5 与 0.7。
-
-    python -m reproduction.prepare_weight_ablation add-weights --weights 0.5 0.7 --output runs/mobilevitv2_fixed_weight_dino_v2
-
-追加操作保存原计划身份，各组的最优与末轮成绩合入同一对比表。
+实验索引见 [results/EXPERIMENTS.md](results/EXPERIMENTS.md)，清理约定见 [维护说明](docs/PROJECT_MAINTENANCE.md)。原论文白天轻量学生结果见 [基线报告](results/REPORT.md)。历史自适应、固定权重扫描及旧名单模型的结果见 [已放弃](已放弃/README.md)。

@@ -15,7 +15,21 @@
     "reject_above": 0.8,
     "min_valid_fraction": 0.8
   },
-  "full_release_scores_available": false,
+  "full_release_scores_available": true,
   "policy_implementation_sha256": "13f74747688dbf5958011fb5238d93475e0071c701f9b78d2a0638e44f8db21b",
-  "controls_sha256": "e38777391fe06aab2c2e6c9c6174ff28c985a9c95a0b6fa02dafc5fbe1894204"
+  "controls_sha256": "e38777391fe06aab2c2e6c9c6174ff28c985a9c95a0b6fa02dafc5fbe1894204",
+  "total": 61984,
+  "content": {
+    "unknown": 11764,
+    "pass": 50117,
+    "reject": 103
+  },
+  "scores_sha256": "4b33a4755c336c2d562e8bb9c17847b42d9b5a98a025f756104f62ef81ba5d98",
+  "scores_compressed_sha256": "5eb10ef0f5391fc1101f6d8a6ac4e2cd40136e49c326708aac5035281de4ee3d",
+  "selected_train": 54632,
+  "selected_train_content": {
+    "pass_count": 47643,
+    "unknown_count": 6989
+  },
+  "validation_pairs": 3099
 }

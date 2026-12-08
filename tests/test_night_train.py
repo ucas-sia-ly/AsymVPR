@@ -64,6 +64,30 @@ def test_replay_item_keeps_global_labels_and_all_snapshot_teacher_row(replay_inp
         assert labels[replay_row] in {2, 11}
 
 
+def test_camera_off_skips_degradation_but_preserves_pixels_schedule_and_tail_batch(replay_inputs, monkeypatch):
+    records, all_records, config, _ = replay_inputs
+    expected_schedule = night_train.PairedReplay(records, all_records, config, epoch=2)
+    def forbidden(*_args, **_kwargs):
+        pytest.fail('Camera-off arm must not construct or sample any degradation')
+    monkeypatch.setattr(night_train, 'ConditionalCamera', forbidden)
+    dataset = night_train.PairedReplay(records, all_records,
+        dict(config, gsv_camera='none', replay_loss_enabled=False), epoch=2)
+    np.testing.assert_array_equal(dataset.order, expected_schedule.order)
+    np.testing.assert_array_equal(dataset.replay, expected_schedule.replay)
+    for index in range(len(dataset)):
+        item = dataset[index]
+        source = records[int(dataset.order[index])]
+        with Image.open(source['night_path']) as image:
+            expected = dataset.transform(image.convert('RGB'))
+        torch.testing.assert_close(item[0], expected, rtol=0, atol=0)
+        assert item[6][0] == 0 and item[6][2] == 1 and item[6].sum() == 1
+    batches = list(torch.utils.data.DataLoader(dataset, batch_size=3, num_workers=0))
+    assert [len(batch[0]) for batch in batches] == [3, 3, 2]
+    for batch in batches:
+        assert batch[0].shape == batch[1].shape
+    assert sum(int(batch[6][:, 2].sum()) for batch in batches) == len(records)
+
+
 def test_replay_fallback_val_manifest_also_excludes_heldout_places(replay_inputs, monkeypatch):
     records, all_records, config, labels = replay_inputs
     val_rows = [row for row in all_records if row['split'] == 'val']
@@ -173,4 +197,18 @@ def test_snapshot_config_requires_audit_selection_before_training(monkeypatch):
     monkeypatch.setattr(sys, 'argv', ['night_train', '--config', 'configs/mobilevitv2/night.json',
                                       '--stage', 'train'])
     with pytest.raises(ValueError, match='audit select'):
+        night_train.main()
+
+
+@pytest.mark.parametrize('weight', [None, .4, .5, .8, 1.])
+def test_training_rejects_unselected_teacher_weight(tmp_path, monkeypatch, weight):
+    import sys
+    import json
+    from pathlib import Path
+    config = json.loads(Path('configs/mobilevitv2/night.json').read_text())
+    config['fixed_night_teacher_weight'] = weight
+    path = tmp_path/'night.json'
+    path.write_text(json.dumps(config))
+    monkeypatch.setattr(sys, 'argv', ['night_train', '--config', str(path), '--stage', 'train'])
+    with pytest.raises(ValueError, match='fixed night teacher weight 0.7'):
         night_train.main()
