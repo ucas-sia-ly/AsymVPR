@@ -52,7 +52,12 @@ def validate_inference_checkpoint(state, config, teacher_sha):
     checkpoint_config = state.get('config', {})
     if not isinstance(checkpoint_config, dict):
         raise ValueError('Checkpoint model config must be a dictionary')
-    for key in ('student_name', 'descriptor_dim', 'proj_channels', 'num_queries', 'num_layers', 'image_size'):
+    from reproduction.asym_model import model_kind, space_identity
+    if model_kind(checkpoint_config) != model_kind(config):
+        raise ValueError('Checkpoint model config mismatch: aggregation')
+    fields = ('proj_channels', 'num_queries', 'num_layers') if model_kind(config) == 'boq' else (
+        'salad_num_clusters', 'salad_cluster_dim', 'salad_token_dim')
+    for key in ('student_name', 'descriptor_dim', *fields, 'image_size'):
         if checkpoint_config.get(key) != config[key]:
             raise ValueError(f'Checkpoint model config mismatch: {key}')
     if checkpoint_config.get('student_feature_index', 3) != config.get('student_feature_index', 3):
@@ -60,7 +65,8 @@ def validate_inference_checkpoint(state, config, teacher_sha):
     if config.get('precision') != 'float32':
         raise ValueError('Evaluation requires config precision=float32')
     expected = dict(teacher_sha256=teacher_sha, image_size=config['image_size'],
-                    descriptor_dim=config['descriptor_dim'], transform=TRANSFORM, precision='float32')
+                    descriptor_dim=config['descriptor_dim'], transform=TRANSFORM, precision='float32',
+                    **space_identity(config))
     provenance = state.get('provenance', {})
     if not isinstance(provenance, dict):
         raise ValueError('Checkpoint training provenance must be a dictionary')
@@ -70,10 +76,11 @@ def validate_inference_checkpoint(state, config, teacher_sha):
 
 
 def feature_identity(paths, config, model_sha, role):
+    from reproduction.asym_model import space_identity
     return dict(schema=1, role=role, model_sha256=model_sha,
                 image_size=config['image_size'], descriptor_dim=config['descriptor_dim'],
                 transform=TRANSFORM, precision='float32', tf32=False,
-                paths=ordered_path_identity(paths))
+                paths=ordered_path_identity(paths), **space_identity(config))
 
 
 def open_feature_cache(target, identity):
@@ -325,7 +332,7 @@ def main():
     if args.manifest_only:
         return
     import torch
-    from reproduction.asym_model import StudentBoQ, GalleryBoQ
+    from reproduction.asym_model import build_student, build_gallery
     from reproduction.monitoring import TrainingLogger
     torch.set_num_threads(args.cpu_threads)
     torch.set_float32_matmul_precision('highest')
@@ -348,8 +355,8 @@ def main():
     log_dir = Path(os.environ.get('TRAIN_TERMINAL_RUN_DIR', str(output)))
     with TrainingLogger(run_dir=log_dir, config=dict(vars(args), precision='float32', tf32=False)) as logger:
         # Each phase owns exactly one model; no teacher/student coexistence.
-        for role, constructor in [('gallery', lambda: GalleryBoQ(config)),
-                                  ('query', lambda: StudentBoQ(config, pretrained=False))]:
+        for role, constructor in [('gallery', lambda: build_gallery(config)),
+                                  ('query', lambda: build_student(config, pretrained=False))]:
             needed = [b for b in benches if not cache_complete(cache / b.name / f'{role}.npy', identities[b.name][role])]
             if not needed:
                 continue

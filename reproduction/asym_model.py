@@ -1,9 +1,44 @@
-"""BoQ query model and Eq. (8); does not alter the original BoQ training code."""
+"""BoQ/SALAD query models, descriptor-space identities and Eq. (8)."""
+from pathlib import Path
 import torch
 from torch import nn
 from torch.nn import functional as F
 
 from src.boq import BoQ
+
+
+def model_kind(config):
+    kind = config.get('aggregation', 'boq')
+    if kind not in ('boq', 'salad'):
+        raise ValueError(f'Unsupported aggregation: {kind}')
+    return kind
+
+
+def build_student(config, pretrained=True):
+    if model_kind(config) == 'salad':
+        from reproduction.salad_model import StudentSALAD
+        return StudentSALAD(config, pretrained)
+    return StudentBoQ(config, pretrained)
+
+
+def build_gallery(config):
+    if model_kind(config) == 'salad':
+        from reproduction.salad_model import GallerySALAD
+        return GallerySALAD(config)
+    return GalleryBoQ(config)
+
+
+def space_identity(config):
+    """Extra SALAD identity; legacy BoQ receipts remain byte-for-byte compatible."""
+    if model_kind(config) == 'boq':
+        return {}
+    from reproduction.benchmarks import sha256
+    from reproduction.salad_model import salad_source, salad_options
+    salad_options(config, 768)
+    return dict(model_space='salad', salad_num_clusters=config['salad_num_clusters'],
+                salad_cluster_dim=config['salad_cluster_dim'], salad_token_dim=config['salad_token_dim'],
+                salad_source_sha256=sha256(salad_source(config)),
+                salad_adapter_sha256=sha256(Path(__file__).with_name('salad_model.py')))
 
 
 def load_teacher_weights(path):

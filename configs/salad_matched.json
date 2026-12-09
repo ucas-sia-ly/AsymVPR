@@ -1,0 +1,22 @@
+{
+  "run_root": "runs/salad_matched_20261209",
+  "salad_source": "third_party/comparison/SALAD",
+  "teacher_weights": "/home/admin123/github/checkpoints/dino_salad.ckpt",
+  "descriptor_dim": 8448,
+  "salad_num_clusters": 64,
+  "salad_cluster_dim": 128,
+  "salad_token_dim": 256,
+  "selection_config": "runs/retrain_filtered_fixed070_20261208/selection/night.json",
+  "day_epochs": 15,
+  "night_epochs": 10,
+  "teacher_epochs": 10,
+  "fixed_night_teacher_weight": 0.7,
+  "night_loss_weight": 0.5,
+  "replay_loss_enabled": true,
+  "gsv_camera": "conditional",
+  "resume_comparison": "runs/comparison_night_20261209_resume/resume_anyloc_frozen.py",
+  "students": {
+    "efficientvit_b2": {"student_name": "efficientvit_b2.r224_in1k", "student_feature_index": 3},
+    "mobilevitv2": {"student_name": "mobilevitv2_100.cvnets_in1k", "student_feature_index": 4}
+  }
+}

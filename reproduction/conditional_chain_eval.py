@@ -7,7 +7,7 @@ import numpy as np
 import torch
 
 from reproduction import evaluate
-from reproduction.asym_model import GalleryBoQ, StudentBoQ
+from reproduction.asym_model import GalleryBoQ, StudentBoQ, model_kind
 from reproduction.benchmarks import json_sha256, sha256
 from reproduction.feature_io import BoundedFeatureRows
 from reproduction.night_benchmarks import night_protocols
@@ -24,6 +24,13 @@ class RetrievalTeacher(GalleryBoQ):
     """Preserve the attention path used to train and validate the 1:8 teacher."""
     def forward(self, images):
         return self.aggregator(self.backbone(images), return_attention=True)[0]
+
+
+def models_for(config):
+    if model_kind(config) == 'salad':
+        from reproduction.salad_model import GallerySALAD, StudentSALAD
+        return GallerySALAD, StudentSALAD, GallerySALAD
+    return GalleryBoQ, RetrievalStudent, RetrievalTeacher
 
 
 def checkpoint_for_evaluation(directory, done, final_epoch):
@@ -105,10 +112,11 @@ def evaluate_student(config, root, *, after_training=False, baseline=False):
     with TrainingLogger(config=metadata, total_steps=total) as logger:
         step = 0
         for label, path in models.items():
-            gallery_model = GalleryBoQ(config).cuda().eval()
+            gallery_class, query_class, _ = models_for(config)
+            gallery_model = gallery_class(config).cuda().eval()
             state = evaluate.load_inference_checkpoint(path)
             evaluate.validate_inference_checkpoint(state, config, gallery_sha)
-            query_model = RetrievalStudent(config, pretrained=False).cuda().eval()
+            query_model = query_class(config, pretrained=False).cuda().eval()
             query_model.load_state_dict(state['model'], strict=True)
             del state
             for bench in benches:
@@ -157,8 +165,18 @@ def evaluate_teacher(config, root):
     if states['new_last']['step'] != done['steps']:
         raise ValueError('Final teacher export does not match completed training steps')
     del states
+    return evaluate_encoders(config, root, models, 'teacher_transfer')
+
+
+def evaluate_gallery(config, root):
+    """A frozen published daytime model needs no fabricated training receipt."""
+    return evaluate_encoders(config, root, {'day_teacher': Path(config['teacher_weights'])},
+                             'gallery_transfer', frozen_day=True)
+
+
+def evaluate_encoders(config, root, models, output_name, frozen_day=False):
     benches = night_protocols(config)
-    out = root/'teacher_transfer'
+    out = root/output_name
     out.mkdir(parents=True, exist_ok=True)
     configure_cuda()
     torch.set_num_threads(4)
@@ -171,7 +189,8 @@ def evaluate_teacher(config, root):
                         total_steps=len(benches)*len(models)) as logger:
         for label, path in models.items():
             eval_config = dict(config, teacher_weights=str(path), precision='float32')
-            model = RetrievalTeacher(eval_config).cuda().eval()
+            gallery_class, _, teacher_class = models_for(eval_config)
+            model = (gallery_class if frozen_day else teacher_class)(eval_config).cuda().eval()
             for bench in benches:
                 reference = features(root, bench.references, eval_config, hashes[label],
                                      'gallery_teacher', model, logger, step)
@@ -198,7 +217,7 @@ def evaluate_teacher(config, root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('stage', nargs='?', choices=['student', 'teacher', 'baseline'], default='student')
+    parser.add_argument('stage', nargs='?', choices=['student', 'teacher', 'baseline', 'gallery'], default='student')
     parser.add_argument('--root', type=Path, default=Path('runs/reproduce_mobilevitv2/drop_reject'))
     parser.add_argument('--config', type=Path, help='defaults to ROOT/night.json')
     # Existing evaluation queues may still pass these equivalent flags.
@@ -207,6 +226,8 @@ def main():
     config = json.loads((args.config or args.root/('teacher.json' if args.stage == 'teacher' else 'night.json')).read_text())
     if args.stage == 'teacher':
         evaluate_teacher(config, args.root)
+    elif args.stage == 'gallery':
+        evaluate_gallery(config, args.root)
     elif args.stage == 'baseline':
         evaluate_baseline(config, args.root)
     else:

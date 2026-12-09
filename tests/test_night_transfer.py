@@ -50,6 +50,33 @@ def tiny_benchmark(root):
     return Benchmark('tiny_night', root, refs, qs, [np.array([0])], {'condition': 'night'}, {})
 
 
+def test_published_gallery_baseline_needs_no_training_receipt(tmp_path,monkeypatch):
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+    from reproduction import conditional_chain_eval as chain
+    checkpoint=tmp_path/'published.pt';checkpoint.write_bytes(b'published day model')
+    benchmark=tiny_benchmark(tmp_path)
+    class Model:
+        def __init__(self,c):assert c['teacher_weights']==str(checkpoint)
+        def cuda(self):return self
+        def eval(self):return self
+    def features(_root,paths,_config,_sha,role,*_args):
+        target=tmp_path/(role+'.npy')
+        np.save(target,np.eye(10,dtype=np.float32) if role=='gallery_teacher' else np.eye(10,dtype=np.float32)[:1])
+        return target
+    monkeypatch.setattr(chain,'night_protocols',lambda _:[benchmark])
+    monkeypatch.setattr(chain,'models_for',lambda _:(Model,Model,Model))
+    monkeypatch.setattr(chain,'configure_cuda',lambda:None)
+    monkeypatch.setattr(chain,'features',features)
+    monkeypatch.setattr(chain,'TrainingLogger',lambda **_:nullcontext(SimpleNamespace(log=lambda *_a,**_k:None)))
+    monkeypatch.setattr(chain.evaluate,'exact_topk',lambda ref,q,*_a,**_k:(np.argsort(-(q[:]@ref[:].T),axis=1),None))
+    chain.evaluate_gallery(dict(teacher_weights=str(checkpoint),image_size=322,descriptor_dim=10),tmp_path)
+    result=json.loads((tmp_path/'gallery_transfer/summary.json').read_text())
+    assert result['status']=='complete'
+    assert result['results']['tiny_night']['day_teacher']['metrics_percent']['R@1']==100.
+    assert not (tmp_path/'train/completed.json').exists()
+
+
 def test_actual_predictions_define_recall_and_invalid_indices_are_rejected(tmp_path):
     b = tiny_benchmark(tmp_path)
     pred = np.array([[9, 0, 1, 2, 3, 4, 5, 6, 7, 8]])

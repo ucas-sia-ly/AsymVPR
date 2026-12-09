@@ -29,7 +29,7 @@ from reproduction.night_data import load_records
 from reproduction.night_eval import load_svox_dev
 from reproduction.run import atomic_torch_save, configure_cuda
 from reproduction.teacher_model import (UPSTREAM_COMMIT, TeacherTrainingModule,
-    TeacherBoQ, ValidationImages, input_transform)
+    build_teacher, ValidationImages, input_transform)
 
 
 def generated_count(images, image_offset=0):
@@ -207,7 +207,7 @@ def run(config, data, identity, out, logger, benchmark):
     monitor = "svox-night-dev/R@1"
     # Same seeding, 16-mixed Lightning trainer, optimizer and checkpoint criterion as upstream.
     L.seed_everything(config['seed'], workers=True)
-    model = TeacherBoQ(config)
+    model = build_teacher(config)
     model.load_state_dict(load_teacher_weights(config['init_checkpoint']), strict=True)
     module = TeacherTrainingModule(model, config, identity, [benchmark], logger)
     checkpointing = ModelCheckpoint(dirpath=out/'checkpoints', monitor=monitor,
@@ -285,6 +285,11 @@ def main():
                 'reproduction/teacher_model.py', 'reproduction/conditional_camera.py',
                 'reproduction/camera_augmentation.py', 'reproduction/asym_model.py',
                 'src/backbones.py', 'src/boq.py', str(PROFILE))})
+        if config.get('aggregation') == 'salad':
+            from reproduction.salad_model import salad_source
+            identity['source_sha256'].update({name: sha256(name) for name in
+                ('reproduction/salad_model.py', str(salad_source(config)))})
+            identity['aggregation'] = 'salad'
         receipt = out/'experiment.json'
         if receipt.exists() and json.loads(receipt.read_text()) != identity:
             raise RuntimeError('Training lineage changed; use a new output directory')

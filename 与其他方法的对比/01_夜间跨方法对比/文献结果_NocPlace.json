@@ -1,0 +1,286 @@
+{
+  "schema": 1,
+  "checked_date": "2026-12-09",
+  "paper": "NocPlace",
+  "arxiv_version": "2402.17159v2",
+  "url": "https://arxiv.org/html/2402.17159v2",
+  "local_source": "artifacts/comparison_literature/nocplace_2402.17159v2.html",
+  "source_sha256": "87c01d2e9efb5b3f6429b7fa13b963341f7a5d907ec1864f53fe13e8da064f41",
+  "extraction": "automatically parsed author arXiv HTML Tables 2 and 6; no OCR or invented values",
+  "protocol_checks": [
+    {
+      "dataset": "tokyo105_night",
+      "paper_queries": 105,
+      "local_queries": 105,
+      "paper_references_rounded": "76k",
+      "local_references": 75984,
+      "positive": "25 m",
+      "status": "night subset and metric agree at paper description level; exact image/member identity not independently bound"
+    },
+    {
+      "dataset": "svox_test_night",
+      "paper_queries": 823,
+      "local_queries": 823,
+      "paper_references_rounded": "17k",
+      "local_references": 17166,
+      "positive": "25 m",
+      "status": "strong citation candidate; paper describes same standard night split, exact member identity not independently bound"
+    },
+    {
+      "dataset": "msls_val_night_day",
+      "paper_queries": 55,
+      "local_queries": 55,
+      "paper_references_rounded": "18.9k",
+      "local_references": 18841,
+      "positive": "25 m",
+      "status": "paper MSLS Night is validation night subset; exact filtering/gallery membership still needs confirmation"
+    }
+  ],
+  "notes": [
+    "论文数值允许直接引用；逐项注明论文版本、表号、骨干、描述符维度及训练数据，无需为了引用而下载权重或重训。",
+    "本文件记录已发表事实；本机主表和文献表同时保留来源，计数相同本身不构成逐图身份一致的证明。",
+    "Table 2 明确区分 Tokyo Night 与 Sunset；Table 6 的 Tokyo 列未标 Night，故未用于 Tokyo105。",
+    "Table 2 MixVPR 为 ResNet50-512，本机现有 MixVPR 为 ResNet50-4096，不能把前者标成后者。",
+    "原文 MSLS Night 是 55 查询的 val 夜间子集，不能放进本项目 309 查询的 MSLS-test-night 列。",
+    "本文未提供与当前 RC-Night/RC-Rain 位置检索诊断、GP-R/GP-L、MSLS-test-night 相同的完整结果，保留缺项。",
+    "原文 RobotCar Table 3 是带位置/角度阈值的定位成功率，不是当前 25 m 检索 Recall。",
+    "缺少八列的行不计算八协议 Avg，也不把三列均值伪装成八列均值。",
+    "论文中的模型速度/参数统计不直接混入本机效率表：硬件、输入和统计范围需另行对齐。"
+  ],
+  "rows": [
+    {
+      "method": "NetVLAD",
+      "backbone": "VGG-16",
+      "descriptor_dim": 4096,
+      "training_dataset": "Pitts-30k",
+      "result_origin": "reported_by_NocPlace_authors_not_run_locally",
+      "source": "https://arxiv.org/html/2402.17159v2#S5.T2",
+      "source_table": 2,
+      "metrics_percent": {
+        "tokyo105_night": {
+          "R@1": 38.1,
+          "R@5": 58.1,
+          "R@10": 61.0
+        },
+        "svox_test_night": {
+          "R@1": 8.0,
+          "R@5": 17.4,
+          "R@10": 23.1
+        },
+        "msls_val_night_day": {
+          "R@1": 1.8,
+          "R@5": 1.8,
+          "R@10": 3.6
+        }
+      },
+      "macro_average": null,
+      "checkpoint_sha256": null
+    },
+    {
+      "method": "MixVPR",
+      "backbone": "Res-50",
+      "descriptor_dim": 512,
+      "training_dataset": "GSV-Cities",
+      "result_origin": "reported_by_NocPlace_authors_not_run_locally",
+      "source": "https://arxiv.org/html/2402.17159v2#S5.T2",
+      "source_table": 2,
+      "metrics_percent": {
+        "tokyo105_night": {
+          "R@1": 55.2,
+          "R@5": 71.4,
+          "R@10": 76.2
+        },
+        "svox_test_night": {
+          "R@1": 44.8,
+          "R@5": 63.2,
+          "R@10": 71.0
+        },
+        "msls_val_night_day": {
+          "R@1": 1.8,
+          "R@5": 12.7,
+          "R@10": 20.0
+        }
+      },
+      "macro_average": null,
+      "checkpoint_sha256": null
+    },
+    {
+      "method": "NocPlace",
+      "backbone": "Res-50",
+      "descriptor_dim": 512,
+      "training_dataset": "SF-XL-NC",
+      "result_origin": "reported_by_NocPlace_authors_not_run_locally",
+      "source": "https://arxiv.org/html/2402.17159v2#S5.T2",
+      "source_table": 2,
+      "metrics_percent": {
+        "tokyo105_night": {
+          "R@1": 89.5,
+          "R@5": 93.3,
+          "R@10": 94.3
+        },
+        "svox_test_night": {
+          "R@1": 63.9,
+          "R@5": 77.9,
+          "R@10": 84.9
+        },
+        "msls_val_night_day": {
+          "R@1": 65.5,
+          "R@5": 74.5,
+          "R@10": 85.5
+        }
+      },
+      "macro_average": null,
+      "checkpoint_sha256": null
+    },
+    {
+      "method": "CosPlace",
+      "backbone": "Res-50",
+      "descriptor_dim": 2048,
+      "training_dataset": "SF-XL",
+      "result_origin": "reported_by_NocPlace_authors_not_run_locally",
+      "source": "https://arxiv.org/html/2402.17159v2#S5.T2",
+      "source_table": 2,
+      "metrics_percent": {
+        "tokyo105_night": {
+          "R@1": 78.1,
+          "R@5": 89.5,
+          "R@10": 91.4
+        },
+        "svox_test_night": {
+          "R@1": 50.8,
+          "R@5": 67.6,
+          "R@10": 74.8
+        },
+        "msls_val_night_day": {
+          "R@1": 5.5,
+          "R@5": 10.9,
+          "R@10": 16.4
+        }
+      },
+      "macro_average": null,
+      "checkpoint_sha256": null
+    },
+    {
+      "method": "EigenPlaces",
+      "backbone": "Res-50",
+      "descriptor_dim": 2048,
+      "training_dataset": "SF-XL",
+      "result_origin": "reported_by_NocPlace_authors_not_run_locally",
+      "source": "https://arxiv.org/html/2402.17159v2#S5.T2",
+      "source_table": 2,
+      "metrics_percent": {
+        "tokyo105_night": {
+          "R@1": 83.8,
+          "R@5": 92.4,
+          "R@10": 94.3
+        },
+        "svox_test_night": {
+          "R@1": 58.8,
+          "R@5": 76.9,
+          "R@10": 82.6
+        },
+        "msls_val_night_day": {
+          "R@1": 3.6,
+          "R@5": 10.9,
+          "R@10": 10.9
+        }
+      },
+      "macro_average": null,
+      "checkpoint_sha256": null
+    },
+    {
+      "method": "NocPlace",
+      "backbone": "Res-50",
+      "descriptor_dim": 2048,
+      "training_dataset": "SF-XL-NC",
+      "result_origin": "reported_by_NocPlace_authors_not_run_locally",
+      "source": "https://arxiv.org/html/2402.17159v2#S5.T2",
+      "source_table": 2,
+      "metrics_percent": {
+        "tokyo105_night": {
+          "R@1": 91.4,
+          "R@5": 94.3,
+          "R@10": 96.2
+        },
+        "svox_test_night": {
+          "R@1": 75.6,
+          "R@5": 87.5,
+          "R@10": 91.4
+        },
+        "msls_val_night_day": {
+          "R@1": 69.1,
+          "R@5": 76.4,
+          "R@10": 80.0
+        }
+      },
+      "macro_average": null,
+      "checkpoint_sha256": null
+    },
+    {
+      "method": "AnyLoc",
+      "backbone": "DINOv2-g",
+      "descriptor_dim": 49152,
+      "result_origin": "reported_by_NocPlace_authors_not_run_locally",
+      "source": "https://arxiv.org/html/2402.17159v2#S9.T6",
+      "source_table": 6,
+      "metrics_percent": {
+        "svox_test_night": {
+          "R@1": 77.5,
+          "R@5": 90.6,
+          "R@10": 94.5
+        },
+        "msls_val_night_day": {
+          "R@1": 3.6,
+          "R@5": 5.5,
+          "R@10": 16.4
+        }
+      },
+      "excluded_values": {
+        "tokyo_column": {
+          "label": "Tokyo 24/7",
+          "reported": {
+            "R@1": 91.7,
+            "R@5": 97.5,
+            "R@10": 98.7
+          },
+          "reason": "Table 6 does not label this column Night; do not substitute for Table 2 Tokyo105 Night."
+        }
+      },
+      "macro_average": null,
+      "checkpoint_sha256": null
+    },
+    {
+      "method": "SALAD",
+      "backbone": "DINOv2-B",
+      "descriptor_dim": 8448,
+      "result_origin": "reported_by_NocPlace_authors_not_run_locally",
+      "source": "https://arxiv.org/html/2402.17159v2#S9.T6",
+      "source_table": 6,
+      "metrics_percent": {
+        "svox_test_night": {
+          "R@1": 97.0,
+          "R@5": 99.0,
+          "R@10": 99.1
+        },
+        "msls_val_night_day": {
+          "R@1": 90.9,
+          "R@5": 100.0,
+          "R@10": 100.0
+        }
+      },
+      "excluded_values": {
+        "tokyo_column": {
+          "label": "Tokyo 24/7",
+          "reported": {
+            "R@1": 97.5,
+            "R@5": 98.4,
+            "R@10": 98.4
+          },
+          "reason": "Table 6 does not label this column Night; do not substitute for Table 2 Tokyo105 Night."
+        }
+      },
+      "macro_average": null,
+      "checkpoint_sha256": null
+    }
+  ]
+}

@@ -22,6 +22,22 @@
 图片和模型权重保存在本机外部目录；`runs/` 保存需要继续使用的模型、缓存与冻结数据划分，不随代码发布。
 WORKSPACE、GSVNight 原目录没有改动。提取来源见 [generation/PROVENANCE.json](generation/PROVENANCE.json)。
 
+## SALAD 同条件实验
+
+[配置](configs/salad_matched.json) 为当前 BoQ 方案的 SALAD 对照。纯白天教师直接使用官方 `dino_salad.ckpt`（8448 维），不重新训练。1∶8 对照从该权重初始化，使用相同筛后名单、真实地点池和条件退化训练 10 轮；生成∶真实为 1∶8，每轮 27,784 张生成图、222,272 张真实图，DINOv2 最后两层和聚合器可训练。
+
+两个学生分别采用 EfficientViT-B2、MobileViTv2-1.0，并接 SALAD 聚合器。CNN 特征图的平均池化提供全局 token；输出保持 64×128+256=8448 维。学生先做 15 轮白天蒸馏初始化，再做 10 轮固定 0.7 夜间蒸馏，夜间和白天回放损失各占 0.5。学生的教师始终为原始纯白天 SALAD，1∶8 新教师只作独立对照。本次不做权重搜索、退化开关和回放消融。
+
+SALAD 聚合器调用 [官方实现](https://github.com/serizba/salad)，本机依赖目录为 `third_party/comparison/SALAD`，源码遵循其 GPL-3.0 许可。SALAD 与 BoQ 的描述符、质心和方差使用独立缓存；只复用冻结图像索引和当前 54,632 对训练名单，保留其中的 unknown。训练及评测均显式记录聚合器身份，拒绝跨空间混用。
+
+```bash
+python -m reproduction.salad_experiment prepare --config configs/salad_matched.json
+python -m reproduction.salad_checks --root runs/salad_matched_20261209
+python -m reproduction.salad_experiment queue --root runs/salad_matched_20261209
+```
+
+实际 GPU 检查与正式队列通过 Trainroom 托管。检查使用隔离权重、真实图像与完整形状的内存测试数据，不产生正式 Recall；全部通过后才允许启动队列。最优和末轮均测当前八项夜间协议，汇总写入 `runs/salad_matched_20261209/comparison.json`。预训练、未适应的模型只评测一个固定 checkpoint。SALAD 训练/蒸馏评测沿用 BoQ 的 Tensor bicubic 预处理，不能与外部 SALAD 对比行的 PIL bilinear 结果混为同一记录。
+
 ## 环境与入口
 
 已有训练环境为 `/home/admin123/miniconda3/envs/boq/bin/python`，Python 3.12 / PyTorch 2.5.1+cu124。

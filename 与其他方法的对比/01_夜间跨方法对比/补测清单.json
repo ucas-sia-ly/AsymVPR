@@ -1,0 +1,229 @@
+{
+  "checked_date": "2026-12-09",
+  "scope": "user-approved evaluation: exclude NPR and AdaptVPR; all seven remaining available models on eight fixed protocols; reuse five already-complete rows",
+  "basis": "Current authorized execution runs all eight protocols for seven available models locally. Prior published candidates remain separate references; no NPR or AdaptVPR evaluation.",
+  "unit": "one frozen checkpoint x one night protocol; compute R@1/5/10 together",
+  "published_candidate_cells": 11,
+  "rows": [
+    {
+      "method": "NetVLAD (VGG16 + whitening)",
+      "descriptor_dim": 4096,
+      "cells": {
+        "tokyo105_night": "evaluate_locally_current_authorization",
+        "svox_test_night": "evaluate_locally_current_authorization",
+        "robotcar_seasons_public_night": "evaluate_locally_current_authorization",
+        "robotcar_seasons_public_night_rain": "evaluate_locally_current_authorization",
+        "gardenspoint_night_day_right": "evaluate_locally_current_authorization",
+        "gardenspoint_night_day_left": "evaluate_locally_current_authorization",
+        "msls_test_night_day": "evaluate_locally_current_authorization",
+        "msls_val_night_day": "evaluate_locally_current_authorization"
+      },
+      "additional_evaluation_units": 8,
+      "historical_conditional_units": 5
+    },
+    {
+      "method": "CosPlace (ResNet50)",
+      "descriptor_dim": 2048,
+      "cells": {
+        "tokyo105_night": "evaluate_locally_current_authorization",
+        "svox_test_night": "evaluate_locally_current_authorization",
+        "robotcar_seasons_public_night": "evaluate_locally_current_authorization",
+        "robotcar_seasons_public_night_rain": "evaluate_locally_current_authorization",
+        "gardenspoint_night_day_right": "evaluate_locally_current_authorization",
+        "gardenspoint_night_day_left": "evaluate_locally_current_authorization",
+        "msls_test_night_day": "evaluate_locally_current_authorization",
+        "msls_val_night_day": "evaluate_locally_current_authorization"
+      },
+      "additional_evaluation_units": 8,
+      "historical_conditional_units": 5
+    },
+    {
+      "method": "MixVPR (ResNet50)",
+      "descriptor_dim": 4096,
+      "cells": {
+        "tokyo105_night": "evaluate_locally_current_authorization",
+        "svox_test_night": "evaluate_locally_current_authorization",
+        "robotcar_seasons_public_night": "evaluate_locally_current_authorization",
+        "robotcar_seasons_public_night_rain": "evaluate_locally_current_authorization",
+        "gardenspoint_night_day_right": "evaluate_locally_current_authorization",
+        "gardenspoint_night_day_left": "evaluate_locally_current_authorization",
+        "msls_test_night_day": "evaluate_locally_current_authorization",
+        "msls_val_night_day": "evaluate_locally_current_authorization"
+      },
+      "additional_evaluation_units": 8,
+      "historical_conditional_units": 8
+    },
+    {
+      "method": "EigenPlaces (ResNet50)",
+      "descriptor_dim": 2048,
+      "cells": {
+        "tokyo105_night": "evaluate_locally_current_authorization",
+        "svox_test_night": "evaluate_locally_current_authorization",
+        "robotcar_seasons_public_night": "evaluate_locally_current_authorization",
+        "robotcar_seasons_public_night_rain": "evaluate_locally_current_authorization",
+        "gardenspoint_night_day_right": "evaluate_locally_current_authorization",
+        "gardenspoint_night_day_left": "evaluate_locally_current_authorization",
+        "msls_test_night_day": "evaluate_locally_current_authorization",
+        "msls_val_night_day": "evaluate_locally_current_authorization"
+      },
+      "additional_evaluation_units": 8,
+      "historical_conditional_units": 5
+    },
+    {
+      "method": "SALAD (DINOv2-B)",
+      "descriptor_dim": 8448,
+      "cells": {
+        "tokyo105_night": "evaluate_locally_current_authorization",
+        "svox_test_night": "evaluate_locally_current_authorization",
+        "robotcar_seasons_public_night": "evaluate_locally_current_authorization",
+        "robotcar_seasons_public_night_rain": "evaluate_locally_current_authorization",
+        "gardenspoint_night_day_right": "evaluate_locally_current_authorization",
+        "gardenspoint_night_day_left": "evaluate_locally_current_authorization",
+        "msls_test_night_day": "evaluate_locally_current_authorization",
+        "msls_val_night_day": "evaluate_locally_current_authorization"
+      },
+      "additional_evaluation_units": 8,
+      "historical_conditional_units": 6
+    },
+    {
+      "method": "BoQ (DINOv2-B, day)",
+      "descriptor_dim": 12288,
+      "cells": {
+        "tokyo105_night": "evaluate_locally_current_authorization",
+        "svox_test_night": "evaluate_locally_current_authorization",
+        "robotcar_seasons_public_night": "evaluate_locally_current_authorization",
+        "robotcar_seasons_public_night_rain": "evaluate_locally_current_authorization",
+        "gardenspoint_night_day_right": "evaluate_locally_current_authorization",
+        "gardenspoint_night_day_left": "evaluate_locally_current_authorization",
+        "msls_test_night_day": "evaluate_locally_current_authorization",
+        "msls_val_night_day": "evaluate_locally_current_authorization"
+      },
+      "additional_evaluation_units": 8,
+      "historical_conditional_units": 8
+    },
+    {
+      "method": "BoQ (1:8 Night-adapted)",
+      "descriptor_dim": 12288,
+      "cells": {
+        "tokyo105_night": "already_evaluated_locally",
+        "svox_test_night": "already_evaluated_locally",
+        "robotcar_seasons_public_night": "already_evaluated_locally",
+        "robotcar_seasons_public_night_rain": "already_evaluated_locally",
+        "gardenspoint_night_day_right": "already_evaluated_locally",
+        "gardenspoint_night_day_left": "already_evaluated_locally",
+        "msls_test_night_day": "already_evaluated_locally",
+        "msls_val_night_day": "already_evaluated_locally"
+      },
+      "additional_evaluation_units": 0
+    },
+    {
+      "method": "BoQ-EfficientViT-B2 (Day initial)",
+      "descriptor_dim": 12288,
+      "cells": {
+        "tokyo105_night": "already_evaluated_locally",
+        "svox_test_night": "already_evaluated_locally",
+        "robotcar_seasons_public_night": "already_evaluated_locally",
+        "robotcar_seasons_public_night_rain": "already_evaluated_locally",
+        "gardenspoint_night_day_right": "already_evaluated_locally",
+        "gardenspoint_night_day_left": "already_evaluated_locally",
+        "msls_test_night_day": "already_evaluated_locally",
+        "msls_val_night_day": "already_evaluated_locally"
+      },
+      "additional_evaluation_units": 0
+    },
+    {
+      "method": "BoQ-MobileViTv2 (Day initial)",
+      "descriptor_dim": 12288,
+      "cells": {
+        "tokyo105_night": "already_evaluated_locally",
+        "svox_test_night": "already_evaluated_locally",
+        "robotcar_seasons_public_night": "already_evaluated_locally",
+        "robotcar_seasons_public_night_rain": "already_evaluated_locally",
+        "gardenspoint_night_day_right": "already_evaluated_locally",
+        "gardenspoint_night_day_left": "already_evaluated_locally",
+        "msls_test_night_day": "already_evaluated_locally",
+        "msls_val_night_day": "already_evaluated_locally"
+      },
+      "additional_evaluation_units": 0
+    },
+    {
+      "method": "AsymVPR-B2 (Ours, provisional)",
+      "descriptor_dim": 12288,
+      "cells": {
+        "tokyo105_night": "already_evaluated_locally",
+        "svox_test_night": "already_evaluated_locally",
+        "robotcar_seasons_public_night": "already_evaluated_locally",
+        "robotcar_seasons_public_night_rain": "already_evaluated_locally",
+        "gardenspoint_night_day_right": "already_evaluated_locally",
+        "gardenspoint_night_day_left": "already_evaluated_locally",
+        "msls_test_night_day": "already_evaluated_locally",
+        "msls_val_night_day": "already_evaluated_locally"
+      },
+      "additional_evaluation_units": 0
+    },
+    {
+      "method": "AsymVPR-Mobile (Ours, provisional)",
+      "descriptor_dim": 12288,
+      "cells": {
+        "tokyo105_night": "already_evaluated_locally",
+        "svox_test_night": "already_evaluated_locally",
+        "robotcar_seasons_public_night": "already_evaluated_locally",
+        "robotcar_seasons_public_night_rain": "already_evaluated_locally",
+        "gardenspoint_night_day_right": "already_evaluated_locally",
+        "gardenspoint_night_day_left": "already_evaluated_locally",
+        "msls_test_night_day": "already_evaluated_locally",
+        "msls_val_night_day": "already_evaluated_locally"
+      },
+      "additional_evaluation_units": 0
+    }
+  ],
+  "optional_methods": [
+    {
+      "method": "NocPlace",
+      "backbone": "ResNet50",
+      "descriptor_dim": 2048,
+      "published_candidates": [
+        "tokyo105_night",
+        "svox_test_night",
+        "msls_val_night_day"
+      ],
+      "additional_evaluation_units_if_candidates_match": 5,
+      "requires": "Final retrieval checkpoint for testing the five currently unreported protocols; not necessary merely to cite existing scores.",
+      "scope": "literature reference only; no executable checkpoint, not part of current queue"
+    },
+    {
+      "method": "AnyLoc",
+      "backbone": "DINOv2-G",
+      "descriptor_dim": 49152,
+      "published_candidates": [
+        "svox_test_night",
+        "msls_val_night_day"
+      ],
+      "additional_evaluation_units_if_candidates_match": 6,
+      "scope": "included",
+      "actual_additional_evaluation_units": 8
+    }
+  ],
+  "variant_alternative": {
+    "MixVPR_512_instead_of_4096": {
+      "conditional_total": 34,
+      "note": "Different model variant. Explicitly rename row and obtain its own checkpoint; never label 512D scores as 4096D."
+    }
+  },
+  "already_complete": "Current 1:8 BoQ and both students day-initial/full; best and final available for all trained full models. No replay/degradation ablations substituted.",
+  "excluded_methods": [
+    "NPR",
+    "AdaptVPR"
+  ],
+  "actual_new_local_evaluation_units": 56,
+  "actual_methods": [
+    "NetVLAD VGG16-4096 whitening",
+    "CosPlace ResNet50-2048",
+    "MixVPR ResNet50-4096",
+    "EigenPlaces ResNet50-2048",
+    "SALAD DINOv2-B-8448",
+    "BoQ DINOv2-B day-12288",
+    "AnyLoc DINOv2-G urban C32-49152"
+  ],
+  "historical_conditional_additional_evaluation_units": 37
+}

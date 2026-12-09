@@ -15,7 +15,7 @@ import time
 import numpy as np
 import torch
 
-from reproduction.asym_model import StudentBoQ, GalleryBoQ, asym_loss
+from reproduction.asym_model import build_student, build_gallery, asym_loss, space_identity
 from reproduction.data import Images, atomic_json, loader, manifest, msls, place_statistics
 from reproduction.monitoring import TrainingLogger
 from reproduction.feature_io import training_features, release_feature_pages
@@ -46,7 +46,8 @@ def provenance(c, meta):
                 teacher_sha256=sha256(c['teacher_weights']),
                 msls_sha256={name: sha256(Path(c['msls_root']) / name) for name in MSLS_FILES},
                 image_size=c['image_size'], descriptor_dim=c['descriptor_dim'],
-                transform='ToTensor/Resize-bicubic-antialias/ImageNet-normalize', precision=c['precision'])
+                transform='ToTensor/Resize-bicubic-antialias/ImageNet-normalize', precision=c['precision'],
+                **space_identity(c))
 
 
 def checked_array(path, shape, dtype):
@@ -206,8 +207,8 @@ def prepare(c, logger, meta):
     train_rows = extraction_rows(cache / 'train_features.npy', (len(train_paths), c['descriptor_dim']))
     val_rows = extraction_rows(cache / 'msls_features.npy', (len(val_paths), c['descriptor_dim']))
     if train_rows != len(train_paths) or val_rows != len(val_paths):
-        teacher = GalleryBoQ(c).cuda().eval()
-        print(f'Frozen gallery loaded strictly: DINOv2-B + BoQ, {c["descriptor_dim"]}-D, FP32', flush=True)
+        teacher = build_gallery(c).cuda().eval()
+        print(f'Frozen gallery loaded strictly: DINOv2-B + {c.get("aggregation", "boq")}, {c["descriptor_dim"]}-D, FP32', flush=True)
         extract(teacher, Images(c['gsv_root'], train_paths, c['image_size']),
                 cache / 'train_features.npy', c, logger, 'gallery_gsv')
         extract(teacher, Images(c['msls_root'], val_paths, c['image_size']),
@@ -325,7 +326,7 @@ def train(c, meta, logger, val_data, smoke_steps=0):
     features = training_features(cache / 'train_features.npy', c)
     labels = np.load(cache / 'labels.npy', mmap_mode='r')
     paths = np.load(cache / 'paths.npy', mmap_mode='r')
-    model = StudentBoQ(c, pretrained=not (out / 'last.pt').exists()).cuda()
+    model = build_student(c, pretrained=not (out / 'last.pt').exists()).cuda()
     print(f'Query model: {sum(p.numel() for p in model.parameters()):,} trainable parameters', flush=True)
     optimizer = torch.optim.AdamW(model.parameters(), lr=c['lr'], weight_decay=c['weight_decay'])
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer,

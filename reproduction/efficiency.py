@@ -10,7 +10,7 @@ import time
 
 import torch
 
-from reproduction.asym_model import StudentBoQ, GalleryBoQ
+from reproduction.asym_model import build_student, build_gallery
 from reproduction.data import atomic_json
 from reproduction.monitoring import TrainingLogger
 from reproduction.evaluate import load_inference_checkpoint, validate_inference_checkpoint
@@ -55,9 +55,9 @@ def main():
     with TrainingLogger(config={'task': 'inference_efficiency', **vars(args)}, total_steps=2) as logger:
         for step, name in enumerate(('gallery', 'query'), 1):
             if name == 'gallery':
-                model = GalleryBoQ(c)
+                model = build_gallery(c)
             else:
-                model = StudentBoQ(c, pretrained=False)
+                model = build_student(c, pretrained=False)
                 model.load_state_dict(checkpoint_state['model'], strict=True)
                 del checkpoint_state
             params = sum(p.numel() for p in model.parameters())

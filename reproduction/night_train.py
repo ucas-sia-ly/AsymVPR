@@ -16,7 +16,7 @@ from PIL import Image
 import torch
 from torch.utils.data import DataLoader, Dataset
 
-from reproduction.asym_model import StudentBoQ, GalleryBoQ
+from reproduction.asym_model import build_student, build_gallery, model_kind, space_identity
 from reproduction.conditional_camera import ConditionalCamera, METRICS, PROFILE, identity
 from reproduction.data import transform
 from reproduction.evaluate import (TRANSFORM, atomic_json, cache_complete,
@@ -55,6 +55,9 @@ def source_identity(config=None):
     if config and config.get('bounded_training_features'):
         files += ['reproduction/feature_io.py']
     files += ['reproduction/conditional_camera.py', 'reproduction/camera_augmentation.py', str(PROFILE)]
+    if config and model_kind(config) == 'salad':
+        from reproduction.salad_model import salad_source
+        files += ['reproduction/salad_model.py', str(salad_source(config))]
     return {name: sha256(name) for name in files}
 
 
@@ -76,7 +79,8 @@ def validate_base(config, state):
     if identity['teacher_sha256'] != teacher_sha:
         raise ValueError('Feature bank must match the active teacher')
     validate_inference_checkpoint(state, config, teacher_sha)
-    for key in ('manifest', 'teacher_sha256', 'image_size', 'descriptor_dim', 'transform', 'precision'):
+    for key in ('manifest', 'teacher_sha256', 'image_size', 'descriptor_dim', 'transform', 'precision',
+                *space_identity(config)):
         if identity.get(key) != state['provenance'].get(key):
             raise RuntimeError(f'Base cache differs from initialization checkpoint: {key}')
     if identity['manifest'] != manifest['signature']:
@@ -163,7 +167,7 @@ def prepare(config, logger):
     target = Path(config['night_teacher_cache'])
     teacher = None
     if not cache_complete(target, identity):
-        teacher = GalleryBoQ(config).cuda().eval()
+        teacher = build_gallery(config).cuda().eval()
         extract_features(teacher, paths, target, identity, config, 'cuda',
             config['extract_batch_size'], config['num_workers'], PreparationLogger(logger), 'prepare/night_teacher')
     if STOP:
@@ -231,7 +235,7 @@ def train(config, all_records, lineage, logger, max_steps=None):
     labels = np.load(cache / 'labels.npy', mmap_mode='r')
     centroids = torch.from_numpy(np.load(cache / 'centroids.npy', mmap_mode='c')).cuda()
     variances = torch.from_numpy(np.load(cache / 'variances.npy', mmap_mode='c')).cuda()
-    model = StudentBoQ(config, pretrained=False).cuda()
+    model = build_student(config, pretrained=False).cuda()
     optimizer = torch.optim.AdamW([
         {'params': model.backbone.parameters(), 'lr': config['lr_backbone'], 'name': 'backbone'},
         {'params': model.aggregator.parameters(), 'lr': config['lr_aggregator'], 'name': 'aggregator'},

@@ -349,7 +349,7 @@ def _svox_paths(config):
 
 def prepare_eval_caches(config, logger, teacher=None, device='cuda'):
     """Prepare fixed SVOX teacher targets before loading the trainable student."""
-    from reproduction.asym_model import GalleryBoQ
+    from reproduction.asym_model import build_gallery
     import torch
     _, _, msls_identity = _msls(config)
     if not config.get('svox_dev_manifest'):
@@ -362,7 +362,7 @@ def prepare_eval_caches(config, logger, teacher=None, device='cuda'):
     owned_teacher = teacher is None
     if any(pending):
         if owned_teacher:
-            teacher = GalleryBoQ(config).float().to(device).eval()
+            teacher = build_gallery(config).float().to(device).eval()
         with _evaluation_mode(teacher):
             for needed, role, target, identity in zip(pending, ('references', 'queries'), targets, identities):
                 if needed:

@@ -64,7 +64,10 @@ def _write_rows(path, rows):
 def _config(config):
     return {"schema_version": SCHEMA_VERSION,
             "night_release_root": str(Path(config["night_release_root"]).expanduser().resolve()),
-            "base_cache": str(Path(config.get("base_cache", "artifacts/gallery_cache")).resolve()),
+            # Membership belongs to the frozen source-image index, independently
+            # of the teacher-specific descriptor bank used by a new aggregator.
+            "base_cache": str(Path(config.get("snapshot_base_cache",
+                config.get("base_cache", "artifacts/gallery_cache"))).resolve()),
             "split_seed": SPLIT_SEED, "validation_fraction": VAL_FRACTION,
             "pending_review_policy": "user_authorized; preserve upstream review fields"}
 

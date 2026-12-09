@@ -61,6 +61,14 @@ class TeacherBoQ(torch.nn.Module):
         return self.aggregator(self.backbone(images))[0]
 
 
+def build_teacher(config):
+    from reproduction.asym_model import model_kind
+    if model_kind(config) == 'salad':
+        from reproduction.salad_model import TeacherSALAD
+        return TeacherSALAD(config)
+    return TeacherBoQ(config)
+
+
 class TeacherTrainingModule(L.LightningModule):
     def __init__(self, model, config, identity, benchmarks, logger):
         super().__init__()
@@ -123,7 +131,8 @@ class TeacherTrainingModule(L.LightningModule):
                 'train/generated_images_per_batch': window['generated']/window['batches'],
                 'train/mined_positive_pairs_per_batch': window['pairs']/window['batches'],
                 'train/images_per_second': count/(time.monotonic()-window['start']),
-                'lr/backbone': opt.param_groups[0]['lr'], 'lr/boq': opt.param_groups[1]['lr']})
+                'lr/backbone': opt.param_groups[0]['lr'],
+                f'lr/{self.config.get("aggregation", "boq")}': opt.param_groups[1]['lr']})
             self.window = dict(loss=None, batches=0, real=0, generated=0, pairs=0,
                                start=time.monotonic())
 
