@@ -103,7 +103,8 @@ def prepared(config_file):
             directory/'day/train/completed.json','training',math.ceil(meta['num_images']/64)*setting['day_epochs'])
         add(name+'_initial',label+'初始化与MSLS图库校验',['-m','reproduction.evaluate','--config',str(directory/'night.json'),
             '--checkpoint',str(directory/'day/train/best.pt'),'--dataset','msls',
-            '--cache-dir',str(root/'shared/initial_cache'),'--output-dir',str(directory/'initial_evaluation'),
+            '--cache-dir',str(root/'shared/initial_cache'),'--query-cache-dir',str(directory/'initial_cache'),
+            '--output-dir',str(directory/'initial_evaluation'),
             '--workers','2','--batch-size','32','--bounded-host-search','--reference-chunk','1024'],
             directory/'initial_evaluation/summary.json','evaluation',1)
         add(name+'_baseline',label+'日间初始八项夜测',chain+['baseline','--root',str(directory)],

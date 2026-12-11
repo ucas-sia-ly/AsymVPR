@@ -305,6 +305,7 @@ def main():
     parser.add_argument('--roots-json', help='JSON object mapping benchmark names to image roots')
     parser.add_argument('--nordland-protocol', choices=['paper', 'salad'], default='paper')
     parser.add_argument('--cache-dir', default='artifacts/evaluation_cache')
+    parser.add_argument('--query-cache-dir', help='Separate student queries while sharing the frozen teacher gallery')
     parser.add_argument('--output-dir', default='runs/evaluation')
     parser.add_argument('--manifest-only', action='store_true')
     parser.add_argument('--batch-size', type=int, default=64)
@@ -325,6 +326,8 @@ def main():
                               args.nordland_protocol) for name in names]
     descriptions = {b.name: b.describe() for b in benches}
     output, cache = Path(args.output_dir), Path(args.cache_dir)
+    query_cache = Path(args.query_cache_dir) if args.query_cache_dir else cache
+    role_caches = {'gallery': cache, 'query': query_cache}
     output.mkdir(parents=True, exist_ok=True)
     atomic_json(output / 'manifests.json', descriptions)
     for b in benches:
@@ -357,7 +360,7 @@ def main():
         # Each phase owns exactly one model; no teacher/student coexistence.
         for role, constructor in [('gallery', lambda: build_gallery(config)),
                                   ('query', lambda: build_student(config, pretrained=False))]:
-            needed = [b for b in benches if not cache_complete(cache / b.name / f'{role}.npy', identities[b.name][role])]
+            needed = [b for b in benches if not cache_complete(role_caches[role] / b.name / f'{role}.npy', identities[b.name][role])]
             if not needed:
                 continue
             model = constructor()
@@ -366,7 +369,7 @@ def main():
             model = model.float().to(args.device).eval()
             for b in needed:
                 paths = b.references if role == 'gallery' else b.queries
-                extract_features(model, paths, cache / b.name / f'{role}.npy', identities[b.name][role],
+                extract_features(model, paths, role_caches[role] / b.name / f'{role}.npy', identities[b.name][role],
                                  config, args.device, args.batch_size, args.workers, logger, f'{b.name}/{role}')
             del model
             gc.collect()
@@ -385,7 +388,7 @@ def main():
                     refs = readers.enter_context(BoundedFeatureRows(cache / b.name / 'gallery.npy'))
                 else:
                     refs = np.load(cache / b.name / 'gallery.npy', mmap_mode='r')
-                queries = np.load(cache / b.name / 'query.npy', mmap_mode='r')
+                queries = np.load(query_cache / b.name / 'query.npy', mmap_mode='r')
                 start = time.monotonic()
                 search_info = {}
                 predictions, scores = exact_topk(refs, queries, min(10, len(refs)), args.query_chunk,
@@ -405,8 +408,8 @@ def main():
                           search_memory=search_info,
                           gallery_cache=dict(path=str((cache / b.name / 'gallery.npy').resolve()),
                             feature_sha256=sha256(cache / b.name / 'gallery.npy'), provenance=identities[b.name]['gallery']),
-                          query_cache=dict(path=str((cache / b.name / 'query.npy').resolve()),
-                            feature_sha256=sha256(cache / b.name / 'query.npy'), provenance=identities[b.name]['query']),
+                          query_cache=dict(path=str((query_cache / b.name / 'query.npy').resolve()),
+                            feature_sha256=sha256(query_cache / b.name / 'query.npy'), provenance=identities[b.name]['query']),
                           predictions_sha256=sha256(output / f'{b.name}_top10.npy'))
             if b.name == 'nordland' and args.nordland_protocol != 'paper':
                 result['paper_comparison_note'] = 'Ground-truth tolerance differs from paper; difference is diagnostic only'

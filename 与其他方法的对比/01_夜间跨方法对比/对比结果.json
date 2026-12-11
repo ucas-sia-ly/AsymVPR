@@ -1521,9 +1521,154 @@
       "method": "AnyLoc (DINOv2-G, urban C32)",
       "descriptor_dim": 49152,
       "note": "官方 demo 的 G/14、layer31-value、固定 urban C32；最长边≤1024，保持比例并按14中心裁剪；不在测试集重拟合词汇表。",
-      "best": null,
-      "last": null,
-      "status": "pending_evaluation"
+      "best": {
+        "metrics_percent": {
+          "tokyo105_night": {
+            "R@1": 92.38095238095238,
+            "R@5": 96.19047619047619,
+            "R@10": 98.09523809523809
+          },
+          "svox_test_night": {
+            "R@1": 76.42770352369381,
+            "R@5": 90.76549210206562,
+            "R@10": 94.2891859052248
+          },
+          "robotcar_seasons_public_night": {
+            "R@1": 92.89340101522842,
+            "R@5": 97.46192893401016,
+            "R@10": 97.96954314720813
+          },
+          "robotcar_seasons_public_night_rain": {
+            "R@1": 95.08928571428571,
+            "R@5": 98.66071428571429,
+            "R@10": 99.55357142857143
+          },
+          "gardenspoint_night_day_right": {
+            "R@1": 97.0,
+            "R@5": 100.0,
+            "R@10": 100.0
+          },
+          "gardenspoint_night_day_left": {
+            "R@1": 84.5,
+            "R@5": 99.0,
+            "R@10": 100.0
+          },
+          "msls_test_night_day": {
+            "R@1": 22.653721682847898,
+            "R@5": 38.83495145631068,
+            "R@10": 44.01294498381877
+          },
+          "msls_val_night_day": {
+            "R@1": 72.72727272727273,
+            "R@5": 90.9090909090909,
+            "R@10": 98.18181818181819
+          }
+        },
+        "macro_average": {
+          "R@1": 79.20904213053512,
+          "R@5": 88.97783173470847,
+          "R@10": 91.51278771773492
+        },
+        "checkpoint_sha256": "baf8467e50af277596bbbafa06887c177ee899ab46033649c383577d7e9309d3",
+        "checkpoint_path": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_vitg14_pretrain.pth"
+      },
+      "last": {
+        "metrics_percent": {
+          "tokyo105_night": {
+            "R@1": 92.38095238095238,
+            "R@5": 96.19047619047619,
+            "R@10": 98.09523809523809
+          },
+          "svox_test_night": {
+            "R@1": 76.42770352369381,
+            "R@5": 90.76549210206562,
+            "R@10": 94.2891859052248
+          },
+          "robotcar_seasons_public_night": {
+            "R@1": 92.89340101522842,
+            "R@5": 97.46192893401016,
+            "R@10": 97.96954314720813
+          },
+          "robotcar_seasons_public_night_rain": {
+            "R@1": 95.08928571428571,
+            "R@5": 98.66071428571429,
+            "R@10": 99.55357142857143
+          },
+          "gardenspoint_night_day_right": {
+            "R@1": 97.0,
+            "R@5": 100.0,
+            "R@10": 100.0
+          },
+          "gardenspoint_night_day_left": {
+            "R@1": 84.5,
+            "R@5": 99.0,
+            "R@10": 100.0
+          },
+          "msls_test_night_day": {
+            "R@1": 22.653721682847898,
+            "R@5": 38.83495145631068,
+            "R@10": 44.01294498381877
+          },
+          "msls_val_night_day": {
+            "R@1": 72.72727272727273,
+            "R@5": 90.9090909090909,
+            "R@10": 98.18181818181819
+          }
+        },
+        "macro_average": {
+          "R@1": 79.20904213053512,
+          "R@5": 88.97783173470847,
+          "R@10": 91.51278771773492
+        },
+        "checkpoint_sha256": "baf8467e50af277596bbbafa06887c177ee899ab46033649c383577d7e9309d3",
+        "checkpoint_path": "/home/admin123/.cache/torch/hub/checkpoints/dinov2_vitg14_pretrain.pth"
+      },
+      "status": "complete",
+      "measured_protocols": {
+        "tokyo105_night": {
+          "R@1": 92.38095238095238,
+          "R@5": 96.19047619047619,
+          "R@10": 98.09523809523809
+        },
+        "svox_test_night": {
+          "R@1": 76.42770352369381,
+          "R@5": 90.76549210206562,
+          "R@10": 94.2891859052248
+        },
+        "robotcar_seasons_public_night": {
+          "R@1": 92.89340101522842,
+          "R@5": 97.46192893401016,
+          "R@10": 97.96954314720813
+        },
+        "robotcar_seasons_public_night_rain": {
+          "R@1": 95.08928571428571,
+          "R@5": 98.66071428571429,
+          "R@10": 99.55357142857143
+        },
+        "gardenspoint_night_day_right": {
+          "R@1": 97.0,
+          "R@5": 100.0,
+          "R@10": 100.0
+        },
+        "gardenspoint_night_day_left": {
+          "R@1": 84.5,
+          "R@5": 99.0,
+          "R@10": 100.0
+        },
+        "msls_test_night_day": {
+          "R@1": 22.653721682847898,
+          "R@5": 38.83495145631068,
+          "R@10": 44.01294498381877
+        },
+        "msls_val_night_day": {
+          "R@1": 72.72727272727273,
+          "R@5": 90.9090909090909,
+          "R@10": 98.18181818181819
+        }
+      },
+      "selection": "single_frozen_public_checkpoint",
+      "source_summary": "runs/comparison_night_20261209_resume/anyloc/summary.json",
+      "source_sha256": "a512d4b20bf3dae4fcb137fbecaa1f4c81e4047d999b45f2c34bf224cd5c46ab"
     }
   ],
   "protocol_notes": [
