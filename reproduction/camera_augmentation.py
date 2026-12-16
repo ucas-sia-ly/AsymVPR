@@ -151,7 +151,7 @@ class CameraAugmentation:
                     input="synthetic_night_only_teacher_and_real_inputs_unchanged",
                     geometry="no_coordinate_warp", limitations="cannot_recover_clipped_structure_or_guarantee_domain_realism")
 
-    def apply(self, image, *, seed: int, condition: str):
+    def apply(self, image, *, seed: int, condition: str, record=None, replay=None):
         if condition not in self.profile["conditions"] or self.profile.get("probability", 1.) == 0:
             return image
         if isinstance(seed, bool) or not isinstance(seed, (int, np.integer)) or seed < 0:
@@ -161,13 +161,30 @@ class CameraAugmentation:
             return image
         x = np.asarray(image.convert("RGB"), dtype=np.float32) / 255.
 
+        # For matched shuffling, record the actual draws, including the
+        # image-dependent RNG position after sampling Poisson noise.
         def enabled(name):
+            nonlocal current
+            current = name
+            if replay is not None:
+                return replay.get(name)
             op = self.profile["operations"].get(name)
-            return op if op is not None and generator.random() < op.get("probability", 1.) else None
+            if op is not None and generator.random() < op.get("probability", 1.):
+                if record is not None:
+                    record[name] = {}
+                return op
+            return None
+
+        current = None
 
         def draw(op, name, *, integer=False):
+            if replay is not None:
+                return op[name]
             low, high = op[name]
-            return int(generator.integers(low, high + 1)) if integer else float(generator.uniform(low, high))
+            value = int(generator.integers(low, high + 1)) if integer else float(generator.uniform(low, high))
+            if record is not None:
+                record[current][name] = value
+            return value
 
         if (op := enabled("gain_gamma")) is not None:
             # Deliberate response simulation in normalized display values;
@@ -189,7 +206,13 @@ class CameraAugmentation:
         if (op := enabled("noise")) is not None:
             peak = draw(op, "shot_peak")
             linear = _srgb_to_linear(np.clip(x, 0, 1))
+            if replay is not None:
+                generator.bit_generator.state = op['rng']
+            if record is not None:
+                record[current]['rng'] = generator.bit_generator.state
             noisy = generator.poisson(linear * peak) / peak
+            if replay is not None:
+                generator.random()  # original read_std uniform draw before Gaussian noise
             noisy += generator.normal(0., draw(op, "read_std"), x.shape)
             x = _linear_to_srgb(np.clip(noisy, 0, 1))
         result = _pil(x)

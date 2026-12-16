@@ -200,6 +200,19 @@ def test_snapshot_config_requires_audit_selection_before_training(monkeypatch):
         night_train.main()
 
 
+@pytest.mark.parametrize('weight', [.1, .3, .9])
+def test_explicit_teacher_weight_ablation(weight):
+    cfg = dict(teacher_weight_ablation=True, fixed_night_teacher_weight=weight)
+    night_train.validate_target(cfg)
+    for change in [dict(shared_night_input=True, gsv_camera='conditional'),
+                   dict(source_target_input='synthetic_night'), dict(teacher_weight_ablation=1)]:
+        with pytest.raises(ValueError):
+            night_train.validate_target(cfg | change)
+    for bad in [True, -.1, 1.1, float('nan'), None]:
+        with pytest.raises(ValueError):
+            night_train.validate_target(cfg | dict(fixed_night_teacher_weight=bad))
+
+
 @pytest.mark.parametrize('weight', [None, .4, .5, .8, 1.])
 def test_training_rejects_unselected_teacher_weight(tmp_path, monkeypatch, weight):
     import sys
@@ -212,3 +225,63 @@ def test_training_rejects_unselected_teacher_weight(tmp_path, monkeypatch, weigh
     monkeypatch.setattr(sys, 'argv', ['night_train', '--config', str(path), '--stage', 'train'])
     with pytest.raises(ValueError, match='fixed night teacher weight 0.7'):
         night_train.main()
+
+
+@pytest.mark.parametrize('camera', ['none', 'conditional'])
+def test_source_day_substitution_keeps_pair_seed_and_replay(replay_inputs, camera):
+    records, all_records, config, _ = replay_inputs
+    for r in records:
+        r['source_path'] = str(night_train.Path(config['gsv_root']) / f"day_{r['source_index']}.png")
+    config.update(gsv_camera=camera, fixed_night_teacher_weight=0.)
+    day = night_train.PairedReplay(records, all_records, dict(config, source_target_input='source_day'), 0)
+    night = night_train.PairedReplay(records, all_records, dict(config, source_target_input='synthetic_night'), 0)
+    np.testing.assert_array_equal(day.order, night.order)
+    np.testing.assert_array_equal(day.replay, night.replay)
+    for i in range(len(day)):
+        a, b = day[i], night[i]
+        torch.testing.assert_close(a[1], b[1], rtol=0, atol=0)
+        assert a[2:6] == b[2:6]
+        np.testing.assert_array_equal(a[6][2:7], b[6][2:7])
+        row = records[day.order[i]]
+        with Image.open(row['source_path']) as image:
+            expected = day.camera.apply(image, row)[0] if day.camera else day.transform(image)
+        torch.testing.assert_close(a[0], expected, rtol=0, atol=0)
+
+
+def test_source_target_requires_explicit_input_and_zero_night_weight():
+    for mode in ('source_day', 'synthetic_night'):
+        night_train.validate_target(dict(source_target_input=mode, fixed_night_teacher_weight=0.))
+        with pytest.raises(ValueError):
+            night_train.validate_target(dict(source_target_input=mode, fixed_night_teacher_weight=.7))
+    with pytest.raises(ValueError):
+        night_train.validate_target(dict(fixed_night_teacher_weight=0.))
+    with pytest.raises(ValueError):
+        night_train.validate_target(dict(source_target_input='typo', fixed_night_teacher_weight=0.))
+
+
+@pytest.mark.parametrize('count', [32, 8])
+def test_shared_teacher_takes_student_night_slice_without_replay_or_gradients(count):
+    images = torch.randn(2*count, 3, 4, 4, requires_grad=True)
+    ids = torch.arange(count-1, -1, -1)
+    def teacher(x):
+        assert not torch.is_grad_enabled()
+        assert x.data_ptr() == images.data_ptr()
+        torch.testing.assert_close(x, images[:count])
+        return x.mean((2, 3))
+    target = night_train.night_descriptors(images, ids, teacher=teacher, cache=None)
+    assert not target.requires_grad
+    torch.testing.assert_close(target, images[:count].mean((2, 3)))
+    clean = np.arange(count*3, dtype=np.float32).reshape(count, 3)
+    cached = night_train.night_descriptors(images, ids, teacher=None, cache=clean)
+    torch.testing.assert_close(cached, torch.from_numpy(clean).flip(0))
+    assert night_train.night_descriptors(images, ids, teacher=None, cache=None) is None
+
+
+def test_shared_input_is_explicit_and_requires_night_fusion():
+    config = dict(shared_night_input=True, fixed_night_teacher_weight=.7,
+                  gsv_camera='conditional', replay_loss_enabled=False)
+    night_train.validate_target(config)
+    for edits in [dict(shared_night_input='false'), dict(gsv_camera='none'),
+                  dict(source_target_input='synthetic_night', fixed_night_teacher_weight=0.)]:
+        with pytest.raises(ValueError, match='shared_night_input'):
+            night_train.validate_target({**config, **edits})

@@ -52,10 +52,15 @@ def objective_fixture():
     return q_night, q_replay, kwargs
 
 
-def test_balanced_loss_and_gradients_match_one_concatenated_eq8_batch():
+@pytest.mark.parametrize('lam', [.1, .3, .7, .9])
+def test_balanced_loss_and_gradients_match_one_concatenated_eq8_batch(lam):
     q_night, q_replay, kwargs = objective_fixture()
-    actual, metrics = night_objective(q_night, q_replay, **kwargs)
-    target, weight, agreement = mix_night_target(kwargs['teacher_night'], kwargs['teacher_source_day'])
+    actual, metrics = night_objective(q_night, q_replay, night_weight=lam, **kwargs)
+    target, weight, agreement = mix_night_target(
+        kwargs['teacher_night'], kwargs['teacher_source_day'], night_weight=lam)
+    torch.testing.assert_close(weight, torch.full_like(weight, lam))
+    torch.testing.assert_close(target, F.normalize(
+        lam * F.normalize(kwargs['teacher_night']) + (1-lam) * F.normalize(kwargs['teacher_source_day'])))
     expected = asym_loss(torch.cat([q_night, q_replay]),
         torch.cat([target, kwargs['teacher_replay_day'].detach()]),
         torch.cat([kwargs['night_place_ids'], kwargs['replay_place_ids']]),
@@ -154,3 +159,21 @@ def test_mismatched_teacher_batch_is_rejected():
     kwargs['teacher_source_day'] = kwargs['teacher_source_day'][:2]
     with pytest.raises(ValueError, match='shapes'):
         night_objective(q_night, q_replay, **kwargs)
+
+
+def test_source_target_uses_only_clean_day_and_keeps_equal_replay_gradient():
+    query, replay, args = objective_fixture()
+    with pytest.raises(ValueError, match='omit teacher_night'):
+        night_objective(query, replay, source_only=True, **args)
+    args.update(teacher_night=None, teacher_source_day=args['teacher_source_day'] * 3)
+    with pytest.raises(ValueError, match='omit teacher_night'):
+        night_objective(query, replay, **args)
+    loss, metrics = night_objective(query, replay, source_only=True, **args)
+    expected = asym_loss(torch.cat([query, replay]),
+        torch.cat([F.normalize(args['teacher_source_day'].detach()), args['teacher_replay_day'].detach()]),
+        torch.cat([args['night_place_ids'], args['replay_place_ids']]),
+        args['centroids'], args['variances'], chunk_size=2)
+    assert metrics['night_teacher_weight'] == 0 and 'teacher_daynight_cos' not in metrics
+    torch.testing.assert_close(loss, expected)
+    torch.testing.assert_close(torch.autograd.grad(loss, (query, replay)),
+                               torch.autograd.grad(expected, (query, replay)))

@@ -140,6 +140,31 @@ SVOX train-night的641张开发查询按R@1选择最优。八项夜间协议使�
 
 该命令直接读取`init_checkpoint`，结果写入`baseline_transfer/summary.json`。统一队列在`checks/`中的CPU测试、真实首批/尾批与断点检查、评测检查均通过后才能启动。`comparison.md`和`comparison.json`自动汇总基线、完整方案与两组消融的逐集和八协议平均R@1/5/10，教师自身图库结果单独报告。
 
+### BoQ 教师共享退化与关闭回放损失
+
+联合组从各自筛选后的 `night.json` 派生配置，为每位学生指定独立的 `output_dir`，设置 `shared_night_input=true` 和 `replay_loss_enabled=false`。沿用条件退化、固定夜间教师权重 0.7 和 10 轮训练预算。主线配置默认关闭输入共享。
+
+冻结教师在线编码学生收到的同一批退化夜图。源白天特征和图库仍来自干净图。每批保留 32 张夜图和 32 张白天回放图，白天图参与学生前向和 BatchNorm 统计。总损失为夜图损失的 0.5 倍，日志中的 `replay_asym` 仅为诊断值，`replay_contribution` 为 0。
+
+本机结果见 `runs/boq_shared_no_replay_20261213/comparison.md`。两个学生均按 SVOX 开发集选轮，分别测试入选轮和第 10 轮。对照包括完整方案、仅共享退化、仅关闭回放损失。
+
+### MobileViTv2-BoQ 输入、退化与教师目标消融
+
+六组都从同一白天学生出发，在筛后 54,632 对样本上再训练 10 轮。每批主分支和白天回放各 32 张，损失各占 0.5。A、B 使用配对记录中对应的白天源图，B 的条件退化沿用同一配对的随机种子。回放图和教师输入始终干净。A 也有 17,080 步更新，白天初始模型的零步基线单独报告。
+
+从筛选后的 `night.json` 派生各组配置，分别保存为 `<组目录>/night.json`，将 `output_dir` 设为独立的 `<组目录>/night/train`。其他训练参数、名单与初始化不变。
+
+| 组别 | `source_target_input` | `gsv_camera` | `fixed_night_teacher_weight` |
+| --- | --- | --- | ---: |
+| A | `source_day` | `none` | 0 |
+| B | `source_day` | `conditional` | 0 |
+| C | `synthetic_night` | `none` | 0 |
+| D | `synthetic_night` | `conditional` | 0 |
+| E | 省略该字段 | `none` | 0.7 |
+| F | 省略该字段 | `conditional` | 0.7 |
+
+A–D 只用源白天教师特征监督主分支。E、F 输入合成夜图，使用固定融合目标。训练日志沿用 `night_asym` 表示主分支损失，A、B 的该项来自白天源图。每组按第 2 节的训练命令和第 3 节的评测命令执行，将配置与评测根目录换为对应组的路径。本机汇总位于 `runs/mobilevitv2_input_ablation_20261212/comparison.md`，其中 D 复用固定权重 0 的历史结果，E、F 复用筛选后重训结果。
+
 ## 验证与历史结果
 
     OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=2 "$ASYMVPR_PYTHON" -m pytest -q tests

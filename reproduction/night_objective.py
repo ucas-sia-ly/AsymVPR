@@ -10,12 +10,14 @@ from reproduction.asym_model import asym_loss
 NIGHT_TEACHER_WEIGHT = .7
 
 
-def mix_night_target(teacher_night, teacher_source_day):
-    """Mix normalized teacher features with fixed night/day weights of 0.7/0.3.
+def mix_night_target(teacher_night, teacher_source_day, *, night_weight=NIGHT_TEACHER_WEIGHT):
+    """Mix normalized teacher features at a fixed ratio (default 0.7/0.3).
 
     Targets and cosine diagnostics are detached from both frozen teachers.
     The cosine is recorded for monitoring the training pairs.
     """
+    if type(night_weight) not in (float, int) or not 0 <= night_weight <= 1:
+        raise ValueError('Night teacher weight must be in [0, 1]')
     if (teacher_night.ndim != 2 or teacher_night.shape != teacher_source_day.shape
             or not teacher_night.shape[0]):
         raise ValueError('Night and source-day teachers must have matching nonempty B x D shapes')
@@ -23,7 +25,7 @@ def mix_night_target(teacher_night, teacher_source_day):
         day = F.normalize(teacher_source_day.detach(), dim=-1)
         night = F.normalize(teacher_night.detach(), dim=-1)
         agreement = (day * night).sum(-1).clamp(-1., 1.)
-        weight = torch.full_like(agreement, NIGHT_TEACHER_WEIGHT)
+        weight = torch.full_like(agreement, night_weight)
         target = F.normalize((1. - weight[:, None]) * day + weight[:, None] * night, dim=-1)
     return target, weight, agreement
 
@@ -31,7 +33,8 @@ def mix_night_target(teacher_night, teacher_source_day):
 def night_objective(q_night, q_replay, *, teacher_night, teacher_source_day,
                     teacher_replay_day, night_place_ids, replay_place_ids,
                     centroids, variances, temperature=.05, gamma=15.,
-                    chunk_size=4096, replay_loss_enabled=True):
+                    chunk_size=4096, replay_loss_enabled=True, source_only=False,
+                    night_weight=NIGHT_TEACHER_WEIGHT):
     """Average night and day-replay Eq. (8) losses with detached diagnostics.
 
     Both ID vectors index the original global GSV bank. The night ID is the
@@ -43,9 +46,13 @@ def night_objective(q_night, q_replay, *, teacher_night, teacher_source_day,
     The replay ablation keeps the same forward batch and night coefficient;
     replay_asym remains a raw diagnostic while replay_contribution becomes zero.
     """
+    # The source-only ablation never reads a generated-night descriptor for training.
+    if type(source_only) is not bool or source_only != (teacher_night is None):
+        raise ValueError('Only the source-only target must omit teacher_night')
     if (q_night.ndim != 2 or q_replay.ndim != 2 or not len(q_night) or not len(q_replay)
             or q_night.shape[1] != q_replay.shape[1]
-            or q_night.shape != teacher_night.shape or q_night.shape != teacher_source_day.shape
+            or (not source_only and q_night.shape != teacher_night.shape)
+            or q_night.shape != teacher_source_day.shape
             or q_replay.shape != teacher_replay_day.shape
             or night_place_ids.shape != (len(q_night),)
             or replay_place_ids.shape != (len(q_replay),)):
@@ -56,7 +63,11 @@ def night_objective(q_night, q_replay, *, teacher_night, teacher_source_day,
         raise ValueError('Bank chunk size must be a positive integer')
     if type(replay_loss_enabled) is not bool:
         raise ValueError('Replay loss switch must be a boolean')
-    target, weight, agreement = mix_night_target(teacher_night, teacher_source_day)
+    if source_only:
+        target = F.normalize(teacher_source_day.detach(), dim=-1)
+    else:
+        target, weight, agreement = mix_night_target(
+            teacher_night, teacher_source_day, night_weight=night_weight)
     # One global-bank pass; each branch contributes half even for unequal lengths.
     losses = asym_loss(torch.cat((q_night, q_replay)),
         torch.cat((target, teacher_replay_day.detach())),
@@ -72,8 +83,10 @@ def night_objective(q_night, q_replay, *, teacher_night, teacher_source_day,
         metrics = dict(
             night_asym=night_loss.detach(), replay_asym=replay_loss.detach(),
             replay_contribution=replay_contribution.detach(),
-            teacher_daynight_cos=agreement.mean(), night_teacher_weight=weight.mean(),
+            night_teacher_weight=target.new_zeros(()) if source_only else weight.mean(),
             qnight_teacherday_cos=F.cosine_similarity(q_night.detach(), teacher_source_day.detach()).mean(),
-            qnight_teachernight_cos=F.cosine_similarity(q_night.detach(), teacher_night.detach()).mean(),
         )
+        if not source_only:
+            metrics.update(teacher_daynight_cos=agreement.mean(),
+                qnight_teachernight_cos=F.cosine_similarity(q_night.detach(), teacher_night.detach()).mean())
     return loss, metrics

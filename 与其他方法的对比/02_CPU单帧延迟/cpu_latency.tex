@@ -1,0 +1,28 @@
+\begin{table}[!htb]
+\centering\small
+\caption{不同查询模型在 CPU 上的单帧前向延迟。}
+\label{tab:cpu-query-latency}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+方法 & 骨干网络 & FLOPs (G) & 参数量 (M) & CPU 前向 P50 (ms)\\
+\midrule
+NetVLAD & VGG16 & 120.59 & 149.00 & 303.88\\
+CosPlace & ResNet50 & 32.04 & 27.70 & 81.24\\
+EigenPlaces & ResNet50 & 32.04 & 27.70 & 81.46\\
+MixVPR & ResNet50 & 16.84 & 10.88 & 38.80\\
+AnyLoc & DINOv2-G & 2,438.29 & 1136.48 & 4767.70\\
+SALAD & DINOv2-B & 101.80 & 87.99 & 217.55\\
+BoQ & DINOv2-B & 109.25 & 95.21 & 222.83\\
+\midrule
+BoQ (Ours) & EfficientViT-B2 & 8.68 & 22.28 & 32.26\\
+BoQ (Ours) & MobileViTv2-1.0 & 8.32 & 12.13 & 29.27\\
+\midrule
+SALAD (Ours) & EfficientViT-B2 & 7.17 & 15.80 & 30.37\\
+SALAD (Ours) & MobileViTv2-1.0 & 6.47 & 5.41 & 25.99\\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Intel Core Ultra 7 265K，固定 4 个性能核和 4 个计算线程，PyTorch 2.5.1，FP32，批大小为 1。各模型预热 15 帧后测量同一组从 SVOX Night 均匀抽取的 101 帧，报告单帧前向耗时中位数，不含读图、预处理和检索。输入宽高为 NetVLAD、CosPlace、EigenPlaces $512\times384$，MixVPR $320\times320$，AnyLoc $504\times378$，BoQ 和 SALAD 系列 $322\times322$。
+\end{minipage}
+\end{table}

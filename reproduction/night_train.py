@@ -55,6 +55,8 @@ def source_identity(config=None):
     if config and config.get('bounded_training_features'):
         files += ['reproduction/feature_io.py']
     files += ['reproduction/conditional_camera.py', 'reproduction/camera_augmentation.py', str(PROFILE)]
+    if config and config.get('gsv_camera') == 'shuffled':
+        files.append('reproduction/shuffled_camera.py')
     if config and model_kind(config) == 'salad':
         from reproduction.salad_model import salad_source
         files += ['reproduction/salad_model.py', str(salad_source(config))]
@@ -103,10 +105,29 @@ def validate_base(config, state):
     return identity, manifest
 
 
+def validate_target(config):
+    """Keep the source-only and shared-view ablations mutually exclusive."""
+    source_only = 'source_target_input' in config
+    shared = config.get('shared_night_input', False)
+    if type(shared) is not bool or (shared and (source_only or config.get('gsv_camera') != 'conditional')):
+        raise ValueError('shared_night_input requires a boolean and conditional night fusion')
+    if source_only and config['source_target_input'] not in ('source_day', 'synthetic_night'):
+        raise ValueError('Expected source_day or synthetic_night for source_target_input')
+    weight = config.get('fixed_night_teacher_weight')
+    sweep = config.get('teacher_weight_ablation', False)
+    if type(sweep) is not bool or (sweep and (shared or source_only)):
+        raise ValueError('Teacher weight ablation requires clean paired teacher inputs')
+    if (type(weight) not in (float, int) or not 0 <= weight <= 1
+            or (not sweep and weight != (0. if source_only else NIGHT_TEACHER_WEIGHT))
+            or any(key in config for key in ('gate_cos_min', 'gate_cos_span', 'max_night_weight'))):
+        raise ValueError('Use fixed night teacher weight 0.7, 0 for source-only, or explicit weight ablation in [0, 1]')
+
+
 class PairedReplay(Dataset):
-    """One night pass plus uniformly sampled global day views, without val-place replay."""
+    """One filtered pair pass plus global day views, without val-place replay."""
     def __init__(self, records, all_records, config, epoch):
         self.config, self.records = config, records
+        self.source_day = config.get('source_target_input') == 'source_day'
         cache = Path(config['base_cache'])
         self.paths = np.load(cache / 'paths.npy', mmap_mode='r')
         self.labels = np.load(cache / 'labels.npy', mmap_mode='r')
@@ -124,6 +145,10 @@ class PairedReplay(Dataset):
         self.all_index = {r['night_path']: i for i, r in enumerate(all_records)}
         self.transform = transform(config['image_size'])
         camera_mode = config.get('gsv_camera', 'conditional')
+        if camera_mode == 'shuffled':
+            from reproduction.shuffled_camera import ShuffledCamera
+            self.camera = ShuffledCamera(config, epoch, self.transform, records)
+            return
         if camera_mode not in ('conditional', 'none'):
             raise ValueError('Night camera must be conditional or none')
         self.camera = ConditionalCamera(config, epoch, self.transform) if camera_mode == 'conditional' else None
@@ -135,7 +160,8 @@ class PairedReplay(Dataset):
         row = self.records[int(self.order[index])]
         replay_index = int(self.replay[index])
         name = self.paths[replay_index].decode()
-        with Image.open(row['night_path']) as image:
+        # Keep the paired row (including the camera seed) fixed when swapping pixels.
+        with Image.open(row['source_path' if self.source_day else 'night_path']) as image:
             if self.camera is None:
                 night = self.transform(image.convert('RGB'))
                 applied = np.zeros(2 + len(METRICS), dtype=np.uint8)
@@ -224,6 +250,16 @@ def selection_metrics(metrics, baseline):
     return float(score), float(day - baseline['msls']['metrics_percent']['R@1'])
 
 
+@torch.no_grad()
+def night_descriptors(images, indices, *, teacher, cache):
+    """Use the exact normalized student night slice, or read the clean descriptors."""
+    if teacher is not None:
+        return teacher(images[:len(indices)])
+    if cache is not None:
+        return torch.from_numpy(np.array(cache[indices.numpy()], copy=True)).to(images.device)
+    return None  # Source-only ablation.
+
+
 def train(config, all_records, lineage, logger, max_steps=None):
     out = Path(config['output_dir'])
     records = load_records(config, 'train')
@@ -231,7 +267,10 @@ def train(config, all_records, lineage, logger, max_steps=None):
     cache = Path(config['base_cache'])
     # Keep descriptors on disk; only fixed place statistics reside on the GPU.
     day_teacher = training_features(cache / 'train_features.npy', config)
-    night_teacher = training_features(config['night_teacher_cache'], config)
+    source_only = 'source_target_input' in config
+    shared = config.get('shared_night_input', False)
+    teacher = build_gallery(config).cuda().eval() if shared else None
+    night_cache = None if shared or source_only else training_features(config['night_teacher_cache'], config)
     labels = np.load(cache / 'labels.npy', mmap_mode='r')
     centroids = torch.from_numpy(np.load(cache / 'centroids.npy', mmap_mode='c')).cuda()
     variances = torch.from_numpy(np.load(cache / 'variances.npy', mmap_mode='c')).cuda()
@@ -294,9 +333,12 @@ def train(config, all_records, lineage, logger, max_steps=None):
             optimizer.zero_grad(set_to_none=True)
             count = len(night)
             images = torch.cat((night, day), 0).cuda(non_blocking=True)
+            target_night = night_descriptors(images, ni, teacher=teacher, cache=night_cache)
             features = model(images)
             kwargs = dict(
-                teacher_night=torch.from_numpy(np.array(night_teacher[ni.numpy()], copy=True)).cuda(),
+                source_only=source_only,
+                night_weight=config['fixed_night_teacher_weight'],
+                teacher_night=target_night,
                 teacher_source_day=torch.from_numpy(np.array(day_teacher[source_idx.numpy()], copy=True)).cuda(),
                 teacher_replay_day=torch.from_numpy(np.array(day_teacher[replay_idx.numpy()], copy=True)).cuda(),
                 night_place_ids=place.cuda(),
@@ -382,11 +424,9 @@ def main():
     if args.max_steps is not None and args.max_steps <= 0:
         parser.error('--max-steps must be positive')
     config = json.loads(Path(args.config).read_text())
-    if (config.get('fixed_night_teacher_weight') != NIGHT_TEACHER_WEIGHT
-            or any(key in config for key in ('gate_cos_min', 'gate_cos_span', 'max_night_weight'))):
-        raise ValueError('Use the current configuration with fixed night teacher weight 0.7')
-    if config.get('gsv_camera') not in ('conditional', 'none') or config.get('night_loss_weight') != 0.5:
-        raise ValueError('Use conditional/none night degradation and fixed night/day loss weights of 0.5')
+    validate_target(config)
+    if config.get('gsv_camera') not in ('conditional', 'shuffled', 'none') or config.get('night_loss_weight') != 0.5:
+        raise ValueError('Use conditional/shuffled/none night degradation and fixed night/day loss weights of 0.5')
     if type(config.get('replay_loss_enabled', True)) is not bool:
         raise ValueError('Replay loss switch must be a boolean')
     if args.stage in ('all', 'train') and not config.get('train_selection'):
@@ -402,10 +442,18 @@ def main():
     if config['precision'] != 'float32' or config['night_batch_size'] != config['replay_batch_size']:
         raise ValueError('This experiment uses FP32 and equally sized night/day replay batches')
     camera_provenance = identity()
+    if config['gsv_camera'] == 'shuffled':
+        camera_provenance.update(mode='shuffled', plan_dir=config['camera_plan_dir'],
+            shuffle_sha256=sha256('reproduction/shuffled_camera.py'))
     if config['gsv_camera'] == 'none':
         camera_provenance = dict(mode='none', probabilities={'clean': 1.},
             implementation_sha256=sha256(__file__), student_branch='night_only',
             teacher_target='clean day/night fusion')
+    if 'source_target_input' in config:
+        camera_provenance.update(student_branch=config['source_target_input'], teacher_target='clean source day')
+    if config.get('shared_night_input'):
+        camera_provenance.update(teacher_target='clean source day + shared student night tensor',
+                                 night_teacher_input='online_frozen_teacher')
     out = Path(config['output_dir'])
     out.mkdir(parents=True, exist_ok=True)
     lock = (out / '.train.lock').open('a')
@@ -455,9 +503,11 @@ def main():
     if config['total_optimizer_steps'] != total_steps:
         raise ValueError('Optimizer budget differs from frozen configuration')
     lineage['camera_augmentation'] = camera_provenance
+    exposures = len(load_records(config, 'train')) * config['epochs']
     lineage['exposure_budget'] = dict(optimizer_steps=total_steps,
-        night_image_exposures=len(load_records(config, 'train')) * config['epochs'],
-        day_replay_image_exposures=len(load_records(config, 'train')) * config['epochs'])
+        night_image_exposures=exposures, day_replay_image_exposures=exposures)
+    if config.get('source_target_input') == 'source_day':
+        lineage['exposure_budget'].update(night_image_exposures=0, source_day_image_exposures=exposures)
     if (out / 'lineage.json').exists():
         if json.loads((out / 'lineage.json').read_text()) != lineage:
             raise RuntimeError('Training code or immutable inputs changed; inspect lineage before resuming')
